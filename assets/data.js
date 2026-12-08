@@ -33,7 +33,7 @@ window.HIA = {
     ],
     socials: {
       instagram: "https://instagram.com/hit_it_autosport",
-      tiktok: "https://www.tiktok.com/@hit_it_autosport",
+      tiktok: "",
       facebook: "https://www.facebook.com/hititautosport/"
     },
     // Logo in the menu and phone top bar.
