@@ -76,7 +76,7 @@ window.HIA = {
       slug: "drift-rear-suspension",
       title: "A Rear Suspension Built Only for Drifting the Fox and SN95",
       date: "2026-12-08",
-      summary: "There's almost nothing for the back of a 79–04 Mustang built for drifting. We're designing a wishbone 3-link rear for 500–900 hp drift cars. Here are our numbers and targets, and we want your feedback.",
+      summary: "There's almost nothing for the back of a 79–04 Mustang built for drifting. We're designing a solid-axle rear setup from scratch. Here are the anti-squat and roll numbers we're after, and why.",
       tags: ["Suspension", "Drift", "Fox body", "SN95"],
       image: "images/blog/fox-drift-rear-suspension.jpg"
     },
