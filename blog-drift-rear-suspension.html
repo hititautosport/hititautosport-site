@@ -42,8 +42,40 @@
   <p>Go shopping for the back half of a 79–04 Mustang and you'll find a ton of parts. Drag stuff, road course stuff, autocross stuff. Look for something built for drifting and it gets thin real quick. You get a panhard bar, some relocation brackets, and that's about it. Everybody is making grip or drag parts work sideways.</p>
   <p>So we're going to try to fix that. We're designing a solid-axle rear setup for the Fox and SN95 from scratch, built for drifting and nothing else. It's aimed at program and prospect cars, anywhere from 500 to 900 hp.</p>
 
-  <h2>Why the factory setup doesn't cut it</h2>
-  <p>The stock 4-link has angled upper arms that fight the lower arms as soon as the body rolls. That bind makes the rear unpredictable, the roll center sits high and can't be moved, and there's no real way to tune any of it. Maximum Motorsports puts stock anti-squat at around 70%, and closer to 90% once you lower the car an inch. That's a lot of hit on a clutch kick, and you can't dial it back.</p>
+  <h2>Where the common setups sit</h2>
+  <p>Anti-squat is how much of the rear's squat under power gets held up by the suspension links instead of the springs. At 100% the rear stays flat when you get on it. Under 100% it squats some, and over 100% it actually lifts. Here's where the usual 79–04 setups land:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Setup</th><th scope="col">Anti-squat</th></tr></thead>
+      <tbody>
+        <tr><td>Factory 4-link, stock height</td><td>About 70%</td></tr>
+        <tr><td>Factory 4-link, lowered 1"</td><td>About 90%</td></tr>
+        <tr><td>Torque arm + panhard, stock height</td><td>About 130%</td></tr>
+        <tr><td>Torque arm + panhard, lowered 1"</td><td>About 110%</td></tr>
+        <tr><td>4-link + panhard ("5-link")</td><td>Adjustable, about 65–98%</td></tr>
+        <tr><td><strong>What we're shooting for</strong></td><td><strong>20–60%, adjustable down toward 0%</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The factory and torque arm numbers are from Maximum Motorsports, and the 5-link range is from Steeda. Notice they go opposite ways when you lower the car. Since most drift cars are lowered, a stock-geometry Fox ends up near 90% and a torque arm car sits around 110%.</p>
+  <p>The factory 4-link has another problem too. Its angled upper arms fight the lower arms as soon as the body rolls. That bind can make the rear stiffen up all at once and snap, the roll center sits high and can't move, and there's nothing to adjust.</p>
+
+  <h2>Why torque arm cars run so high</h2>
+  <p>A torque arm's front mount is out by the transmission, up high and pretty close to the axle compared to a long-link setup. That mount is the pivot point the whole rear end works against. A pivot that's high and close puts a lot of the drive force straight into lifting the car and pushing the tires into the ground. That's exactly what you want on an autocross launch or a drag strip. A torque arm is a great part. It just wasn't built for this.</p>
+  <p>The panhard bar is a separate issue. It holds the axle side to side, and because it's mounted on one side of the car, it doesn't act quite the same turning left as it does turning right. The axle also shifts sideways a little as it moves up and down. In a grip car you hardly notice it. In a drift car going full lock one way and then the other, you feel it in every transition.</p>
+
+  <h2>What high anti-squat does on a clutch kick</h2>
+  <p>Here's the part that matters for drifting. The share of the load the links carry hits the tires the instant torque shows up. It doesn't wait for the springs or shocks to soak anything up. The springs carry the rest, and that part comes on smoother as the body squats.</p>
+  <p>Rough example: say a clutch kick puts about 2,000 lb of drive force on the rear tires. On a typical Fox or SN95 that shifts roughly 400 lb of load to the rear.</p>
+  <ul>
+    <li><strong>At 130% (torque arm, stock height):</strong> the links slam about 500 lb into the tires right away. That's more than the full load transfer, so the rear jacks up too.</li>
+    <li><strong>At 90% (lowered factory car):</strong> about 360 lb hits all at once.</li>
+    <li><strong>At 40% (our target range):</strong> about 160 lb hits right away, and the springs and shocks feed the rest in.</li>
+  </ul>
+  <p>These are ballpark numbers to show the difference, not measurements. The real problem is that the hit doesn't stay. Once the torque spike passes, the load comes right back out, the tire loses some of what it just grabbed, and the axle can wind up and hop. At 500–900 hp that shows up as wheel hop, a rear that's snatchy when the tires hook back up, and broken parts. The same thing happens on a shift, a hard throttle stab or the tires grabbing after a transition.</p>
+  <p>Lower anti-squat smooths all of that out. You get a rear that takes clutch kicks and throttle the same way every time, so the driver can predict what the car's going to do. The import drift guys figured this out a while ago. GKTech sells a kit for S13s and R32s that takes rear anti-squat from about 45% down to 0%.</p>
+  <p>So why not just go to 0%? With no anti-squat, the springs take all of the squat. On a 700 hp clutch kick the rear can drop toward the bump stops, which changes ride height, roll center and pinion angle all at the same time. A little anti-squat keeps the rear supported. That's why we're starting at 20–60% and building in room to go lower.</p>
+
   <p>Drifting asks for different things than grip racing:</p>
   <ul>
     <li><strong>Same both ways.</strong> You're sliding left and right all day, so the rear has to act exactly the same in both directions.</li>
@@ -92,7 +124,15 @@
       </tbody>
     </table>
   </div>
-  <p>The anti-squat target is the one I'm least sure about. Most of the drift numbers I can find come from independent rear cars, and they point a lot lower than where grip cars run. Nobody seems to have solid numbers for a solid-axle drift car at this power. That's why the design has to adjust both ways, from close to 0% up past 90%, until seat time tells us where it really wants to be. The other job is flattening that 41-point swing so the rear acts the same whether it's squatting or unloading.</p>
+  <p>Why each one matters:</p>
+  <ul>
+    <li><strong>Anti-squat:</strong> low enough that clutch kicks and throttle stay predictable, with enough left to keep the rear off the bump stops. Right now the baseline hole is too high, which is why the wishbone needs height adjustment too.</li>
+    <li><strong>Swing through travel:</strong> if anti-squat swings a lot as the axle moves, the car reacts differently when the rear is squatted than when it's unloaded. Our baseline goes from 51% at 2" of bump to 92% at 2" of droop. We want that a lot flatter, so the car does the same thing every time.</li>
+    <li><strong>Roll center:</strong> a higher rear roll center makes the rear take more of the weight transfer, so transitions are quicker. That's a fair trade for drifting, but too high and the rear gets loose and twitchy.</li>
+    <li><strong>Roll steer:</strong> roll oversteer means the rear axle steers itself out of the turn as the body rolls. In a drift that makes the rear snap in transitions and fight you at full lock. Neutral or a little understeer settles the rear the same way every time.</li>
+    <li><strong>Wishbone length:</strong> the longer the wishbone is compared to the lower arms, the less anti-squat and pinion angle change through travel. That's easier on u-joints at this power, too.</li>
+  </ul>
+  <p>The anti-squat target is the one I'm least sure about. Most of the drift numbers out there come from independent rear cars, and nobody seems to have solid numbers for a solid-axle drift car at this power. That's why the design has to adjust both ways, from close to 0% up past 90%, until seat time tells us where it really wants to be.</p>
 
   <h2>Tell us what you think</h2>
   <p>If you actually read this far, I'd really like to hear from you. Some things I'd love input on:</p>
