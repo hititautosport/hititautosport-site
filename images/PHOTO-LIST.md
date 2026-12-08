@@ -89,3 +89,4 @@ Save each photo from the old site (or Printify) with exactly these names. Any ph
 Tip: phone photos are often 3–5 MB. Shrink them to about 1600 px wide before uploading so pages load fast on cell service.
 ## Blog (images/blog/)
 - ron-sutton-rack.jpg  (cover photo for the steering rack post)
+- sweet-rack-installed.jpg  (cover photo for the rack install post)

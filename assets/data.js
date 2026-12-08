@@ -73,6 +73,14 @@ window.HIA = {
      To add one: copy the newest blog-*.html file, change the words, then add a line here. */
   blog: [
     {
+      slug: "sweet-rack-install",
+      title: "The Ron Sutton Rack Is In the 98: Install Notes",
+      date: "2026-12-08",
+      summary: "The prototype Sweet rack is installed and working in the 98 on a Maximum Motorsports K-member. A few fitment notes, how we sorted them, and a thank-you to Ron and Jody.",
+      tags: ["Steering", "Install", "SN95", "Ron Sutton Race Technology", "Sweet Manufacturing"],
+      image: "images/blog/sweet-rack-installed.jpg"
+    },
+    {
       slug: "ron-sutton-steering-rack",
       title: "Testing Ron Sutton Race Technology's New Mustang Power Rack",
       date: "2026-10-16",
