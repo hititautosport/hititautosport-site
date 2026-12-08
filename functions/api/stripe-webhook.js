@@ -13,6 +13,8 @@ export async function onRequestPost(context) {
   if (event.type !== "checkout.session.completed") return json({ received: true, ignored: event.type });
 
   const session = event.data.object;
+  // This Stripe account is shared with FinishFlow and other apps: skip any checkout the website didn't start.
+  if (!session.metadata || session.metadata.source !== "hititautosport.com") return json({ received: true, ignored: "not a website order" });
   if (session.payment_status !== "paid") return json({ received: true, note: "not paid yet" });
   if (session.metadata && session.metadata.has_merch === "false") return json({ received: true, note: "hard parts only" });
 
