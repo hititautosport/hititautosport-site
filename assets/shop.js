@@ -340,6 +340,19 @@
   }
 
   /* ---------- hard parts ---------- */
+  // Shown in place of any hard part photo that hasn't been added yet (site remodel).
+  var PART_PH = '<i>HIA</i><b>Placeholder</b><span>Site remodel in progress</span><span>Email or text us for photos &amp; info</span>';
+  function biz() {
+    var b = (D.C && D.C("business")) || {}, s = D.settings || {};
+    return { email: b.email || s.email || "", phone: String(b.phoneDisplay || s.phoneDisplay || "").replace(/[^0-9+]/g, "") };
+  }
+  function photoAsk(name) {
+    var c = biz(), q = "Photos and info: " + name, links = [];
+    if (c.email) links.push('<a href="mailto:' + esc(c.email) + "?subject=" + encodeURIComponent(q) + '">Email</a>');
+    if (c.phone) links.push('<a href="sms:' + esc(c.phone) + "?&body=" + encodeURIComponent("Hi, can I get photos and info on the " + name + "?") + '">text</a>');
+    if (!links.length) return "";
+    return '<p class="ph-contact">Photos coming after our site remodel. ' + links.join(" or ") + " us for pictures and details.</p>";
+  }
   function partRow(p) {
     var opts = p.options && p.options.length ? p.options : null;
     var prices = opts ? opts.map(function (o) { return o.price; }) : [p.price];
@@ -347,7 +360,7 @@
     var row = document.createElement("article");
     row.className = "part" + (p.soldOut ? " sold" : "");
     var imgs = (p.images && p.images.length ? p.images : (p.image ? [p.image] : []));
-    var ph = photo(imgs[0] || "", null, p.name);
+    var ph = photo(imgs[0] || "", null, p.name, "", PART_PH);
     if (p.soldOut) ph.insertAdjacentHTML("afterbegin", '<span class="tag dark">Sold out</span>');
     else if (p.wasPrice) ph.insertAdjacentHTML("afterbegin", '<span class="tag">Sale</span>');
     if (imgs.length > 1) {
@@ -360,7 +373,7 @@
     } else row.appendChild(ph);
     var canBuy = !p.soldOut && shopOpen();
     row.insertAdjacentHTML("beforeend",
-      "<div><h3>" + esc(p.name) + '</h3><p class="fit">' + esc(p.fit || "").replace(/\n/g, "<br>") + "</p>" +
+      "<div><h3>" + esc(p.name) + '</h3><p class="fit">' + esc(p.fit || "").replace(/\n/g, "<br>") + "</p>" + photoAsk(p.name) +
       (opts && opts.length > 1 ? '<label class="opt-select"><span>Version</span><select data-part-opt="' + esc(p.id) + '">' + opts.map(function (o) { return '<option value="' + esc(o.label) + '">' + esc(o.label) + " – " + money(Math.round(o.price * 100)) + "</option>"; }).join("") + "</select></label>" : "") +
       '<a class="ask" href="contact.html?topic=parts&amp;item=' + encodeURIComponent(p.name) + '">Ask about fitment</a></div>' +
       '<div class="buy"><span class="price">' + (opts && opts.length > 1 ? money(Math.round(opts[0].price * 100)) : money(Math.round(low * 100))) +

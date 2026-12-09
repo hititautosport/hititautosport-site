@@ -51,9 +51,17 @@
   function setText(sel, val) { var el = $(sel); if (el && val != null && val !== "") el.textContent = val; }
 
   // Image with a labeled placeholder if the file is missing.
-  function photo(src, fallback, alt, cls) {
+  // phHtml (optional) replaces the placeholder's normal label, e.g. the Hard Parts "site remodel" note.
+  function photo(src, fallback, alt, cls, phHtml) {
     var box = document.createElement("div");
     box.className = "photo" + (cls ? " " + cls : "");
+    function placeholder() {
+      var ph = document.createElement("div");
+      ph.className = "ph" + (phHtml ? " ph-note" : "");
+      ph.innerHTML = phHtml || "<i>HIA</i><span>" + esc(alt || "Photo") + "</span>";
+      box.appendChild(ph);
+    }
+    if (!src && !fallback) { placeholder(); return box; }
     var img = new Image();
     img.alt = alt || "";
     img.loading = "lazy";
@@ -62,10 +70,7 @@
     img.onerror = function () {
       if (fallback && !tried) { tried = true; img.src = fallback; return; }
       img.remove();
-      var ph = document.createElement("div");
-      ph.className = "ph";
-      ph.innerHTML = "<i>HIA</i><span>" + esc(alt || "Photo") + "</span>";
-      box.appendChild(ph);
+      placeholder();
     };
     img.src = src || "";
     box.appendChild(img);
