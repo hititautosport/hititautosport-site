@@ -19,8 +19,8 @@ window.HIA = {
 
     // Backup copy only. Change phone, email, hours and socials in /admin > Business.
     email: "hititautosport@gmail.com",
-    phone: "3364101861",
-    phoneDisplay: "(336) 410-1861",
+    phone: "7043261245",
+    phoneDisplay: "(704) 326-1245",
     city: "Thomasville, NC",
     hours: [
       ["Mon", "Closed"],
