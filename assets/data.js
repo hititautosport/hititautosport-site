@@ -73,6 +73,14 @@ window.HIA = {
      To add one: copy the newest blog-*.html file, change the words, then add a line here. */
   blog: [
     {
+      slug: "fleet-mechanic-toolbox",
+      title: "What's in My Fleet Mechanic Toolbox and What It Cost",
+      date: "2026-12-14",
+      summary: "My whole basic setup, box included, for about $1,600, with every tool and price listed. Plus what the same box would cost in Snap-on, and why new techs don't need tool truck debt.",
+      tags: ["Tools", "Fleet", "Budget", "New techs"],
+      image: "images/blog/fleet-toolbox-wide.jpg"
+    },
+    {
       slug: "promaster-pentastar-engine-removal",
       title: "How to Pull a 3.6 Pentastar Out of a Ram ProMaster",
       date: "2026-12-10",
