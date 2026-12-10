@@ -463,7 +463,7 @@ body.cart-open { overflow: hidden; }
 .article .photo { aspect-ratio: 16 / 9; }
 .article p, .article li { font-size: 1.12rem; line-height: 1.65; }
 .article h2 { margin-top: 18px; }
-.article ul { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+.article ul, .article ol { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .article table { border-collapse: collapse; width: 100%; font-size: 1rem; }
 .article th, .article td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .article th { color: var(--muted); font-weight: 700; }

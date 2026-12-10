@@ -73,6 +73,14 @@ window.HIA = {
      To add one: copy the newest blog-*.html file, change the words, then add a line here. */
   blog: [
     {
+      slug: "promaster-pentastar-engine-removal",
+      title: "How to Pull a 3.6 Pentastar Out of a Ram ProMaster",
+      date: "2026-12-10",
+      summary: "The order I use as a fleet mechanic to pull the 3.6 from a ProMaster: front end, top side, under the van, then the hoist. Socket sizes and a full tool list included.",
+      tags: ["How-to", "Pentastar", "Ram ProMaster", "Engine removal", "Hard parts"],
+      image: "images/blog/pentastar-lift-plate.jpg"
+    },
+    {
       slug: "drift-rear-suspension",
       title: "A Rear Suspension Built Only for Drifting the Fox and SN95",
       date: "2026-12-08",
