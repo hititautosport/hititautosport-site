@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mustang Manual Brake Conversion: Big Brakes, No Booster — Hit It Autosport</title>
+<meta name="description" content="Converting an SN95 Mustang to manual brakes changes every brake number. Which calipers work, the 70–75% front bias to aim for, how to set a proportioning valve knee, and a free calculator to test your own combo.">
+<link rel="canonical" href="https://hititautosport.com/blog-mustang-manual-brake-conversion">
+<meta property="og:site_name" content="Hit It Autosport">
+<meta property="og:title" content="Mustang Manual Brake Conversion: Big Brakes, No Booster — Hit It Autosport">
+<meta property="og:description" content="Converting an SN95 Mustang to manual brakes changes every brake number. Which calipers work, the 70–75% front bias to aim for, how to set a proportioning valve knee, and a free calculator to test your own combo.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hititautosport.com/blog-mustang-manual-brake-conversion">
+<meta property="og:image" content="https://hititautosport.com/images/blog/brake-combo-calculator.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1d2a34">
+<meta name="google-site-verification" content="qxgN1QhndBbkc9azMtoFsNcCXDniv-QGSkgNKeAgIAQ">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/brake-calc.css">
+</head>
+<body data-page="blog">
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation"></aside>
+<main class="main" id="main">
+<div class="main-inner">
+
+<article class="article has-tool" itemscope itemtype="https://schema.org/BlogPosting">
+  <header class="page-head" style="margin-bottom:0">
+    <p class="crumb"><a href="blog.html">Blog</a> / Brakes</p>
+    <h1 itemprop="headline">Mustang Manual Brake Conversion: Big Brakes, No Booster</h1>
+    <p class="byline"><span itemprop="author">Jordan Welch</span>, Hit It Autosport. <time itemprop="datePublished" datetime="2026-12-11">Dec 11, 2026</time></p>
+  </header>
+  <div data-photo="images/blog/brake-combo-calculator.jpg" data-alt="Brake Combo Calculator results showing front/rear bias, lockup pressure and a braking force chart"></div>
+
+  <p>A booster-delete ad for the Chase Bays Dual Piston Brake Booster Delete got me thinking about manual brakes on both of my SN95 Mustangs. It's a 6:1 pedal ratio, a 1" master cylinder, and separate front and rear circuits with a bias valve.</p>
+  <p>The two cars need different things:</p>
+  <ul>
+    <li><strong>The '96</strong> is my autocross and braking-challenge car, on 315/30/18 200tw tires at about 3,300 lb. I'm setting it up so my fiancée can drive it. She needs to threshold-brake at close to her full push without locking the tires. It's a non-ABS car, and I want big multi-piston brakes that look the part.</li>
+    <li><strong>The '98</strong> is my Coyote/TKO600 race car. It runs Fiat Coupe Brembo fronts, '03 Cobra rear calipers and rotors, an '01 GT hydroboost and the factory '98 master cylinder. It's an ABS car, and with the hydroboost I'm in ABS almost the instant I touch the pedal. There's no real threshold braking. I'm braking early to wait out the ABS, and it gets overwhelmed with that much brake. I'm losing time there, and I want room to threshold-brake hard before ABS steps in.</li>
+  </ul>
+  <p>Deleting the booster would also clean up a lot of hose routing between the booster, the power steering and the cooler. But manual brakes change every number in the brake system. This post works through those numbers, and there's a <a href="#build-your-own">calculator in the middle</a> so you can run your own combo.</p>
+
+  <h2>How manual brakes change the math</h2>
+  <p>Without a booster, line pressure comes only from your leg, the pedal ratio and the master cylinder bore. The number to watch is psi of line pressure per pound of pedal force, which is the pedal ratio divided by the bore area.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Setup</th><th scope="col">Pedal ratio</th><th scope="col">Bore</th><th scope="col">psi per lb of pedal</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://www.maperformance.com/products/chase-bays-dual-piston-brake-booster-delete-with-bolt-on-6-1-pedal-ratio-cb-dbbe-u" target="_blank" rel="noopener">Chase Bays Dual Piston Booster Delete</a></td><td>6:1</td><td>1"</td><td>about 7.6</td></tr>
+      <tr><td><a href="https://www.maximummotorsports.com/tech_brakes_manual_brakes.aspx" target="_blank" rel="noopener">Maximum Motorsports MMBAK-13</a></td><td>5.32:1</td><td>15/16"</td><td>about 7.7</td></tr>
+      <tr><td>Maximum Motorsports MMBAK-13</td><td>5.32:1</td><td>7/8"</td><td>about 8.9</td></tr>
+    </tbody>
+  </table></div>
+  <p>The two kits come out almost the same, and pedal travel is nearly identical too, so they'd feel the same underfoot. The MM kit costs about a third as much and uses a normal Ford master cylinder, so the bore can change later. MM lists it for 1994–95 cars, so check fitment on a '96 or later. The Chase Bays kit includes its own bias valve, and I couldn't confirm that it fits the SN95.</p>
+  <p>A smaller bore is the main lever. Going from 15/16" to 7/8" cuts the push needed by about 15%, at the cost of longer pedal travel.</p>
+
+  <h2>Picking calipers: piston area beats piston count</h2>
+  <p>On manual brakes, the best front caliper is the one that needs the least line pressure to reach the grip limit. That comes down to clamp area (the piston area on one side of an opposed caliper, or every piston in a floating one) and rotor size. Piston count and brand don't decide it. A 6-piston caliper with small pistons can need more pressure than a good 4-piston.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Front caliper</th><th scope="col">Rotor</th><th scope="col">Clamp area (one side)</th><th scope="col">Pedal to lock the fronts</th></tr></thead>
+    <tbody>
+      <tr><td>15+ S550 GT Performance Pack, Brembo 6-piston 3×36mm</td><td>15" (needs 19" wheels)</td><td>4.73 in²</td><td>about 95 lb</td></tr>
+      <tr><td>15+ S550 GT base, 4-piston about 45mm</td><td>13.86"</td><td>about 5.0 in²</td><td>about 99 lb</td></tr>
+      <tr><td>07–12 GT500 / 11–14 GT Brembo / Boss, 4-piston 44/40mm</td><td>14"</td><td>4.30 in²</td><td>about 113 lb</td></tr>
+      <tr><td>Cadillac ATS Brembo, 4-piston 42/42mm</td><td>13"</td><td>4.29 in²</td><td>about 125 lb</td></tr>
+      <tr><td>99–04 Cobra/Bullitt/Mach 1, PBR dual 40.5mm</td><td>13"</td><td>3.99 in²</td><td>about 133 lb</td></tr>
+      <tr><td>Fiat Coupe Brembo, 4-piston 38/42mm</td><td>13"</td><td>3.91 in²</td><td>about 137 lb</td></tr>
+      <tr><td>99–04 GT/V6, PBR dual 44.5mm</td><td>10.84"</td><td>4.82 in²</td><td>about 138 lb</td></tr>
+      <tr><td>2000 Cobra R, Brembo 4-piston 36/40mm</td><td>13"</td><td>3.53 in²</td><td>about 154 lb</td></tr>
+    </tbody>
+  </table></div>
+  <p>The pedal numbers assume a manual 5.32:1 pedal with a 15/16" bore, about 3,300 lb, about 1.2 g on warm 315s, and pad friction of 0.45. A 7/8" bore takes about 13% off each one. Piston sizes come from an <a href="https://www.s197forum.com/threads/caliper-master-cyls-diameters-areas.141153/" target="_blank" rel="noopener">S197 Forum caliper chart</a> and StangNet's <a href="https://stangnet.com/mustang-forums/threads/ultimate-5-lug-swap-thread-new-updated.924133/" target="_blank" rel="noopener">5-lug swap</a> and <a href="https://www.stangnet.com/mustang-forums/threads/are-94-04-cobra-calipers-all-the-same.670213/" target="_blank" rel="noopener">Cobra caliper</a> threads.</p>
+  <p>For a manual-brake SN95, the S550 GT base caliper on its 13.86" rotor is the pick. It needs the least pedal of anything that fits an 18" wheel. Neither it nor the GT500/Boss Brembo bolts straight to the SN95 spindle, though. Both mount with an adapter bracket. GT500/Boss bracket kits for SN95 spindles are easy to find. Brackets for the S550 4-piston on SN95 and Fox spindles have been sold too. I ran a set on a Fox, I believe from Fully Torqued Racing, but check whether they're still available. Bracket for bracket, the S550 caliper needs about 15 lb less pedal than the GT500/Boss caliper's 44/40mm pistons.</p>
+
+  <h2>Front/rear balance and the bias numbers to aim for</h2>
+  <p>Aim for about 70–75% front hardware bias, meaning the front share of brake torque at equal line pressure, before any valve. Then let an adjustable rear valve close the rest of the gap at the limit. The forum numbers back that up:</p>
+  <ul>
+    <li><a href="https://stangnet.com/mustang-forums/goto/post?id=9266315" target="_blank" rel="noopener">Maximum Motorsports' bias chart</a> puts a factory SN95 GT at about 73/27. Swapping in 43mm rears on 11.65" rotors drops it to about 68/32, and the same thread calls 70–75% front ideal.</li>
+    <li>A Fox with stock fronts and '94 GT rear discs comes out <a href="https://stangnet.com/mustang-forums/goto/post?id=9233221" target="_blank" rel="noopener">about 72.5/27.5</a>, which posters there call quite good.</li>
+    <li>One <a href="https://trackmustangsonline.com/threads/rinerautomotives-cam-t-mustang.17844/page-13" target="_blank" rel="noopener">CAM-T SN95 build</a> uses a spacer bracket to fit a 13.8" 2013–14 GT500 rotor on the factory rear caliper, which gives about 70/30 with XTS fronts.</li>
+    <li>The tuning rule everyone repeats is to <a href="https://stangnet.com/mustang-forums/threads/proper-way-to-adjust-proportioning-valve.621650/" target="_blank" rel="noopener">adjust the valve until the fronts lock just before the rears</a>.</li>
+  </ul>
+  <p>The hardware number sits below what the tires can use at the limit. At 1.2 g, weight transfer puts the fronts at about 80% of the load. That's why big fronts with small rears, like Ford's Cobra R setup, are balanced, and why most cars need a proportioning valve. <a href="https://lmr.com/item/M2328C/Mustang-Ford-Racing-Adjustable-Brake-Proportioning-Valve" target="_blank" rel="noopener">Ford Performance's adjustable valve</a> sets its knee anywhere from 100 to 1000 psi, but a valve can only cut rear pressure.</p>
+  <div class="callout">
+    <p><strong>What the knee means.</strong> An adjustable proportioning valve sits in the rear brake line. Below a set pressure, called the knee or split point, it passes full pressure, so the rears get exactly what the master cylinder makes. Above the knee, rear pressure keeps rising, but slower. On a typical valve, the rears get only about 43 psi for each extra 100 psi of master cylinder pressure.</p>
+    <p>For example, with the knee at 200 psi and the master cylinder making 800 psi, the fronts see the full 800. The rears see 200 psi, plus 43% of the 600 psi above the knee, or about 460 psi. A lower knee starts cutting sooner, which means less rear brake and more front bias. A higher knee lets the rears do more. In the table below, the knee number is the starting setting that makes the fronts lock just before the rears.</p>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Front</th><th scope="col">Rear</th><th scope="col">Hardware bias</th><th scope="col">Tunable with a valve?</th></tr></thead>
+    <tbody>
+      <tr><td>GT500/Boss 14"</td><td>SN95 38mm, 10.5"</td><td>76%</td><td>Yes, knee about 500 psi</td></tr>
+      <tr><td>Fiat Coupe 13"</td><td>SN95 38mm, 10.5"</td><td>73%</td><td>Yes, knee about 380 psi</td></tr>
+      <tr><td>S550 GT 13.86"</td><td>38mm on 13.8" (relocation bracket)</td><td>73%</td><td>Yes, knee about 260 psi</td></tr>
+      <tr><td>S550 GT 13.86"</td><td>S550 13", lower-friction rear pad</td><td>71%</td><td>Yes, knee about 200 psi</td></tr>
+      <tr><td>GT500/Boss 14"</td><td>38mm on 13.8" (relocation bracket)</td><td>70%</td><td>Yes, knee about 190 psi</td></tr>
+      <tr><td>GT500/Boss 14"</td><td>S550 13", lower-friction rear pad</td><td>69%</td><td>Yes, knee about 130 psi</td></tr>
+      <tr><td>S550 GT 13.86"</td><td>S550 13", same pads</td><td>68%</td><td>Barely, knee under 100 psi</td></tr>
+      <tr><td>GT500/Boss 14"</td><td>S550 13", same pads</td><td>65%</td><td>Barely, valve maxed</td></tr>
+      <tr><td>ATS 13"</td><td>S550 13"</td><td>63%</td><td>No, rears lock first</td></tr>
+      <tr><td>Fiat Coupe 13"</td><td>S550 13"</td><td>61%</td><td>No, rears lock first</td></tr>
+    </tbody>
+  </table></div>
+  <p>The table assumes a valve that cuts up to about 57% above its knee, pads at 0.45 friction, and a 0.38 rear pad where noted. The S550 13" rear is a lot of rear brake for an SN95. It only works with the strongest fronts plus a slightly lower-friction rear pad. A factory 38mm caliper on a 13.8" rotor gets the big-rotor look and stays easier to tune.</p>
+
+  <h2 id="build-your-own">Build your own combo</h2>
+  <p>Pick a front caliper, a rear caliper, rotors, master cylinder bore, and manual, vacuum or hydroboost. The calculator shows lockup pressure and the pedal force it takes, your hardware bias against the 70–75% target, whether an adjustable valve can tune the combo (and where to start the knee), and whether your push lands in the sweet spot or reaches ABS. Choose rotors separately to see what rotor leverage alone does. It also lives on its own page under <a href="resources.html">Resources</a>.</p>
+  <div id="brake-calc"></div>
+
+  <h2>Choosing a pedal-effort target</h2>
+  <p>For a fit driver, I'd size the brakes so the fronts lock, or the ABS starts working, at about 90–110 lb of pedal. A fit guy can stab 200+ lb once, but that isn't a number to design around.</p>
+  <ul>
+    <li>A one-time max push and a repeatable push are very different. In one <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote557.pdf" target="_blank" rel="noopener">NBS brake-force study</a>, over half the test subjects couldn't hold an average of 200 lb.</li>
+    <li>As one <a href="https://www.eng-tips.com/viewthread.cfm?qid=210766" target="_blank" rel="noopener">engineer on Eng-Tips</a> put it, a fit pro driver can push much harder but may not keep it up for a whole race.</li>
+    <li>For a design reference, one <a href="https://www.hpacademy.com/forum/brake-system-design-and-optimization/show/understanding-brake-calcs/" target="_blank" rel="noopener">FSAE team</a> used a 130 lb driver foot force in its lockup math.</li>
+    <li>You brake while braced, turning and feeling the car. A pedal that takes everything you have makes trail-braking and fine control worse.</li>
+  </ul>
+  <p>For my fiancée on the '96, the target is the reverse. Her hardest push should land at 90–95% of the pressure that locks the fronts on warm tires, so she can push as hard as she can and stay just under lockup. We first estimated her max at 60–70 lb, and she may reach 90–100 lb. That 30 lb gap decides the master cylinder bore, which is why I'll measure it rather than guess.</p>
+
+  <h2>ABS cars on manual brakes</h2>
+  <p>ABS works as well on manual brakes, often better. It sits after the master cylinder and controls each wheel by holding or dumping pressure. All it needs is for your foot to make more pressure than it takes to lock the wheel.</p>
+  <p>On my '98, the current hydroboost makes about 26 psi per pound of pedal. The RC12 fronts lock at about 30 lb, so a normal stab puts me straight into ABS. There's no threshold zone to work with, so ABS does all the modulating instead of my foot. I end up braking early to wait it out, and with that much brake on tap the ABS is overwhelmed and cycling hard. That's time lost on every brake zone.</p>
+  <p>What I'm after is a wide pedal range between "braking hard" and "in ABS," so I can threshold-brake right at the limit with my foot and let ABS catch only the mistakes. On a 6:1 manual pedal, a 15/16" bore locks at about 96 lb. That's about three times the pedal travel and effort of the hydroboost to get to the same point, which gives me room to modulate. It's the one I'd run. A 1" bore locks at about 109 lb. It works, but it's close to a hard repeatable push.</p>
+  <ul>
+    <li><strong>More kickback:</strong> when ABS cycles, the pump pushes fluid back toward the master cylinder. With no booster in between, you feel that pulse in your foot.</li>
+    <li><strong>Reaching lockup:</strong> ABS only steps in past lockup pressure. If your push can't get there, ABS never engages and you leave stopping power unused.</li>
+    <li><strong>Plumbing:</strong> keep the master cylinder's front and rear circuits on the matching ports of the ABS unit. Don't put an adjustable valve between the master cylinder and the ABS unit. Chase Bays even sells <a href="https://chasebays.com/products/chase-bays-dual-piston-brake-booster-delete-w-bolt-on-6-1-pedal-ratio-for-abs-install" target="_blank" rel="noopener">a version of its kit with the valve removed for ABS cars</a>. Tune rear bias with pads, or with a valve in the rear line after the ABS unit.</li>
+    <li><strong>Pads:</strong> match the compound front and rear. RC12 fronts against milder rears pull bias forward and shift it as temperatures change.</li>
+  </ul>
+
+  <h2>What I'm running</h2>
+  <p><strong>The '96 (non-ABS, for my fiancée)</strong></p>
+  <ul>
+    <li><strong>Pedal:</strong> manual, Maximum Motorsports 5.32:1 if it fits the '96, or Chase Bays 6:1. A 7/8" bore if her hard push is around 90 lb, 15/16" if it's 100 lb or more.</li>
+    <li><strong>Front:</strong> S550 GT 4-piston on its 13.86" rotor, on an SN95 adapter bracket.</li>
+    <li><strong>Rear:</strong> S550 13" calipers and rotors, with a slightly lower-friction rear pad.</li>
+    <li><strong>Valve:</strong> adjustable, in the rear line only, with the factory proportioning removed. Start the knee around 200 psi.</li>
+    <li><strong>Result:</strong> about 71% hardware bias, with front lockup at about 91 lb on the 7/8" bore or about 104 lb on the 15/16".</li>
+  </ul>
+  <p>If S550 brackets are hard to find, the alternative is GT500/Boss Brembos on their own adapter brackets with the factory 38mm rears on 13.8" rotors. It still looks big, with about 70% hardware bias and the knee around 190 psi, and needs about 103 lb of pedal with a 7/8" bore.</p>
+  <p><strong>The '98 (ABS race car)</strong></p>
+  <ul>
+    <li><strong>Pedal:</strong> manual 6:1 with a 15/16" bore, replacing the hydroboost.</li>
+    <li><strong>Brakes:</strong> keep the Fiat Coupe Brembos and '03 Cobra rears, with matching pad compounds front and rear.</li>
+    <li><strong>Result:</strong> front lockup at about 96 lb instead of about 30 lb. That leaves a wide pedal range for real threshold braking, and a hard push still reaches ABS as a backstop.</li>
+  </ul>
+
+  <h2>Tune it with a gauge</h2>
+  <p>Every number here is an estimate, good to about ±10–15%. A pair of line pressure gauges turns it into a real setup:</p>
+  <ol>
+    <li>Bleed the system and bed in the pads.</li>
+    <li>Put a gauge on a front bleeder, and one on a rear bleeder if you can.</li>
+    <li>On warm tires, make hard stops and note the pressure where the fronts lock.</li>
+    <li>Have the driver push as hard as they repeatably can, and read the gauge. On a non-ABS car, aim for 90–95% of front lockup. On an ABS car, aim for about 110% or more.</li>
+    <li>Change the bore if the push lands outside that window.</li>
+    <li>Set the rear valve last, so the fronts lock just before the rears.</li>
+  </ol>
+  <p>Tire grip changes 10–15% with temperature and surface. On a non-ABS car, a full push on cold tires or dusty pavement can still lock the fronts. No hydraulic setup rules that out completely. Brakes are safety-critical, so test any change in a safe place before you drive it on the street.</p>
+  <p>Running a manual brake setup on a Fox or SN95? I'd like to hear what bore, pedal ratio and bias you ended up with. <a href="contact.html">Send us a message</a> or hit us up on <a href="https://instagram.com/hit_it_autosport" target="_blank" rel="noopener">Instagram</a> or <a href="https://www.facebook.com/hititautosport/" target="_blank" rel="noopener">Facebook</a>.</p>
+
+  <nav class="build-nav" aria-label="More"><a href="blog-promaster-pentastar-engine-removal.html"><small>Previous post</small>Pulling a ProMaster Pentastar</a><a href="resources.html" style="text-align:right"><small>More tools</small>Resources</a></nav>
+</article>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Mustang Manual Brake Conversion: Big Brakes, No Booster", "datePublished": "2026-12-11", "author": {"@type": "Person", "name": "Jordan Welch"}, "publisher": {"@type": "Organization", "name": "Hit It Autosport", "url": "https://hititautosport.com"}, "mainEntityOfPage": "https://hititautosport.com/blog-mustang-manual-brake-conversion", "image": "https://hititautosport.com/images/blog/brake-combo-calculator.jpg", "description": "Converting an SN95 Mustang to manual brakes changes every brake number. Which calipers work, the 70–75% front bias to aim for, how to set a proportioning valve knee, and a free calculator to test your own combo."}
+</script>
+
+</div>
+</main>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/content.js"></script>
+<script src="assets/live.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/shop.js"></script>
+<script src="assets/brake-calc.js"></script>
+</body>
+</html>

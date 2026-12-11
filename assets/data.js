@@ -73,6 +73,14 @@ window.HIA = {
      To add one: copy the newest blog-*.html file, change the words, then add a line here. */
   blog: [
     {
+      slug: "mustang-manual-brake-conversion",
+      title: "Mustang Manual Brake Conversion: Big Brakes, No Booster",
+      date: "2026-12-11",
+      summary: "Going manual on an SN95 changes every brake number. Which calipers work, the 70–75% front bias to aim for, how to set a proportioning valve knee, and a free calculator to run your own combo.",
+      tags: ["Brakes", "Manual brakes", "SN95", "Autocross", "Calculator"],
+      image: "images/blog/brake-combo-calculator.jpg"
+    },
+    {
       slug: "promaster-pentastar-engine-removal",
       title: "How to Pull a 3.6 Pentastar Out of a Ram ProMaster",
       date: "2026-12-10",

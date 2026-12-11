@@ -20,6 +20,7 @@
     { label: "Builds", group: "builds", items: "BUILDS" },
     { label: "Garage", items: [
       ["Blog", "blog.html", "blog"],
+      ["Resources", "resources.html", "resources"],
       ["Coyote Swap Guides", "coyote-swap-guides.html", "guides"]
     ]},
     { label: "The crew", items: [
