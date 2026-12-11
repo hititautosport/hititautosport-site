@@ -14,7 +14,8 @@ const FRONTS = [
  {id:"cobra9904", name:"99–04 Cobra/Bullitt/Mach 1 · PBR dual 40.5mm", pistons:[40.5,40.5], pad:50, rotor:13.0, note:"Factory 13\" Cobra"},
  {id:"cobrar00", name:"2000 Cobra R · Brembo 4-piston 36/40mm", pistons:[36,40], pad:50, rotor:13.0, note:"Ford Performance M-2300-X kit"},
  {id:"fiat", name:"Fiat Coupe Brembo · 4-piston 38/42mm", pistons:[38,42], pad:50, rotor:13.0, note:"Swap, usually on 13\" Cobra rotors"},
- {id:"ats", name:"Cadillac ATS Brembo · 4-piston 42/42mm", pistons:[42,42], pad:55, rotor:13.0, note:"Swap on 13\" Cobra rotors"},
+ {id:"ats", name:"Cadillac ATS Brembo · 4-piston 42/42mm", pistons:[42,42], pad:55, rotor:13.0, note:"13\" Cobra rotor; needs S&S Engineering caliper inserts, so a parts-store caliper isn't a straight bolt-on"},
+ {id:"xts", name:"Cadillac XTS Brembo · 4-piston 42/42mm, 14\"", pistons:[42,42], pad:55, rotor:14.0, note:"14\" GT500 rotor; needs S&S Engineering caliper inserts, so a parts-store caliper isn't a straight bolt-on"},
  {id:"s197gt", name:"05–14 GT (non-Brembo) · PBR dual ~42.7mm", pistons:[42.7,42.7], pad:50, rotor:12.4, note:"Approximate piston size"},
  {id:"gt500", name:"07–12 GT500 / 11–14 GT Brembo / Boss · 4-piston 44/40mm", pistons:[44,40], pad:55, rotor:14.0, note:"Needs an SN95 adapter bracket (kits available)"},
  {id:"gt500_6", name:"13–14 GT500 · Brembo 6-piston 38/34/30mm", pistons:[38,34,30], pad:60, rotor:15.0, note:"Needs 19\" wheels"},
@@ -25,8 +26,9 @@ const FRONTS = [
 const REARS = [
  {id:"sn95r", name:"94–04 GT/V6 · 38mm single (factory)", pistons:[38], pad:38, rotor:10.5, note:"Factory GT/V6"},
  {id:"cobrar", name:"94–04 Cobra · 38mm single on 11.65\"", pistons:[38], pad:38, rotor:11.65, note:"Factory Cobra"},
- {id:"sn95big", name:"38mm factory caliper on 13–14\" rotor (relocation bracket)", pistons:[38], pad:38, rotor:13.8, note:"Spacer bracket + 13–14 GT500 rear rotor"},
- {id:"taurus", name:"Taurus 43mm single", pistons:[43], pad:40, rotor:10.5, note:"Bolts to SN95; Cobra bracket for 11.65\""},
+ {id:"sn95big", name:"38mm factory caliper on 13–14\" rotor (relocation bracket)", pistons:[38], pad:38, rotor:13.8, note:"Spacer bracket or S&S adapter + 13.8\" 13–14 GT500 rear rotor"},
+ {id:"taurus", name:"Taurus 43mm single (93–97 Taurus)", pistons:[43], pad:40, rotor:10.5, note:"Bolts to the SN95 rear; use the Cobra bracket for 11.65\" rotors"},
+ {id:"tauruscobra", name:"Taurus 43mm single on 11.65\" Cobra rotor", pistons:[43], pad:40, rotor:11.65, note:"Taurus caliper with the Cobra bracket and rotor"},
  {id:"s197r", name:"05–14 GT · 42.8mm single on 11.8\"", pistons:[42.77], pad:40, rotor:11.8, note:"S197 rear"},
  {id:"s550r", name:"15+ S550 GT · ~44.5mm single on 13\"", pistons:[44.5], pad:40, rotor:13.0, note:"Approximate piston size"},
  {id:"custom", name:"Custom…", pistons:[38], pad:38, rotor:11.65, note:""}
