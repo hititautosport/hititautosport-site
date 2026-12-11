@@ -73,6 +73,14 @@ window.HIA = {
      To add one: copy the newest blog-*.html file, change the words, then add a line here. */
   blog: [
     {
+      slug: "mustang-ats-brake-conversion",
+      title: "Mustang ATS Brake Conversion: Why It's Not My Pick",
+      date: "2026-12-11",
+      summary: "The Cadillac ATS and XTS Brembo swaps work on a vacuum-boosted Mustang, but they're hard to service at the track and not great on manual brakes or hydroboost.",
+      tags: ["Brakes", "ATS Brembo", "XTS Brembo", "SN95"],
+      image: "images/blog/ats-brake-conversion.jpg"
+    },
+    {
       slug: "mustang-manual-brake-conversion",
       title: "Mustang Manual Brake Conversion: Big Brakes, No Booster",
       date: "2026-12-11",
