@@ -47,3 +47,15 @@
 .article.has-tool { max-width: none; }
 .article.has-tool > :not(.bc) { max-width: 70ch; }
 @media (max-width: 420px) { .bc .grid { grid-template-columns: 1fr; } }
+
+/* Horizontal bar chart used in the brake post */
+.hbars { margin: 0; background: var(--paper); padding: 18px; box-shadow: inset 0 3px 0 var(--orange); }
+.hbars figcaption { font: 800 1.2rem/1.1 var(--f-display); text-transform: uppercase; letter-spacing: .02em; margin-bottom: 12px; }
+.hbars ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.hbars li { display: grid; grid-template-columns: minmax(0, 1fr) 4.5em; grid-template-areas: "label val" "track track"; gap: 4px 10px; align-items: end; }
+.hbars .hb-label { grid-area: label; display: grid; }
+.hbars .hb-label strong { font-size: 1rem; }
+.hbars .hb-label span { font-size: .85rem; color: var(--muted); }
+.hbars .hb-val { grid-area: val; text-align: right; font: 900 1.35rem/1 var(--f-display); }
+.hbars .hb-track { grid-area: track; height: 12px; background: var(--plate); }
+.hbars .hb-bar { height: 100%; background: linear-gradient(90deg, var(--orange), var(--orange-ink)); }
