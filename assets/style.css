@@ -494,3 +494,82 @@ body.cart-open { overflow: hidden; }
 :root[data-theme="dark"] .foot-wordmark { background: #e9eef1; padding: 8px 10px; }
 @media (max-width: 1100px) { .hero-mark { display: none; } }
 @media (max-width: 900px) { .sidebar .brand-badge { max-width: 190px; } }
+
+/* ---------- Hard Parts: categories ---------- */
+.part-img { position: relative; display: block; }
+.part h3 a { color: var(--ink); text-decoration: none; }
+.part h3 a:hover { color: var(--orange-ink); text-decoration: underline; }
+.part .price small { font: 600 .8rem var(--f-body); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.parts-wrap { display: grid; gap: 22px; }
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+.cat-tile { position: relative; display: grid; grid-template-rows: auto 1fr; background: var(--paper); color: var(--ink); text-decoration: none;
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); box-shadow: inset 0 -4px 0 var(--steel); transition: box-shadow .15s; }
+.cat-tile .photo { aspect-ratio: 16 / 9; --chamfer: 0px;
+  background: linear-gradient(135deg, var(--steel) 0%, var(--steel-2) 55%, var(--steel) 100%); }
+.cat-tile .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(10, 14, 17, .45)); pointer-events: none; }
+.cat-tile .ph { background: transparent; color: var(--steel-muted); }
+.cat-tile .ph span { display: none; }
+.cat-body { display: grid; gap: 6px; align-content: start; padding: 16px 64px 20px 18px; }
+.cat-body h2 { font-size: 1.7rem; line-height: 1.05; }
+.cat-body p { color: var(--muted); font-size: .98rem; }
+.cat-count { font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; color: var(--orange-ink); }
+.cat-tile .go { position: absolute; right: 16px; bottom: 20px; width: 40px; height: 40px; display: grid; place-items: center; background: var(--plate); box-shadow: inset 0 0 0 2px var(--ink); }
+.cat-tile:hover { box-shadow: inset 0 -4px 0 var(--orange); }
+.cat-tile:hover h2 { color: var(--orange-ink); }
+.cat-tile:hover .go { background: var(--orange); box-shadow: none; color: var(--on-orange); }
+.cat-chips .chip { text-decoration: none; }
+.cat-chips .chip[aria-current="page"] { background: var(--ink); color: var(--plate); box-shadow: none; }
+.page-head .crumb[hidden] { display: none; }
+
+/* ---------- Part page ---------- */
+.pp-crumb { margin-bottom: 14px; }
+.pp { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 36px; align-items: start; padding-bottom: 36px; margin-bottom: 36px; border-bottom: 2px solid var(--ink); }
+.pp-media { display: grid; gap: 10px; }
+.pp-main { padding: 0; border: 0; background: none; cursor: zoom-in; display: block; width: 100%; }
+.pp-main:disabled { cursor: default; }
+.pp-main .photo { aspect-ratio: 4 / 3; }
+.pp-main .ph.ph-note { gap: 6px; }
+.pp-main .ph.ph-note b { font: 800 1.1rem var(--f-display); text-transform: uppercase; letter-spacing: .06em; color: var(--ink); }
+.pp-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+.pp-thumbs button { padding: 0; border: 0; background: none; cursor: pointer; opacity: .7; }
+.pp-thumbs button[aria-pressed="true"] { opacity: 1; outline: 3px solid var(--orange); outline-offset: -3px; }
+.pp-thumbs .photo { --chamfer: 6px; }
+.pp-buy { display: grid; gap: 18px; align-content: start; position: sticky; top: 24px; }
+.pp-buy h1 { font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1; }
+.pp-price { font: 800 2.2rem var(--f-display); font-variant-numeric: tabular-nums; }
+.pp-price .was { font: 500 1.2rem var(--f-body); color: var(--muted); text-decoration: line-through; margin-left: 10px; }
+.pp-versions .size { height: auto; min-height: 44px; padding: 10px 14px; text-align: left; line-height: 1.2; }
+.pp-links { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; font-weight: 600; }
+.pp-buy .ph-contact.show { display: block; }
+.pp-details { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0 40px; }
+.pp-details > section:first-child { grid-row: span 3; }
+.pp-details > section:only-child { grid-column: 1 / -1; }
+.pp-details h2 { font-size: 1.6rem; }
+.ticks { list-style: none; padding: 0; margin: 0; display: grid; border-top: 1px solid var(--line); }
+.ticks li { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); font-weight: 600; }
+.ticks li::before { content: ""; width: 9px; height: 10px; flex: none; background: var(--orange); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.guide-card { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: center; background: var(--paper); padding: 14px; color: var(--ink); text-decoration: none; box-shadow: inset 4px 0 0 var(--orange); }
+.guide-card:not(:has(.gc-img)) { grid-template-columns: 1fr; }
+.guide-card .photo { --chamfer: 8px; aspect-ratio: 4 / 3; }
+.guide-card h3 { font-family: var(--f-body); font-size: 1.08rem; font-weight: 700; line-height: 1.3; margin: 2px 0 4px; }
+.guide-card p { color: var(--muted); font-size: .95rem; }
+.gc-k { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.gc-go { display: inline-block; margin-top: 6px; font-weight: 700; color: var(--orange-ink); }
+.guide-card:hover h3 { text-decoration: underline; }
+.pp-more .product .photo { --chamfer: 10px; }
+@media (max-width: 900px) {
+  .pp { grid-template-columns: 1fr; gap: 22px; }
+  .pp-buy { position: static; }
+  .pp-details { grid-template-columns: 1fr; }
+  .pp-details > section:first-child { grid-row: auto; }
+}
+@media (max-width: 720px) {
+  .cat-grid { grid-template-columns: 1fr; gap: 14px; }
+  .cat-body h2 { font-size: 1.5rem; }
+  .pp-price { font-size: 1.9rem; }
+  .guide-card { grid-template-columns: 88px minmax(0, 1fr); }
+}
+.pp-buy .qty button { background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+.pp-details { align-items: start; }
+.pp-details > .section { align-content: start; }
+.pp-details > section:first-child { grid-row: span 3; }

@@ -29,6 +29,7 @@
     if (/row-level security|permission denied/i.test(m)) return "This login isn't allowed to make changes.";
     if (/site_parts_options_valid/.test(m)) return "Every version needs a name and a price above $0, and version names can't repeat.";
     if (/site_parts_has_price/.test(m)) return "Add a price, or at least one version with a price.";
+    if (/column .*(categories|fitment|in_box|guide_url)|(categories|fitment|in_box|guide_url).*column/i.test(m)) return "Run the one-time database update at the top of the Parts tab first.";
     if (/duplicate key/i.test(m)) return "A part with that name already exists. Change the name a little.";
     if (/Invalid login credentials/i.test(m)) return "That email and password don't match. Try again or use a sign-in link.";
     if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return "Couldn't reach the server. Check your connection and try again.";
@@ -64,7 +65,7 @@
     sb.from("hq_admins").select("user_id").limit(1).then(function (r) {
       if (r.error || !r.data || !r.data.length) { show("view-denied"); return; }
       show("view-app");
-      if (!started) { started = true; loadParts(); loadSettings(); window.ADM.ready = true; document.dispatchEvent(new Event("adm:ready")); }
+      if (!started) { started = true; loadParts(); loadCats(); checkPageCols(); loadSettings(); window.ADM.ready = true; document.dispatchEvent(new Event("adm:ready")); }
     });
   }
   sb.auth.getSession().then(function (r) { onSession(r.data.session); });
@@ -117,6 +118,7 @@
       if (r.error) { list.innerHTML = '<p class="form-msg err">' + esc(friendly(r.error)) + "</p>"; return; }
       parts = r.data || [];
       drawList();
+      drawCats();
     });
   }
   function priceSummary(p) {
@@ -139,7 +141,9 @@
       row.insertAdjacentHTML("beforeend",
         "<div><h3>" + esc(p.name) + '</h3><div class="meta">' + esc(priceSummary(p)) + ", shipping " + money(p.shipping || 0) + "</div>" +
         '<div class="chips">' + (p.active ? '<span class="chip-s">On site</span>' : '<span class="chip-s off">Hidden</span>') +
-        (p.sold_out ? '<span class="chip-s sold">Sold out</span>' : "") + "</div></div>" +
+        (p.sold_out ? '<span class="chip-s sold">Sold out</span>' : "") +
+        (p.categories || []).map(function (id) { var c = cats.find(function (x) { return x.id === id; }); return c ? '<span class="chip-s cat">' + esc(c.name) + "</span>" : ""; }).join("") +
+        (hasPageCols && !(p.categories || []).length ? '<span class="chip-s off">No category</span>' : "") + "</div></div>" +
         '<div class="acts">' +
         '<button class="icon-sq" type="button" data-move="-1" data-i="' + i + '" aria-label="Move ' + esc(p.name) + ' up"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
         '<button class="icon-sq" type="button" data-move="1" data-i="' + i + '" aria-label="Move ' + esc(p.name) + ' down"' + (i === parts.length - 1 ? " disabled" : "") + ">↓</button>" +
@@ -285,6 +289,12 @@
       $("#pf-ship").value = p && p.shipping != null ? Number(p.shipping).toFixed(2) : "";
       $("#pf-ship2").value = "";
     }
+    $("#pf-cats").closest(".ad-card").hidden = !hasPageCols;
+    $("#pf-fit").closest(".ad-card").hidden = !hasPageCols;
+    drawPartCats(p ? p.categories || [] : []);
+    $("#pf-fit").value = p ? p.fitment || "" : "";
+    $("#pf-box").value = p ? p.in_box || "" : "";
+    fillGuide(p ? p.guide_url || "" : "");
     $("#pf-active").checked = p ? !!p.active : true;
     $("#pf-sold").checked = p ? !!p.sold_out : false;
     $("#pf-delete").hidden = !p;
@@ -323,6 +333,14 @@
       active: $("#pf-active").checked,
       sold_out: $("#pf-sold").checked
     };
+    if (hasPageCols) {
+      var guide = guideValue();
+      if (guide && !/^(https?:\/\/\S+|[a-z0-9\/._#?=&-]+)$/i.test(guide)) { setMsg(msg, "The install guide link should start with https:// or be a blog page like blog-my-post.html.", true); $("#pf-guide-url").focus(); return; }
+      row.categories = pickedCats();
+      row.fitment = $("#pf-fit").value.trim();
+      row.in_box = $("#pf-box").value.trim();
+      row.guide_url = guide;
+    }
     if (modeIs("one")) {
       var price = dollars($("#pf-price").value), was = dollars($("#pf-was").value), ship = dollars($("#pf-ship").value);
       if (!(price > 0)) { setMsg(msg, "Enter a price above $0.", true); $("#pf-price").focus(); return; }
@@ -388,6 +406,206 @@
       loadParts();
     });
   });
+
+  /* ---------- part categories ---------- */
+  // Saved in site_content as "partCategories": [{ id, name, blurb, image, active }] in display order.
+  // A category's id never changes after it's made, so renaming it keeps its parts and links.
+  var DEFAULT_CATS = [
+    { id: "axle-brake", name: "Axle & Brake", blurb: "Caliper brackets, parking brake mounts and axle hardware.", image: "", active: true },
+    { id: "engine-performance", name: "Engine & Performance", blurb: "Swap parts, mounts and engine-bay hardware.", image: "", active: true },
+    { id: "suspension-steering", name: "Suspension & Steering", blurb: "Brackets and parts for how the car turns and puts power down.", image: "", active: true },
+    { id: "interior-accessories", name: "Interior & Accessories", blurb: "Visor hooks, mounts and the small stuff that makes the car livable.", image: "", active: true },
+    { id: "shop-tools", name: "Shop & Tools", blurb: "Lift plates, tool organizers and shop gear we use every day.", image: "", active: true }
+  ];
+  var cats = [], catEditing = null, catPhoto = "", catRemoved = [];
+  var hasPageCols = true; // false until supabase/2026-12-part-pages.sql has been run
+
+  function loadCats() {
+    return sb.from("site_content").select("value").eq("key", "partCategories").maybeSingle().then(function (r) {
+      cats = (!r.error && r.data && Array.isArray(r.data.value)) ? r.data.value : DEFAULT_CATS.slice();
+      drawCats();
+    });
+  }
+  function saveCats(next) {
+    return sb.from("site_content").upsert({ key: "partCategories", value: next }).then(function (r) {
+      if (r.error) throw r.error;
+      cats = next; drawCats();
+    });
+  }
+  function catCount(id) { return parts.filter(function (p) { return (p.categories || []).indexOf(id) >= 0; }).length; }
+  function drawCats() {
+    var list = $("#cat-list");
+    list.innerHTML = "";
+    if (!cats.length) list.innerHTML = '<p class="muted">No categories. Hard Parts will show every part in one list until you add one.</p>';
+    cats.forEach(function (c, i) {
+      var row = document.createElement("article");
+      row.className = "ad-row cat-row";
+      var firstPart = parts.find(function (p) { return (p.categories || []).indexOf(c.id) >= 0 && (p.images || [])[0]; });
+      row.appendChild(thumb(c.image || (firstPart ? firstPart.images[0] : ""), c.name));
+      var n = catCount(c.id);
+      row.insertAdjacentHTML("beforeend",
+        "<div><h3>" + esc(c.name) + '</h3><div class="meta">' + (hasPageCols ? n + " part" + (n === 1 ? "" : "s") : esc(c.blurb || "")) + "</div>" +
+        '<div class="chips">' + (c.active !== false ? '<span class="chip-s">On site</span>' : '<span class="chip-s off">Hidden</span>') + "</div></div>" +
+        '<div class="acts">' +
+        '<button class="icon-sq" type="button" data-cmove="-1" data-i="' + i + '" aria-label="Move ' + esc(c.name) + ' up"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
+        '<button class="icon-sq" type="button" data-cmove="1" data-i="' + i + '" aria-label="Move ' + esc(c.name) + ' down"' + (i === cats.length - 1 ? " disabled" : "") + ">↓</button>" +
+        '<button class="btn small" type="button" data-cedit="' + i + '">Edit</button></div>');
+      list.appendChild(row);
+    });
+  }
+  $("#cat-list").addEventListener("click", function (e) {
+    var ed = e.target.closest("[data-cedit]"), mv = e.target.closest("[data-cmove]");
+    if (ed) openCat(cats[+ed.dataset.cedit]);
+    if (mv && !mv.disabled) {
+      var i = +mv.dataset.i, j = i + +mv.dataset.cmove, next = cats.slice();
+      var t = next[i]; next[i] = next[j]; next[j] = t;
+      saveCats(next).then(function () { toast("Order saved"); }).catch(function (err) { toast(friendly(err)); });
+    }
+  });
+  function drawCatPhoto() {
+    var box = $("#cf-photo");
+    box.innerHTML = "";
+    if (!catPhoto) { box.innerHTML = '<p class="muted">No photo. The tile uses one of the category\'s part photos.</p>'; return; }
+    var d = document.createElement("div");
+    d.className = "ad-photo";
+    d.appendChild(thumb(catPhoto, "Category photo"));
+    d.insertAdjacentHTML("beforeend", '<div class="row"><button type="button" data-cfrm>Remove</button></div>');
+    box.appendChild(d);
+  }
+  $("#cf-photo").addEventListener("click", function (e) { if (e.target.closest("[data-cfrm]")) { catRemoved.push(catPhoto); catPhoto = ""; drawCatPhoto(); } });
+  $("#cf-file").addEventListener("change", function (e) {
+    var f = (e.target.files || [])[0];
+    e.target.value = "";
+    if (!f) return;
+    var msg = $("#cf-upmsg");
+    setMsg(msg, "Uploading…");
+    shrink(f).then(function (blob) {
+      var type = blob.type || f.type;
+      if (["image/jpeg", "image/png", "image/webp"].indexOf(type) < 0) { setMsg(msg, "Use a JPG or PNG photo.", true); return; }
+      var ext = type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg";
+      var path = "categories/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+      return sb.storage.from(BUCKET).upload(path, blob, { contentType: type, cacheControl: "604800", upsert: false }).then(function (r) {
+        if (r.error) { setMsg(msg, "That photo couldn't upload. Try a smaller JPG.", true); return; }
+        if (catPhoto) catRemoved.push(catPhoto);
+        catPhoto = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+        drawCatPhoto();
+        setMsg(msg, "Photo added. Save the category to keep it.");
+      });
+    });
+  });
+  function openCat(c) {
+    catEditing = c || null; catPhoto = c ? c.image || "" : ""; catRemoved = [];
+    $("#cf-title").textContent = c ? "Edit " + c.name : "Add a category";
+    $("#cf-name").value = c ? c.name : "";
+    $("#cf-blurb").value = c ? c.blurb || "" : "";
+    $("#cf-active").checked = c ? c.active !== false : true;
+    $("#cf-delete").hidden = !c;
+    $("#cf-delete").textContent = "Delete category";
+    delete $("#cf-delete").dataset.sure;
+    setMsg($("#cf-msg"), ""); setMsg($("#cf-upmsg"), "");
+    drawCatPhoto();
+    $("#cat-form").hidden = false;
+    $("#cf-name").focus();
+  }
+  function closeCat() { $("#cat-form").hidden = true; catEditing = null; }
+  $("#cat-new").addEventListener("click", function () { openCat(null); });
+  $("#cf-cancel").addEventListener("click", function () {
+    // photos uploaded but not saved
+    if (catPhoto && (!catEditing || catPhoto !== catEditing.image)) cleanup([catPhoto]);
+    closeCat();
+  });
+  $("#cat-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var msg = $("#cf-msg"), name = $("#cf-name").value.trim();
+    if (name.length < 2) { setMsg(msg, "Give the category a name.", true); $("#cf-name").focus(); return; }
+    var clash = cats.find(function (c) { return c !== catEditing && c.name.toLowerCase() === name.toLowerCase(); });
+    if (clash) { setMsg(msg, "There's already a category called " + clash.name + ".", true); return; }
+    var row = { name: name, blurb: $("#cf-blurb").value.trim(), image: catPhoto, active: $("#cf-active").checked };
+    var next;
+    if (catEditing) {
+      next = cats.map(function (c) { return c === catEditing ? Object.assign({}, c, row) : c; });
+    } else {
+      var base = slug(name), id = base, n = 2;
+      while (cats.some(function (c) { return c.id === id; }) || id === "all" || id === "other") id = base + "-" + n++;
+      next = cats.concat([Object.assign({ id: id }, row)]);
+    }
+    var btn = $("#cf-save"); btn.disabled = true;
+    saveCats(next).then(function () {
+      btn.disabled = false;
+      cleanup(catRemoved.filter(function (u) { return u && u !== catPhoto; }));
+      toast(catEditing ? "Category saved" : "Category added");
+      closeCat();
+    }).catch(function (err) { btn.disabled = false; setMsg(msg, friendly(err), true); });
+  });
+  $("#cf-delete").addEventListener("click", function () {
+    var b = $("#cf-delete"), c = catEditing;
+    if (!c) return;
+    var n = catCount(c.id);
+    if (!b.dataset.sure) {
+      b.dataset.sure = "1";
+      b.textContent = "Tap again to delete";
+      setMsg($("#cf-msg"), n ? n + " part" + (n === 1 ? " is" : "s are") + " in this category. They stay on the site, just not under " + c.name + ". To only take it off the site for now, turn off \"Show on the website\" instead." : "Nothing is in this category.", true);
+      return;
+    }
+    var next = cats.filter(function (x) { return x !== c; });
+    saveCats(next).then(function () {
+      var hit = parts.filter(function (p) { return (p.categories || []).indexOf(c.id) >= 0; });
+      return Promise.all(hit.map(function (p) {
+        var keep = p.categories.filter(function (x) { return x !== c.id; });
+        return sb.from("site_parts").update({ categories: keep }).eq("id", p.id).then(function () { p.categories = keep; });
+      }));
+    }).then(function () {
+      if (c.image) cleanup([c.image]);
+      toast("Category deleted");
+      closeCat(); drawCats(); drawList();
+    }).catch(function (err) { setMsg($("#cf-msg"), friendly(err), true); });
+  });
+
+  // Is the database ready for the part page fields?
+  function checkPageCols() {
+    return sb.from("site_parts").select("categories,fitment,in_box,guide_url").limit(1).then(function (r) {
+      hasPageCols = !r.error;
+      $("#db-update").hidden = hasPageCols;
+      drawCats();
+    });
+  }
+  $("#db-copy").addEventListener("click", function () {
+    var msg = $("#db-msg");
+    fetch("supabase/2026-12-part-pages.sql").then(function (r) { if (!r.ok) throw new Error(); return r.text(); }).then(function (sql) {
+      return navigator.clipboard.writeText(sql);
+    }).then(function () { setMsg(msg, "Copied. Paste it into a new query in the SQL Editor and tap Run."); })
+      .catch(function () { setMsg(msg, "Couldn't copy here. Open supabase/2026-12-part-pages.sql in your GitHub repo and copy it from there.", true); });
+  });
+
+  // Part editor: category boxes and install guide picker
+  function drawPartCats(selected) {
+    var box = $("#pf-cats");
+    if (!cats.length) { box.innerHTML = '<p class="muted">Add a category above first.</p>'; return; }
+    box.innerHTML = cats.map(function (c) {
+      return '<label><input type="checkbox" value="' + esc(c.id) + '"' + (selected.indexOf(c.id) >= 0 ? " checked" : "") + "> " + esc(c.name) +
+        (c.active === false ? ' <span class="off">(hidden)</span>' : "") + "</label>";
+    }).join("");
+  }
+  function pickedCats() { return Array.prototype.map.call(document.querySelectorAll("#pf-cats input:checked"), function (i) { return i.value; }); }
+  function fillGuide(url) {
+    var posts = ((window.HIA && window.HIA.blog) || []);
+    var sel = $("#pf-guide-sel");
+    sel.innerHTML = '<option value="">No install guide</option>' +
+      posts.map(function (b) { return '<option value="blog-' + esc(b.slug) + '.html">Blog: ' + esc(b.title) + "</option>"; }).join("") +
+      '<option value="__other">Another link…</option>';
+    var known = posts.some(function (b) { return url === "blog-" + b.slug + ".html"; });
+    sel.value = !url ? "" : known ? url : "__other";
+    $("#pf-guide-url").value = known ? "" : url || "";
+    $("#pf-guide-other").hidden = sel.value !== "__other";
+  }
+  $("#pf-guide-sel").addEventListener("change", function () {
+    $("#pf-guide-other").hidden = this.value !== "__other";
+    if (this.value === "__other") $("#pf-guide-url").focus();
+  });
+  function guideValue() {
+    var v = $("#pf-guide-sel").value;
+    return v === "__other" ? $("#pf-guide-url").value.trim() : v;
+  }
 
   /* ---------- settings ---------- */
   var PAGES = [

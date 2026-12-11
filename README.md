@@ -12,7 +12,8 @@ What it costs to run:
 ## Owner portal: hititautosport.com/admin
 
 Sign in with your Hit It HQ login (hititautosport@gmail.com). From your phone or computer you can edit:
-- **Parts:** hard parts with name, description, price, sale price, shipping, photos, versions (like 13" single / 14" dual caliper, each with its own price and shipping), sold out, order.
+- **Parts:** hard parts with name, description, price, sale price, shipping, photos, versions (like 13" single / 14" dual caliper, each with its own price and shipping), sold out, order, categories, fits list, what's in the box and an install guide link.
+- **Part categories:** add, rename, reorder, hide or delete the category tiles that open the Hard Parts page, each with an optional photo.
 - **Builds:** add, edit, hide, reorder or delete cars. Name, description, spec sheet and photos. New builds get their own page and show in the menu.
 - **Team:** people on the Team page with role, bio, wins and a photo.
 - **Pages:** turn any page off or on, and edit the home page headline, About Us, the CAD page (intro, rate, services, photos) and the Coyote guides.
@@ -22,6 +23,8 @@ Sign in with your Hit It HQ login (hititautosport@gmail.com). From your phone or
 
 Changes show on the site within about a minute. Everything saves to your Hit It HQ Supabase project
 (tables `site_parts`, `site_settings` and `site_content`, photos in the `site-images` bucket).
+
+**Hard Parts layout:** `/hard-parts` shows category tiles, `/hard-parts?cat=axle-brake` shows one category, and every part has its own page at `/part?id=<part id>` with photos, versions, fits, what's in the box and the install guide. Categories live in `site_content` under `partCategories`. The part-page columns come from `supabase/2026-12-part-pages.sql` (run once in the Supabase SQL Editor; the portal shows a reminder until you do).
 `assets/content.js` is a backup copy the site uses only if the database can't be reached. Only Hit It HQ admins can change anything; the database enforces it.
 
 **"Email me a sign-in link" setup (one time):** Supabase → Hit It HQ → Authentication → URL Configuration → add

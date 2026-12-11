@@ -123,3 +123,22 @@ section[role="tabpanel"] { display: grid; gap: 18px; }
 .ad-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--steel-ink); }
 .ad-brand img { height: 40px; width: auto; display: block; }
 .ad-brand span { font-family: var(--f-display); font-weight: 800; font-size: 1.35rem; }
+
+/* ---------- Parts: categories ---------- */
+.ad-head.tight { margin-bottom: 12px; align-items: start; }
+.ad-head.tight h2 { margin: 0; }
+.ad-subform { display: grid; gap: 14px; margin-top: 14px; padding: 16px; background: var(--plate); box-shadow: inset 4px 0 0 var(--orange); }
+.ad-subform h3 { font-family: var(--f-body); font-size: 1.1rem; font-weight: 700; }
+.ad-subform .ad-photos { grid-template-columns: repeat(auto-fill, minmax(160px, 200px)); }
+.ad-subform .ad-photo .photo { aspect-ratio: 16 / 9; }
+.field .label { display: block; font-weight: 600; margin-bottom: 6px; }
+.cat-row { grid-template-columns: 72px minmax(0, 1fr) auto; }
+.cat-row .photo { aspect-ratio: 1; }
+.ad-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.ad-checks label { display: flex; gap: 10px; align-items: center; padding: 10px 12px; background: var(--plate); font-weight: 600; cursor: pointer; }
+.ad-checks input { width: 20px; height: 20px; accent-color: var(--orange); flex: none; margin: 0; }
+.ad-checks .off { color: var(--muted); font-weight: 500; font-size: .85rem; }
+.ad-update { box-shadow: inset 4px 0 0 var(--purple); }
+.ad-update ol { margin: 10px 0 14px 20px; display: grid; gap: 4px; }
+.chip-s.cat { background: var(--plate); }
+.ad-card .ad-row { background: var(--plate); }

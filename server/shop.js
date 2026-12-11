@@ -168,7 +168,12 @@ export function partFromRow(r) {
     options: (r.options || []).map((o) => ({ label: o.label, price: num(o.price), ...(o.shipping === null || o.shipping === undefined ? {} : { shipping: num(o.shipping) }) })),
     image: images[0] || "",
     images,
-    soldOut: !!r.sold_out
+    soldOut: !!r.sold_out,
+    // Part page extras (columns added by supabase/2026-12-part-pages.sql; blank until it's run)
+    categories: Array.isArray(r.categories) ? r.categories.filter(Boolean) : [],
+    fitment: r.fitment || "",
+    inBox: r.in_box || "",
+    guideUrl: r.guide_url || ""
   };
 }
 

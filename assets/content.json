@@ -196,5 +196,42 @@
       "body": "Wiring for the 2015–2017 Gen 2 Coyote. Ask us if you need help before it's posted.",
       "url": ""
     }
+  ],
+  "partCategories": [
+    {
+      "id": "axle-brake",
+      "name": "Axle & Brake",
+      "blurb": "Caliper brackets, parking brake mounts and axle hardware.",
+      "image": "",
+      "active": true
+    },
+    {
+      "id": "engine-performance",
+      "name": "Engine & Performance",
+      "blurb": "Swap parts, mounts and engine-bay hardware.",
+      "image": "",
+      "active": true
+    },
+    {
+      "id": "suspension-steering",
+      "name": "Suspension & Steering",
+      "blurb": "Brackets and parts for how the car turns and puts power down.",
+      "image": "",
+      "active": true
+    },
+    {
+      "id": "interior-accessories",
+      "name": "Interior & Accessories",
+      "blurb": "Visor hooks, mounts and the small stuff that makes the car livable.",
+      "image": "",
+      "active": true
+    },
+    {
+      "id": "shop-tools",
+      "name": "Shop & Tools",
+      "blurb": "Lift plates, tool organizers and shop gear we use every day.",
+      "image": "",
+      "active": true
+    }
   ]
 }

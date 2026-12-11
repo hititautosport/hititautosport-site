@@ -107,6 +107,7 @@
   function pageKey(p) {
     if (!p || p === "home") return null;
     if (p.indexOf("build") === 0) return "builds";
+    if (p === "part") return "parts";
     return ["merch", "parts", "cad", "guides", "blog", "about", "team", "contact"].indexOf(p) >= 0 ? p : null;
   }
   function pageOn(k) { return !H.pageOn || H.pageOn(k); }
@@ -148,7 +149,7 @@
         ? [["All builds", "builds.html", "builds"]].concat(builds().map(function (b) { return [b.name, buildHref(b.slug), "build:" + b.slug]; }))
         : g.items;
       var links = items.map(function (it) {
-        var cur = it[2] === page ? ' aria-current="page"' : "";
+        var cur = (it[2] === page || (page === "part" && it[2] === "parts")) ? ' aria-current="page"' : "";
         var k = pageKey(it[2]);
         return "<li" + (k ? ' data-key="' + k + '"' : "") + '><a href="' + it[1] + '"' + cur + ">" + esc(it[0]) + "</a></li>";
       }).join("");

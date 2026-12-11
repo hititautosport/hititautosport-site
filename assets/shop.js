@@ -1,5 +1,5 @@
 /* Hit It Autosport — cart, product picker and checkout.
-   Merch comes live from Printify through /api/products. Hard parts come from catalog.json.
+   Merch comes live from Printify through /api/products. Hard parts come from the database (catalog.json is the backup).
    Checkout goes through /api/checkout (Stripe). Nothing in here needs editing for price changes. */
 (function () {
   "use strict";
@@ -340,6 +340,8 @@
   }
 
   /* ---------- hard parts ---------- */
+  // Hard Parts opens on category tiles (?cat=… shows one category). Each part has its own page: part.html?id=…
+  // Categories are edited in /admin (Parts tab) and saved as site_content "partCategories".
   // Shown in place of any hard part photo that hasn't been added yet (site remodel).
   var PART_PH = '<i>HIA</i><b>Placeholder</b><span>Site remodel in progress</span><span>Email or text us for photos &amp; info</span>';
   function biz() {
@@ -353,35 +355,92 @@
     if (!links.length) return "";
     return '<p class="ph-contact">Photos coming after our site remodel. ' + links.join(" or ") + " us for pictures and details.</p>";
   }
+  function qs(k) { var m = new RegExp("[?&]" + k + "=([^&#]*)").exec(location.search); return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : ""; }
+  function partHref(p) { return "part.html?id=" + encodeURIComponent(p.id); }
+  function catHref(id) { return "hard-parts.html?cat=" + encodeURIComponent(id); }
+  function allCats() { var c = (D.C && D.C("partCategories")) || []; return Array.isArray(c) ? c.filter(function (x) { return x && x.id && x.name; }) : []; }
+  function liveCats() { return allCats().filter(function (c) { return c.active !== false; }); }
+  function catById(id) { return allCats().find(function (c) { return c.id === id; }); }
+  function partCats(p) { return (p.categories || []).filter(function (id) { var c = catById(id); return c && c.active !== false; }); }
+  function inCat(p, id) {
+    if (id === "all") return true;
+    if (id === "other") return !partCats(p).length;
+    return (p.categories || []).indexOf(id) >= 0;
+  }
+  function imgsOf(p) { return p.images && p.images.length ? p.images : (p.image ? [p.image] : []); }
+  function opts(p) { return p.options && p.options.length ? p.options : null; }
+  function lowPrice(p) { var o = opts(p); return o ? Math.min.apply(null, o.map(function (x) { return x.price; })) : p.price; }
+  function multi(p) { var o = opts(p); return !!(o && o.length > 1); }
+  function paras(t) { return String(t || "").split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { return "<p>" + esc(x).replace(/\n/g, "<br>") + "</p>"; }).join(""); }
+  function lines(t) { return String(t || "").split("\n").map(function (x) { return x.replace(/^[\s•\-*]+/, "").trim(); }).filter(Boolean); }
+  // First paragraph of the description, trimmed for list cards.
+  function summary(p) {
+    var first = String(p.fit || "").split(/\n\s*\n/)[0].replace(/\s*\n\s*/g, " ").trim();
+    return first.length > 170 ? first.slice(0, 160).replace(/\s+\S*$/, "") + "…" : first;
+  }
+
   function partRow(p) {
-    var opts = p.options && p.options.length ? p.options : null;
-    var prices = opts ? opts.map(function (o) { return o.price; }) : [p.price];
-    var low = Math.min.apply(null, prices);
     var row = document.createElement("article");
     row.className = "part" + (p.soldOut ? " sold" : "");
-    var imgs = (p.images && p.images.length ? p.images : (p.image ? [p.image] : []));
+    var imgs = imgsOf(p);
+    var link = document.createElement("a");
+    link.className = "part-img"; link.href = partHref(p); link.setAttribute("aria-label", p.name);
     var ph = photo(imgs[0] || "", null, p.name, "", PART_PH);
     if (p.soldOut) ph.insertAdjacentHTML("afterbegin", '<span class="tag dark">Sold out</span>');
     else if (p.wasPrice) ph.insertAdjacentHTML("afterbegin", '<span class="tag">Sale</span>');
-    if (imgs.length > 1) {
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "part-photos"; b.setAttribute("aria-label", "See all " + imgs.length + " photos of " + p.name);
-      b.appendChild(ph);
-      b.insertAdjacentHTML("beforeend", '<span class="photo-count">' + imgs.length + " photos</span>");
-      b.addEventListener("click", function () { if (window.HIAlightbox) window.HIAlightbox(imgs.map(function (src, i) { return [src, null, p.name + " photo " + (i + 1)]; }), 0); });
-      row.appendChild(b);
-    } else row.appendChild(ph);
+    link.appendChild(ph);
+    if (imgs.length > 1) link.insertAdjacentHTML("beforeend", '<span class="photo-count">' + imgs.length + " photos</span>");
+    row.appendChild(link);
     var canBuy = !p.soldOut && shopOpen();
+    var many = multi(p);
     row.insertAdjacentHTML("beforeend",
-      "<div><h3>" + esc(p.name) + '</h3><p class="fit">' + esc(p.fit || "").replace(/\n/g, "<br>") + "</p>" + photoAsk(p.name) +
-      (opts && opts.length > 1 ? '<label class="opt-select"><span>Version</span><select data-part-opt="' + esc(p.id) + '">' + opts.map(function (o) { return '<option value="' + esc(o.label) + '">' + esc(o.label) + " – " + money(Math.round(o.price * 100)) + "</option>"; }).join("") + "</select></label>" : "") +
-      '<a class="ask" href="contact.html?topic=parts&amp;item=' + encodeURIComponent(p.name) + '">Ask about fitment</a></div>' +
-      '<div class="buy"><span class="price">' + (opts && opts.length > 1 ? money(Math.round(opts[0].price * 100)) : money(Math.round(low * 100))) +
+      '<div><h3><a href="' + partHref(p) + '">' + esc(p.name) + '</a></h3><p class="fit">' + esc(summary(p)) + "</p>" + photoAsk(p.name) +
+      '<a class="ask" href="' + partHref(p) + '">Details, fitment &amp; install</a></div>' +
+      '<div class="buy"><span class="price">' + (many ? '<small>from</small> ' : "") + money(Math.round(lowPrice(p) * 100)) +
       (p.wasPrice ? '<span class="was">' + money(Math.round(p.wasPrice * 100)) + "</span>" : "") + "</span>" +
-      '<button type="button" class="btn orange" data-add-part="' + esc(p.id) + '"' + (canBuy ? "" : " disabled") + ">" + (p.soldOut ? "Sold out" : "Add to cart") + "</button></div>");
+      (many && canBuy
+        ? '<a class="btn orange" href="' + partHref(p) + '">Choose version</a>'
+        : '<button type="button" class="btn orange" data-add-part="' + esc(p.id) + '"' + (canBuy ? "" : " disabled") + ">" + (p.soldOut ? "Sold out" : "Add to cart") + "</button>") +
+      "</div>");
     return row;
   }
+
+  function addPart(p, opt, n) {
+    addToCart({
+      kind: "part", id: p.id, option: opt && opts(p) ? opt.label : "",
+      name: p.name, detail: opt && multi(p) ? opt.label : "", price: Math.round((opt ? opt.price : p.price) * 100),
+      image: imgsOf(p)[0] || "", qty: n || 1
+    });
+    openCart();
+  }
+
   var partsList = [];
+  function setHead(title, lede, crumb) {
+    var h = $("#parts-title"), l = $("#parts-lede"), c = $("#parts-crumb");
+    if (h) h.textContent = title;
+    if (l) l.textContent = lede;
+    if (c) { c.hidden = !crumb; c.innerHTML = crumb || ""; }
+  }
+  function catTile(c, list) {
+    var a = document.createElement("a");
+    a.className = "cat-tile"; a.href = catHref(c.id);
+    var withPhoto = list.find(function (p) { return imgsOf(p)[0]; });
+    var ph = photo(c.image || (withPhoto ? imgsOf(withPhoto)[0] : ""), null, c.name);
+    a.appendChild(ph);
+    a.insertAdjacentHTML("beforeend", '<div class="cat-body"><h2>' + esc(c.name) + "</h2>" + (c.blurb ? "<p>" + esc(c.blurb) + "</p>" : "") +
+      '<span class="cat-count">' + (list.length ? list.length + " part" + (list.length === 1 ? "" : "s") : "Coming soon") + '</span></div><span class="go" aria-hidden="true">' +
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>');
+    return a;
+  }
+  function catChips(active) {
+    var list = liveCats().filter(function (c) { return partsList.some(function (p) { return inCat(p, c.id); }); });
+    if (partsList.some(function (p) { return inCat(p, "other"); })) list.push({ id: "other", name: "Other" });
+    list.push({ id: "all", name: "All parts" });
+    return '<nav class="filters cat-chips" aria-label="Part categories">' + list.map(function (c) {
+      return '<a class="chip" href="' + catHref(c.id) + '"' + (c.id === active ? ' aria-current="page"' : "") + ">" + esc(c.name) + "</a>";
+    }).join("") + "</nav>";
+  }
+
   function renderParts() {
     var el = $("#parts");
     if (!el) return;
@@ -389,31 +448,185 @@
     H.liveReady.then(function (d) {
       partsList = (d && d.parts) || [];
       el.innerHTML = "";
+      el.className = "parts-wrap";
       shopNotice(el);
       if (!partsList.length) { el.innerHTML = '<div class="empty"><h3>New parts coming soon</h3><p>We\'re building the next batch. <a href="contact.html?topic=parts">Tell us what you\'re looking for.</a></p></div>'; return; }
-      partsList.forEach(function (p) { el.appendChild(partRow(p)); });
-    });
-    el.addEventListener("change", function (e) {
-      var sel = e.target.closest("[data-part-opt]");
-      if (!sel) return;
-      var p = partsList.find(function (x) { return x.id === sel.dataset.partOpt; });
-      var o = p && p.options.find(function (x) { return x.label === sel.value; });
-      var priceEl = sel.closest(".part").querySelector(".buy .price");
-      if (o && priceEl) priceEl.textContent = money(Math.round(o.price * 100));
+      var want = qs("cat"), cats = liveCats();
+      var cat = want === "all" ? { id: "all", name: "All parts" } : want === "other" ? { id: "other", name: "Other parts", blurb: "Parts that aren't in a category yet." } : (want ? cats.find(function (c) { return c.id === want; }) : null);
+
+      // Landing: one tile per category (skipped if no categories are set up yet)
+      if (!cat && cats.length) {
+        setHead("Hard Parts", "Parts we design, fabricate, test and fit on our own cars before we sell them. Pick a category.", want ? '<a href="hard-parts.html">Hard Parts</a> / That category isn\'t here anymore' : "");
+        var grid = document.createElement("div");
+        grid.className = "cat-grid";
+        cats.forEach(function (c) { grid.appendChild(catTile(c, partsList.filter(function (p) { return inCat(p, c.id); }))); });
+        var loose = partsList.filter(function (p) { return inCat(p, "other"); });
+        if (loose.length) grid.appendChild(catTile({ id: "other", name: "Other parts", blurb: "Everything else we make." }, loose));
+        grid.appendChild(catTile({ id: "all", name: "All parts", blurb: "Every part we sell, in one list." }, partsList));
+        el.appendChild(grid);
+        document.title = "Hard Parts — Hit It Autosport";
+        return;
+      }
+
+      // One category (or every part if there are no categories)
+      var list = cat ? partsList.filter(function (p) { return inCat(p, cat.id); }) : partsList;
+      if (cat) {
+        setHead(cat.name, cat.blurb || "Parts we design, fabricate, test and fit on our own cars before we sell them.", '<a href="hard-parts.html">Hard Parts</a> / <span>' + esc(cat.name) + "</span>");
+        document.title = cat.name + " — Hard Parts — Hit It Autosport";
+        el.insertAdjacentHTML("beforeend", catChips(cat.id));
+      }
+      var box = document.createElement("div");
+      box.className = "parts";
+      if (!list.length) box.innerHTML = '<div class="empty"><h3>Parts for this category are on the bench</h3><p>Nothing listed here yet. <a href="contact.html?topic=parts">Tell us what you\'re looking for</a> or <a href="hard-parts.html">see the other categories</a>.</p></div>';
+      list.forEach(function (p) { box.appendChild(partRow(p)); });
+      el.appendChild(box);
     });
     el.addEventListener("click", function (e) {
       var b = e.target.closest("[data-add-part]");
       if (!b || b.disabled) return;
       var p = partsList.find(function (x) { return x.id === b.dataset.addPart; });
-      if (!p) return;
-      var sel = el.querySelector('[data-part-opt="' + p.id + '"]');
-      var opt = p.options && p.options.length ? (p.options.find(function (o) { return sel && o.label === sel.value; }) || p.options[0]) : null;
-      addToCart({
-        kind: "part", id: p.id, option: opt && sel ? opt.label : "",
-        name: p.name, detail: opt && sel ? opt.label : "", price: Math.round((opt ? opt.price : p.price) * 100),
-        image: (p.images && p.images[0]) || p.image || "", qty: 1
+      if (p) addPart(p, opts(p) ? opts(p)[0] : null, 1);
+    });
+  }
+
+  /* ---------- one part's page ---------- */
+  function setMeta(sel, attr, val) { var m = document.querySelector(sel); if (m && val) m.setAttribute(attr, val); }
+  function guideInfo(url) {
+    var m = /blog-([a-z0-9-]+)\.html/i.exec(url || "") || /\/blog\/([a-z0-9-]+)/i.exec(url || "");
+    var post = m && (D.blog || []).find(function (b) { return b.slug === m[1]; });
+    return post || null;
+  }
+  function renderPartPage() {
+    var root = $("#part-root");
+    if (!root) return;
+    H.liveReady.then(function (d) {
+      partsList = (d && d.parts) || [];
+      var id = qs("id");
+      var p = partsList.find(function (x) { return x.id === id; });
+      if (!p) {
+        root.innerHTML = '<header class="page-head"><p class="crumb"><a href="hard-parts.html">Hard Parts</a></p><h1>That part isn\'t listed right now</h1>' +
+          '<p class="lede">It may have been renamed or taken down. Have a look at what we have, or ask us about it.</p></header>' +
+          '<div class="btn-row"><a class="btn orange" href="hard-parts.html">See all hard parts</a><a class="btn ghost" href="contact.html?topic=parts">Contact us</a></div>';
+        document.title = "Part not found — Hit It Autosport";
+        return;
+      }
+      var cid = qs("cat") && (p.categories || []).indexOf(qs("cat")) >= 0 ? qs("cat") : partCats(p)[0];
+      var cat = cid && catById(cid);
+      var imgs = imgsOf(p), o = opts(p), pick = o ? o[0] : null, n = 1;
+      var canBuy = !p.soldOut && shopOpen();
+      var guide = /^(https?:\/\/|[a-z0-9\/._#?=&-]+$)/i.test(p.guideUrl || "") ? p.guideUrl : "", post = guideInfo(guide);
+      var fit = lines(p.fitment), box = lines(p.inBox);
+      var sum = summary(p) || ("Fabricated in-house by Hit It Autosport: " + p.name + ".");
+
+      document.title = p.name + " — Hit It Autosport";
+      setMeta('meta[name="description"]', "content", sum);
+      setMeta('meta[property="og:title"]', "content", p.name + " — Hit It Autosport");
+      setMeta('meta[property="og:description"]', "content", sum);
+      setMeta('meta[property="og:url"]', "content", "https://hititautosport.com/part?id=" + encodeURIComponent(p.id));
+      setMeta('link[rel="canonical"]', "href", "https://hititautosport.com/part?id=" + encodeURIComponent(p.id));
+      if (imgs[0] && /^https:/.test(imgs[0])) setMeta('meta[property="og:image"]', "content", imgs[0]);
+
+      root.innerHTML =
+        '<p class="crumb pp-crumb"><a href="hard-parts.html">Hard Parts</a>' + (cat ? ' / <a href="' + catHref(cat.id) + '">' + esc(cat.name) + "</a>" : "") + "</p>" +
+        '<div class="pp">' +
+          '<div class="pp-media"><button type="button" class="pp-main" aria-label="Open photos full size"></button><div class="pp-thumbs"></div></div>' +
+          '<div class="pp-buy">' +
+            "<h1>" + esc(p.name) + "</h1>" +
+            '<div class="pp-price" id="pp-price"></div>' +
+            (o && o.length > 1 ? '<fieldset class="opt"><legend>Version: <strong id="pp-vname"></strong></legend><div class="opt-row pp-versions">' +
+              o.map(function (x, i) { return '<button type="button" class="size" data-ver="' + i + '" aria-pressed="' + (i === 0) + '">' + esc(x.label) + "</button>"; }).join("") + "</div></fieldset>" : "") +
+            (canBuy ? '<div class="qty big" role="group" aria-label="Quantity"><button type="button" data-pq="-1" aria-label="One fewer">−</button><span id="pp-qty">1</span><button type="button" data-pq="1" aria-label="One more">+</button></div>' : "") +
+            '<button type="button" class="btn orange block" id="pp-add"' + (canBuy ? "" : " disabled") + ">" + (p.soldOut ? "Sold out" : canBuy ? "Add to cart" : "Shop closed") + "</button>" +
+            '<p class="cart-note" id="pp-ship"></p>' +
+            (p.soldOut ? '<div class="note"><p><strong>Sold out for now.</strong> <a href="contact.html?topic=parts&amp;item=' + encodeURIComponent(p.name) + '">Message us</a> and we\'ll tell you when the next batch is ready.</p></div>' : "") +
+            '<div class="pp-links">' +
+              (guide ? '<a class="btn ghost" href="' + esc(guide) + '">Install guide</a>' : "") +
+              '<a href="contact.html?topic=parts&amp;item=' + encodeURIComponent(p.name) + '">Ask about fitment</a></div>' +
+          "</div>" +
+        "</div>" +
+        '<div class="pp-details">' +
+          (p.fit ? '<section class="section" aria-labelledby="pp-d"><h2 id="pp-d">Description</h2><div class="prose">' + paras(p.fit) + "</div></section>" : "") +
+          (fit.length ? '<section class="section" aria-labelledby="pp-f"><h2 id="pp-f">Fits</h2><ul class="ticks">' + fit.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></section>" : "") +
+          (box.length ? '<section class="section" aria-labelledby="pp-b"><h2 id="pp-b">What\'s in the box</h2><ul class="ticks">' + box.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></section>" : "") +
+          (guide ? '<section class="section" aria-labelledby="pp-g"><h2 id="pp-g">Install instructions</h2><a class="guide-card" href="' + esc(guide) + '">' +
+            '<div class="gc-img"></div><div><span class="gc-k">Step-by-step on our blog</span><h3>' + esc(post ? post.title : "Read the install guide") + "</h3>" +
+            (post && post.summary ? "<p>" + esc(post.summary) + "</p>" : "") + '<span class="gc-go">Read the guide →</span></div></a></section>' : "") +
+        "</div>" +
+        '<section class="section pp-more" id="pp-more" hidden aria-labelledby="pp-m"><div class="section-head"><h2 id="pp-m"></h2><a id="pp-more-all" href="hard-parts.html">See all</a></div><div class="grid" id="pp-more-grid"></div></section>';
+
+      // photos
+      var main = $(".pp-main", root), thumbs = $(".pp-thumbs", root), shown = 0;
+      var lb = imgs.map(function (src, i) { return [src, null, p.name + " photo " + (i + 1)]; });
+      function show(i) {
+        shown = i; main.innerHTML = "";
+        var ph = photo(imgs[i] || "", null, p.name, "", PART_PH);
+        if (p.soldOut) ph.insertAdjacentHTML("afterbegin", '<span class="tag dark">Sold out</span>');
+        else if (p.wasPrice) ph.insertAdjacentHTML("afterbegin", '<span class="tag">Sale</span>');
+        main.appendChild(ph);
+        thumbs.querySelectorAll("button").forEach(function (b, k) { b.setAttribute("aria-pressed", k === i ? "true" : "false"); });
+      }
+      if (imgs.length > 1) imgs.forEach(function (src, i) {
+        var b = document.createElement("button");
+        b.type = "button"; b.setAttribute("aria-label", "Show photo " + (i + 1));
+        b.appendChild(photo(src, null, p.name));
+        b.onclick = function () { show(i); };
+        thumbs.appendChild(b);
       });
-      openCart();
+      show(0);
+      main.addEventListener("click", function () { if (imgs.length && window.HIAlightbox) window.HIAlightbox(lb, shown); });
+      if (!imgs.length) { main.disabled = true; root.querySelector(".pp-buy").insertAdjacentHTML("beforeend", photoAsk(p.name).replace("ph-contact", "ph-contact show")); }
+      if (post && post.image) $(".gc-img", root).appendChild(photo(post.image, null, post.title));
+      else { var gi = $(".gc-img", root); if (gi) gi.remove(); }
+
+      // price, version, shipping
+      function draw() {
+        var price = pick ? pick.price : p.price;
+        var ship = pick && typeof pick.shipping === "number" ? pick.shipping : p.shipping;
+        $("#pp-price").innerHTML = money(Math.round(price * 100)) + (p.wasPrice && !o ? '<span class="was">' + money(Math.round(p.wasPrice * 100)) + "</span>" : "");
+        var vn = $("#pp-vname"); if (vn && pick) vn.textContent = pick.label;
+        $("#pp-ship").textContent = "Made and shipped from our shop in North Carolina. " + (ship ? "Shipping " + money(Math.round(ship * 100)) + " each, added at checkout." : "Free shipping.");
+        var q = $("#pp-qty"); if (q) q.textContent = n;
+      }
+      draw();
+      root.addEventListener("click", function (e) {
+        var v = e.target.closest("[data-ver]"), q = e.target.closest("[data-pq]");
+        if (v) {
+          pick = o[+v.dataset.ver];
+          root.querySelectorAll("[data-ver]").forEach(function (b) { b.setAttribute("aria-pressed", b === v ? "true" : "false"); });
+          draw();
+        }
+        if (q) { n = Math.max(1, Math.min(10, n + +q.dataset.pq)); draw(); }
+        if (e.target.closest("#pp-add") && canBuy) addPart(p, pick, n);
+      });
+
+      // more from this category
+      var more = partsList.filter(function (x) { return x.id !== p.id && (cat ? inCat(x, cat.id) : true); }).slice(0, 4);
+      if (more.length) {
+        $("#pp-more").hidden = false;
+        $("#pp-m").textContent = cat ? "More " + cat.name : "More hard parts";
+        if (cat) $("#pp-more-all").href = catHref(cat.id);
+        more.forEach(function (x) {
+          var a = document.createElement("a");
+          a.className = "product"; a.href = partHref(x) + (cat ? "&cat=" + encodeURIComponent(cat.id) : "");
+          a.appendChild(photo(imgsOf(x)[0] || "", null, x.name, "", PART_PH));
+          a.insertAdjacentHTML("beforeend", "<h3>" + esc(x.name) + '</h3><span class="price">' + (multi(x) ? "from " : "") + money(Math.round(lowPrice(x) * 100)) + "</span>");
+          $("#pp-more-grid").appendChild(a);
+        });
+      }
+
+      // search engines: product details
+      try {
+        var ld = document.createElement("script");
+        ld.type = "application/ld+json";
+        ld.textContent = JSON.stringify({
+          "@context": "https://schema.org", "@type": "Product", name: p.name, description: sum,
+          image: imgs.filter(function (s) { return /^https:/.test(s); }),
+          brand: { "@type": "Brand", name: "Hit It Autosport" },
+          offers: { "@type": "AggregateOffer", priceCurrency: "USD", lowPrice: lowPrice(p), highPrice: o ? Math.max.apply(null, o.map(function (x) { return x.price; })) : p.price,
+            availability: p.soldOut ? "https://schema.org/OutOfStock" : "https://schema.org/InStock" }
+        });
+        document.head.appendChild(ld);
+      } catch (e2) {}
     });
   }
 
@@ -423,6 +636,7 @@
   if (page === "merch") renderMerchGrid("#merch-grid");
   if (page === "home" && H.pageOn("merch")) renderMerchGrid("#featured", 4);
   if (page === "parts") renderParts();
+  if (page === "part") renderPartPage();
   if (page === "order-complete") { cart = []; save(); }
   if (location.hash === "#cart" && page !== "merch") openCart();
   window.addEventListener("hashchange", openFromHash);
