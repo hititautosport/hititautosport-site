@@ -76,7 +76,7 @@ window.HIA = {
       slug: "mustang-ats-brake-conversion",
       title: "Mustang ATS Brake Conversion: Why It's Not My Pick",
       date: "2026-12-11",
-      summary: "The Cadillac ATS and XTS Brembo swaps work on a vacuum-boosted Mustang, but they're hard to service at the track and not great on manual brakes or hydroboost.",
+      summary: "The Cadillac ATS and XTS Brembo swaps work, but the modified calipers make them hard to service at the track. Here's why that's a deal breaker for me.",
       tags: ["Brakes", "ATS Brembo", "XTS Brembo", "SN95"],
       image: "images/blog/ats-brake-conversion.jpg"
     },
