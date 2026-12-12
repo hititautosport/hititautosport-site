@@ -5,16 +5,16 @@
   "use strict";
 
   var FRONT = {
-    sn95gt9498: "94–98 GT/V6 single piston", sn95gt9904: "99–04 GT/V6 PBR", cobra9498: "94–98 Cobra PBR",
-    cobra9904: "99–04 Cobra PBR", cobrar00: "2000 Cobra R Brembo", fiat: "Fiat Coupe Brembo",
-    ats: "Cadillac ATS Brembo", xts: "Cadillac XTS Brembo (14\")", s197gt: "05–14 GT PBR",
-    gt500: "GT500 / Boss Brembo", gt500_6: "13–14 GT500 6-piston", s550gt: "S550 GT 4-piston",
+    sn95gt9498: "94–98 GT/V6 single piston", sn95gt9904: "99–04 GT/V6 PBR (45mm)", cobra9498: "94–98 Cobra PBR",
+    cobra9904: "99–04 Cobra / Bullitt / Mach 1 PBR", cobrar00: "2000 Cobra R Brembo", fiat: "Fiat Coupe Brembo",
+    ats: "Cadillac ATS Brembo", xts: "Cadillac XTS Brembo (14\")", s197gt: "05–10 GT / 11–14 V6 PBR", s197gt11: "11–14 GT PBR (13.2\")",
+    gt500: "GT500 / Boss / GT Brembo", gt500_6: "13–14 GT500 6-piston", s550gt: "S550 GT 4-piston (46mm)",
     s550pp: "S550 PP 6-piston", custom: "Custom caliper"
   };
   var REAR = {
     sn95r: "SN95 38mm (factory)", cobrar: "Cobra 38mm on 11.65\"", sn95big: "38mm on 13.8\" (relocation)",
-    taurus: "Taurus 43mm", tauruscobra: "Taurus 43mm on 11.65\"", s197r: "S197 42.8mm",
-    s550r: "S550 13\"", custom: "Custom rear"
+    taurus: "Taurus/Sable 43mm", tauruscobra: "Taurus 43mm on 11.65\"", s197r: "S197 42.8mm",
+    s550r: "S550 13\" (45mm)", custom: "Custom rear"
   };
   var ASSIST = { manual: "Manual", vac: "Vacuum booster", hydro: "Hydroboost" };
   var PAGES = {

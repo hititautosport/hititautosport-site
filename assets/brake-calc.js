@@ -9,31 +9,32 @@ const MM2_PER_IN2 = 645.16;
 const circ = d => Math.PI / 4 * d * d; // mm^2
 const FRONTS = [
  {id:"sn95gt9498", name:"94–98 GT/V6 · single 66mm (floating)", pistons:[66], pad:45, rotor:10.84, note:"Factory 94–98 GT/V6"},
- {id:"sn95gt9904", name:"99–04 GT/V6 · PBR dual 44.5mm (floating)", pistons:[44.5,44.5], pad:50, rotor:10.84, note:"Factory 99–04 GT/V6"},
+ {id:"sn95gt9904", name:"99–04 GT/V6 · PBR dual 45mm (floating)", pistons:[45,45], pad:50, rotor:10.84, note:"Factory 99–04 GT/V6"},
  {id:"cobra9498", name:"94–98 Cobra / 95 Cobra R · PBR dual 38mm", pistons:[38,38], pad:50, rotor:13.0, note:"Factory 13\" Cobra"},
- {id:"cobra9904", name:"99–04 Cobra/Bullitt/Mach 1 · PBR dual 40.5mm", pistons:[40.5,40.5], pad:50, rotor:13.0, note:"Factory 13\" Cobra"},
+ {id:"cobra9904", name:"99–04 Cobra / 01 Bullitt / 03–04 Mach 1 · PBR dual 40.5mm", pistons:[40.5,40.5], pad:50, rotor:13.0, note:"Factory 13\" Cobra"},
  {id:"cobrar00", name:"2000 Cobra R · Brembo 4-piston 36/40mm", pistons:[36,40], pad:50, rotor:13.0, note:"Ford Performance M-2300-X kit"},
- {id:"fiat", name:"Fiat Coupe Brembo · 4-piston 38/42mm", pistons:[38,42], pad:50, rotor:13.0, note:"Swap, usually on 13\" Cobra rotors"},
- {id:"ats", name:"Cadillac ATS Brembo · 4-piston 42/42mm", pistons:[42,42], pad:55, rotor:13.0, note:"13\" Cobra rotor; needs S&S Engineering caliper inserts, so a parts-store caliper isn't a straight bolt-on"},
- {id:"xts", name:"Cadillac XTS Brembo · 4-piston 42/42mm, 14\"", pistons:[42,42], pad:55, rotor:14.0, note:"14\" GT500 rotor; needs S&S Engineering caliper inserts, so a parts-store caliper isn't a straight bolt-on"},
- {id:"s197gt", name:"05–14 GT (non-Brembo) · PBR dual ~42.7mm", pistons:[42.7,42.7], pad:50, rotor:12.4, note:"Approximate piston size"},
- {id:"gt500", name:"07–12 GT500 / 11–14 GT Brembo / Boss · 4-piston 44/40mm", pistons:[44,40], pad:55, rotor:14.0, note:"Needs an SN95 adapter bracket (kits available)"},
+ {id:"fiat", name:"Fiat Coupe 20V Turbo Brembo · 4-piston 38/42mm", pistons:[38,42], pad:50, rotor:13.0, note:"Swap, usually on 13\" Cobra rotors"},
+ {id:"ats", name:"13–19 Cadillac ATS Brembo · 4-piston 42/42mm", pistons:[42,42], pad:55, rotor:13.0, note:"13\" Cobra rotor; needs S&S Engineering caliper inserts, so a parts-store caliper isn't a straight bolt-on"},
+ {id:"xts", name:"13–19 Cadillac XTS Brembo · 4-piston 42/42mm, 14\"", pistons:[42,42], pad:55, rotor:14.0, note:"14\" GT500 rotor; needs S&S Engineering caliper inserts, so a parts-store caliper isn't a straight bolt-on"},
+ {id:"s197gt", name:"05–10 GT / 11–14 V6 · PBR dual 42.7mm on 12.4\"", pistons:[42.67,42.67], pad:50, rotor:12.4, note:"Factory S197 floating caliper"},
+ {id:"s197gt11", name:"11–14 GT (non-Brembo) · PBR dual 42.7mm on 13.2\"", pistons:[42.67,42.67], pad:50, rotor:13.2, note:"Same caliper as the 05–10 GT on the 11–14 GT's 13.2\" rotor"},
+ {id:"gt500", name:"07–12 GT500 / 11–14 GT Brembo / 12–13 Boss · 4-piston 44/40mm", pistons:[44,40], pad:55, rotor:14.0, note:"Needs an SN95 adapter bracket (kits available)"},
  {id:"gt500_6", name:"13–14 GT500 · Brembo 6-piston 38/34/30mm", pistons:[38,34,30], pad:60, rotor:15.0, note:"Needs 19\" wheels"},
- {id:"s550gt", name:"15+ S550 GT base · 4-piston ~45mm", pistons:[45.3,45.3], pad:60, rotor:13.86, note:"Approximate piston size; needs an SN95 adapter bracket (kits have existed, check availability)"},
- {id:"s550pp", name:"15+ S550 GT Performance Pack · Brembo 6-piston 36mm", pistons:[36,36,36], pad:60, rotor:15.0, note:"Needs 19\" wheels"},
+ {id:"s550gt", name:"15–23 S550 GT base · 4-piston 46mm", pistons:[46,46], pad:60, rotor:13.86, note:"Needs an SN95 adapter bracket (kits have existed, check availability)"},
+ {id:"s550pp", name:"15–23 S550 GT Performance Pack · Brembo 6-piston 36mm", pistons:[36,36,36], pad:60, rotor:15.0, note:"Needs 19\" wheels"},
  {id:"custom", name:"Custom…", pistons:[42,42], pad:55, rotor:13.0, note:""}
 ];
 const REARS = [
  {id:"sn95r", name:"94–04 GT/V6 · 38mm single (factory)", pistons:[38], pad:38, rotor:10.5, note:"Factory GT/V6"},
- {id:"cobrar", name:"94–04 Cobra · 38mm single on 11.65\"", pistons:[38], pad:38, rotor:11.65, note:"Factory Cobra"},
- {id:"sn95big", name:"38mm factory caliper on 13–14\" rotor (relocation bracket)", pistons:[38], pad:38, rotor:13.8, note:"Spacer bracket or S&S adapter + 13.8\" 13–14 GT500 rear rotor"},
- {id:"taurus", name:"Taurus 43mm single (93–97 Taurus)", pistons:[43], pad:40, rotor:10.5, note:"Bolts to the SN95 rear; use the Cobra bracket for 11.65\" rotors"},
+ {id:"cobrar", name:"94–04 Cobra / 01 Bullitt / 03–04 Mach 1 · 38mm single on 11.65\"", pistons:[38], pad:38, rotor:11.65, note:"Factory Cobra, Bullitt and Mach 1"},
+ {id:"sn95big", name:"38mm factory caliper on 13.8\" rotor (relocation bracket)", pistons:[38], pad:38, rotor:13.8, note:"Spacer bracket or S&S adapter + 13.8\" 13–14 GT500 rear rotor"},
+ {id:"taurus", name:"93–97 Taurus/Sable · 43mm single", pistons:[43], pad:40, rotor:10.5, note:"Bolts to the SN95 rear; use the Cobra bracket for 11.65\" rotors. The Lincoln LS rear is also 43mm"},
  {id:"tauruscobra", name:"Taurus 43mm single on 11.65\" Cobra rotor", pistons:[43], pad:40, rotor:11.65, note:"Taurus caliper with the Cobra bracket and rotor"},
- {id:"s197r", name:"05–14 GT · 42.8mm single on 11.8\"", pistons:[42.77], pad:40, rotor:11.8, note:"S197 rear"},
- {id:"s550r", name:"15+ S550 GT · ~44.5mm single on 13\"", pistons:[44.5], pad:40, rotor:13.0, note:"Approximate piston size"},
+ {id:"s197r", name:"05–14 Mustang · 42.8mm single on 11.8\"", pistons:[42.77], pad:40, rotor:11.8, note:"S197 rear"},
+ {id:"s550r", name:"15–23 S550 GT · 45mm single on 13\"", pistons:[45], pad:40, rotor:13.0, note:"Factory S550 GT rear"},
  {id:"custom", name:"Custom…", pistons:[38], pad:38, rotor:11.65, note:""}
 ];
-const ROTORS = [10.5,10.84,11.65,11.8,12.4,13.0,13.8,13.86,14.0,15.0];
+const ROTORS = [10.5,10.84,11.65,11.8,12.4,13.0,13.2,13.8,13.86,14.0,15.0];
 const BORES = [["15/16\" (94–95 Cobra)",0.9375],["1\" (93 Cobra, 99–04 V6)",1.0],["1-1/16\" (94–95 GT/V6)",1.0625],["1-1/8\" (84–86 SVO)",1.125]];
 
 // one-side clamping area in in^2 (opposed: pistons on one side; floating: all pistons)
@@ -156,14 +157,15 @@ function calc(){
   }
   // driver
   const pct=s.pushPct*100;
+  const pctShow=pct<100?Math.min(pct,99.4):(pct<110?Math.min(pct,109.4):pct); // never round "under" up to the next band
   if(abs){
-    if(pct>=110) add("good",`At ${fmt(c.push)} lb you make ${fmt(s.pushPsi)} psi, ${fmt(pct)}% of lockup, so you reach ABS with margin.`);
-    else if(pct>=100) add("warn",`At ${fmt(c.push)} lb you make ${fmt(s.pushPsi)} psi, just ${fmt(pct)}% of lockup. ABS will barely engage. Try a smaller bore.`);
-    else add("bad",`At ${fmt(c.push)} lb you make ${fmt(s.pushPsi)} psi, only ${fmt(pct)}% of lockup. You can't reach ABS, so you're leaving grip unused. Try a smaller bore or more assist.`);
+    if(pct>=110) add("good",`At ${fmt(c.push)} lb you make ${fmt(s.pushPsi)} psi, ${fmt(pctShow)}% of lockup, so you reach ABS with margin.`);
+    else if(pct>=100) add("warn",`At ${fmt(c.push)} lb you make ${fmt(s.pushPsi)} psi, just ${fmt(pctShow)}% of lockup. ABS will barely engage. Try a smaller bore.`);
+    else add("bad",`At ${fmt(c.push)} lb you make ${fmt(s.pushPsi)} psi, only ${fmt(pctShow)}% of lockup. You can't reach ABS, so you're leaving grip unused. Try a smaller bore or more assist.`);
   } else {
-    if(pct>=85&&pct<=100) add("good",`At ${fmt(c.push)} lb you make ${fmt(s.pushPsi)} psi, ${fmt(pct)}% of lockup. That's the sweet spot: a full push stays just under lockup.`);
-    else if(pct>100) add("warn",`At ${fmt(c.push)} lb you make ${fmt(s.pushPsi)} psi, ${fmt(pct)}% of lockup. A full push will lock the ${s.first}s, so the driver has to modulate. A bigger bore gives more room.`);
-    else add("bad",`At ${fmt(c.push)} lb you make ${fmt(s.pushPsi)} psi, only ${fmt(pct)}% of lockup. The driver can't reach the limit. Try a smaller bore, more pedal ratio or assist, or bigger front pistons.`);
+    if(pct>=85&&pct<=100) add("good",`At ${fmt(c.push)} lb you make ${fmt(s.pushPsi)} psi, ${fmt(pctShow)}% of lockup. That's the sweet spot: a full push stays just under lockup.`);
+    else if(pct>100) add("warn",`At ${fmt(c.push)} lb you make ${fmt(s.pushPsi)} psi, ${fmt(pctShow)}% of lockup. A full push will lock the ${s.first}s, so the driver has to modulate. A bigger bore gives more room.`);
+    else add("bad",`At ${fmt(c.push)} lb you make ${fmt(s.pushPsi)} psi, only ${fmt(pctShow)}% of lockup. The driver can't reach the limit. Try a smaller bore, more pedal ratio or assist, or bigger front pistons.`);
   }
   $("verdicts").innerHTML=V.join("");
   draw(c,s);
