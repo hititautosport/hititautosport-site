@@ -20,8 +20,7 @@
     { label: "Builds", group: "builds", items: "BUILDS" },
     { label: "Garage", items: [
       ["Blog", "blog.html", "blog"],
-      ["Resources", "resources.html", "resources"],
-      ["Coyote Swap Guides", "coyote-swap-guides.html", "guides"]
+      ["Resources", "resources.html", "resources"]
     ]},
     { label: "The crew", items: [
       ["About Us", "about-us.html", "about"],
@@ -150,7 +149,7 @@
         ? [["All builds", "builds.html", "builds"]].concat(builds().map(function (b) { return [b.name, buildHref(b.slug), "build:" + b.slug]; }))
         : g.items;
       var links = items.map(function (it) {
-        var cur = (it[2] === page || (page === "part" && it[2] === "parts")) ? ' aria-current="page"' : "";
+        var cur = (it[2] === page || (page === "part" && it[2] === "parts") || (page === "guides" && it[2] === "resources")) ? ' aria-current="page"' : "";
         var k = pageKey(it[2]);
         return "<li" + (k ? ' data-key="' + k + '"' : "") + '><a href="' + it[1] + '"' + cur + ">" + esc(it[0]) + "</a></li>";
       }).join("");

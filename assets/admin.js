@@ -614,7 +614,7 @@
     ["cad", "CAD & 3D Printing", ""],
     ["builds", "Builds", "All three build pages."],
     ["blog", "Blog", "The blog list and every post."],
-    ["guides", "Coyote Swap Guides", ""],
+    ["guides", "Coyote Swap Guides", "Lives inside Resources. Off hides the guides page and its card on Resources."],
     ["about", "About Us", ""],
     ["team", "Team", ""],
     ["contact", "Contact", ""]
