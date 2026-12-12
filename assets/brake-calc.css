@@ -59,3 +59,7 @@
 .hbars .hb-val { grid-area: val; text-align: right; font: 900 1.35rem/1 var(--f-display); }
 .hbars .hb-track { grid-area: track; height: 12px; background: var(--plate); }
 .hbars .hb-bar { height: 100%; background: linear-gradient(90deg, var(--orange), var(--orange-ink)); }
+.bc .bc-go { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.bc .bc-go .btn { min-height: 48px; min-width: 200px; font-size: 1.05rem; cursor: pointer; border: 0; }
+.bc .bc-go .note { margin: 0; color: var(--orange-ink); font-weight: 600; }
+.bc #bc-results.is-stale .kpis, .bc #bc-results.is-stale .barwrap, .bc #bc-results.is-stale .verdicts, .bc #bc-results.is-stale svg { opacity: .4; transition: opacity .15s; }
