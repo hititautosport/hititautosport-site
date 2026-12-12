@@ -58,6 +58,7 @@
       <button role="tab" type="button" id="tab-pages" aria-controls="panel-pages" aria-selected="false">Pages</button>
       <button role="tab" type="button" id="tab-business" aria-controls="panel-business" aria-selected="false">Business</button>
       <button role="tab" type="button" id="tab-shop" aria-controls="panel-shop" aria-selected="false">Shop</button>
+      <button role="tab" type="button" id="tab-analytics" aria-controls="panel-analytics" aria-selected="false">Analytics</button>
       <button role="tab" type="button" id="tab-links" aria-controls="panel-links" aria-selected="false">Links</button>
     </nav>
 
@@ -365,6 +366,63 @@
       </form>
     </section>
 
+    <!-- Analytics -->
+    <section role="tabpanel" id="panel-analytics" aria-labelledby="tab-analytics" hidden>
+      <div class="ad-head">
+        <div><h1>Analytics</h1><p class="muted">Visits and brake calculator use on hititautosport.com. Anonymous: no names, IP addresses or cookies.</p></div>
+        <div class="an-controls">
+          <div class="seg" role="radiogroup" aria-label="Time range">
+            <label><input type="radio" name="an-range" value="7"> 7 days</label>
+            <label><input type="radio" name="an-range" value="30" checked> 30 days</label>
+            <label><input type="radio" name="an-range" value="90"> 90 days</label>
+          </div>
+          <button class="btn ghost small" type="button" id="an-refresh">Refresh</button>
+        </div>
+      </div>
+      <p class="form-msg" id="an-msg" role="status" aria-live="polite"></p>
+
+      <div class="an-kpis">
+        <div class="an-kpi"><span>Visitors</span><strong id="an-visitors">–</strong></div>
+        <div class="an-kpi"><span>Page views</span><strong id="an-views">–</strong></div>
+        <div class="an-kpi"><span>Used the calculator</span><strong id="an-calcpeople">–</strong></div>
+        <div class="an-kpi"><span>Brake combos tried</span><strong id="an-combos">–</strong></div>
+      </div>
+
+      <div class="ad-card">
+        <h2>Visitors per day</h2>
+        <div class="an-days" id="an-days" role="img" aria-label="Visitors per day"></div>
+        <div class="an-days-lbl"><span id="an-day0"></span><span id="an-day1"></span></div>
+      </div>
+
+      <div class="an-grid2">
+        <div class="ad-card"><h2>Top pages</h2><div id="an-pages"></div></div>
+        <div class="ad-card"><h2>Where they came from</h2><div id="an-sources"></div><h2>Devices</h2><div id="an-devices"></div></div>
+      </div>
+
+      <div class="ad-card">
+        <h2>Brake calculator</h2>
+        <p class="muted">Counted each time someone presses Calculate. "People" counts each visitor once, however many times they press it.</p>
+        <div class="an-grid2 flat">
+          <div><h3 class="an-h3">Front calipers</h3><div id="an-fronts"></div></div>
+          <div><h3 class="an-h3">Rear brakes</h3><div id="an-rears"></div></div>
+        </div>
+        <h3 class="an-h3">Top combos</h3>
+        <div class="an-table" id="an-pairs"></div>
+        <div class="an-grid2 flat">
+          <div><h3 class="an-h3">Booster setup</h3><div id="an-assist"></div></div>
+          <div><h3 class="an-h3">Master cylinder bore</h3><div id="an-bores"></div></div>
+        </div>
+        <h3 class="an-h3">Latest calculations</h3>
+        <div class="an-table" id="an-recent"></div>
+      </div>
+
+      <div class="ad-card">
+        <h2>Your own visits</h2>
+        <label class="switch"><input type="checkbox" id="an-owner"><span>Don't count my visits on this device</span></label>
+        <p class="muted">Turn this on for each phone or computer you use. To test the calculator tracking yourself, use a private browser window.</p>
+      </div>
+    </section>
+
     <!-- Links -->
     <section role="tabpanel" id="panel-links" aria-labelledby="tab-links" hidden>
       <div class="ad-head"><div><h1>Orders &amp; links</h1><p class="muted">Where everything else lives.</p></div></div>
@@ -385,5 +443,6 @@
 <script src="assets/data.js"></script>
 <script src="assets/admin.js"></script>
 <script src="assets/admin-content.js"></script>
+<script src="assets/admin-analytics.js"></script>
 </body>
 </html>

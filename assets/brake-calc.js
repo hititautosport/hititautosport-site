@@ -200,9 +200,12 @@ function fresh(){ $("results").classList.remove("is-stale"); $("stale").hidden=t
 // Combo tracking: one anonymous row per Calculate press (Supabase, Hit It HQ).
 // No names, IPs or cookies; SID is a random id for this page visit only.
 const SB_URL="https://fwikgcxmdibizkconcok.supabase.co", SB_KEY="sb_publishable_6SQxrwoYjR0RLzQ6x_KpRw_8TScfGpU";
-const SID=((window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Math.random().toString(36).slice(2)+Date.now().toString(36))).slice(0,36);
+const SID=(()=>{let id=null;try{id=sessionStorage.getItem("hia_sid");}catch(e){}
+  if(!id){id=((window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Math.random().toString(36).slice(2)+Date.now().toString(36))).slice(0,36);try{sessionStorage.setItem("hia_sid",id);}catch(e){}}
+  return id;})();
 const PAGE=/brake-calculator/.test(location.pathname)?"calculator":(/manual-brake/.test(location.pathname)?"blog":"other");
-const LOG_ON=/(^|\.)hititautosport\.com$/.test(location.hostname)||/[?&]bclogtest\b/.test(location.search);
+let OWNER=false;try{OWNER=localStorage.getItem("hia_owner")==="1";}catch(e){}
+const LOG_ON=!OWNER&&(/(^|\.)hititautosport\.com$/.test(location.hostname)||/[?&]bclogtest\b/.test(location.search));
 let lastKey="";
 function rng(v,a,b,d){ return (typeof v==="number"&&isFinite(v)&&v>=a&&v<=b)?+v.toFixed(d):null; }
 function logRun(r){

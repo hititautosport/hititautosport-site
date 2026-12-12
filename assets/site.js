@@ -494,4 +494,34 @@
     if (startedOn) renderPage();
     renderFooter();
   });
+
+  /* ---------- visit counter (owner portal > Analytics) ----------
+     One anonymous row per page view in Hit It HQ: the page, the site they came from and
+     phone/tablet/desktop. No names, IPs or cookies. The session id is random and only lasts
+     for this browser tab. Your own visits are skipped once you've signed in to /admin. */
+  (function track() {
+    try {
+      var test = /[?&]bclogtest\b/.test(location.search);
+      if (!/(^|\.)hititautosport\.com$/.test(location.hostname) && !test) return;
+      if (localStorage.getItem("hia_owner") === "1") return;
+      if (navigator.webdriver && !test) return;
+      var sid = sessionStorage.getItem("hia_sid");
+      if (!sid) {
+        sid = ((window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Math.random().toString(36).slice(2) + Date.now().toString(36))).slice(0, 36);
+        sessionStorage.setItem("hia_sid", sid);
+      }
+      var path = (location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/") + (page === "build" && location.search.indexOf("car=") >= 0 ? location.search.replace(/.*[?&](car=[^&]*).*/, "?$1") : "");
+      var ref = "";
+      try { var r = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : ""; if (r && r !== location.hostname.replace(/^www\./, "")) ref = r; } catch (e) {}
+      var utm = (location.search.match(/[?&]utm_source=([^&]*)/) || [])[1] || "";
+      var fb = /[?&]fbclid=/.test(location.search) ? "facebook.com" : "";
+      var w = Math.min(screen.width || 9999, window.innerWidth || 9999);
+      var device = w < 640 ? "phone" : (w < 1024 && /Mobi|Tablet|iPad|Android/i.test(navigator.userAgent) ? "tablet" : "desktop");
+      fetch("https://fwikgcxmdibizkconcok.supabase.co/rest/v1/site_page_views", {
+        method: "POST", keepalive: true,
+        headers: { "apikey": S.supabaseKey || "sb_publishable_6SQxrwoYjR0RLzQ6x_KpRw_8TScfGpU", "Content-Type": "application/json", "Prefer": "return=minimal" },
+        body: JSON.stringify({ session_id: sid, path: path.slice(0, 200), ref_host: (ref || fb).slice(0, 100) || null, utm_source: decodeURIComponent(utm).slice(0, 50) || null, device: device })
+      }).catch(function () {});
+    } catch (e) {}
+  })();
 })();

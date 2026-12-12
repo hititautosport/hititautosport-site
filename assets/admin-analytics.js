@@ -1,0 +1,153 @@
+/* Owner portal: Analytics tab.
+   Reads two summary functions in the Hit It HQ Supabase (hq_site_stats and hq_calc_stats).
+   They only return data to HQ admins; the tables are written by site.js and brake-calc.js. */
+(function () {
+  "use strict";
+
+  var FRONT = {
+    sn95gt9498: "94–98 GT/V6 single piston", sn95gt9904: "99–04 GT/V6 PBR", cobra9498: "94–98 Cobra PBR",
+    cobra9904: "99–04 Cobra PBR", cobrar00: "2000 Cobra R Brembo", fiat: "Fiat Coupe Brembo",
+    ats: "Cadillac ATS Brembo", xts: "Cadillac XTS Brembo (14\")", s197gt: "05–14 GT PBR",
+    gt500: "GT500 / Boss Brembo", gt500_6: "13–14 GT500 6-piston", s550gt: "S550 GT 4-piston",
+    s550pp: "S550 PP 6-piston", custom: "Custom caliper"
+  };
+  var REAR = {
+    sn95r: "SN95 38mm (factory)", cobrar: "Cobra 38mm on 11.65\"", sn95big: "38mm on 13.8\" (relocation)",
+    taurus: "Taurus 43mm", tauruscobra: "Taurus 43mm on 11.65\"", s197r: "S197 42.8mm",
+    s550r: "S550 13\"", custom: "Custom rear"
+  };
+  var ASSIST = { manual: "Manual", vac: "Vacuum booster", hydro: "Hydroboost" };
+  var PAGES = {
+    "/": "Home", "/blog": "Blog", "/resources": "Resources", "/brake-calculator": "Brake calculator",
+    "/blog-mustang-manual-brake-conversion": "Blog: manual brake conversion",
+    "/coyote-swap-guides": "Coyote Swap Guides", "/merch-tent": "Merch Tent", "/hard-parts": "Hard Parts",
+    "/cad-3d-printing": "CAD & 3D Printing", "/about-us": "About Us", "/team": "Team", "/contact": "Contact",
+    "/builds": "Builds", "/part": "Part page"
+  };
+
+  function bore(b) {
+    var m = { "0.9375": "15/16\"", "1": "1\"", "1.0625": "1-1/16\"", "1.125": "1-1/8\"" };
+    var k = String(Number(b));
+    return m[k] || (Number(b).toFixed(3) + "\"");
+  }
+  function source(s) {
+    s = String(s || "").toLowerCase();
+    if (!s) return "Direct or typed in";
+    if (/(^|\.)facebook\.com$|^fb$|facebook/.test(s)) return "Facebook";
+    if (/instagram/.test(s)) return "Instagram";
+    if (/(^|\.)google\./.test(s)) return "Google";
+    if (/bing\.com$/.test(s)) return "Bing";
+    if (/duckduckgo/.test(s)) return "DuckDuckGo";
+    if (/^t\.co$|twitter|x\.com$/.test(s)) return "X / Twitter";
+    if (/tiktok/.test(s)) return "TikTok";
+    if (/youtube/.test(s)) return "YouTube";
+    if (/reddit/.test(s)) return "Reddit";
+    return s;
+  }
+  function pageName(p) {
+    if (PAGES[p]) return PAGES[p];
+    var m = /^\/blog-(.+)$/.exec(p);
+    if (m) return "Blog: " + m[1].replace(/-/g, " ");
+    m = /^\/build\?car=(.+)$/.exec(p);
+    if (m) return "Build: " + decodeURIComponent(m[1]).replace(/-/g, " ");
+    return p;
+  }
+
+  function start() {
+    var A = window.ADM;
+    if (!A || start.done) return;
+    start.done = true;
+    var sb = A.sb, $ = A.$, esc = A.esc;
+    var loaded = false, busy = false;
+    var nf = function (n) { return Number(n || 0).toLocaleString("en-US"); };
+
+    // Don't count the owner's own visits on this device (default on once signed in here).
+    var ownerBox = $("#an-owner");
+    try {
+      if (localStorage.getItem("hia_owner") === null) localStorage.setItem("hia_owner", "1");
+      ownerBox.checked = localStorage.getItem("hia_owner") === "1";
+    } catch (e) { ownerBox.disabled = true; }
+    ownerBox.addEventListener("change", function () {
+      try { localStorage.setItem("hia_owner", ownerBox.checked ? "1" : "0"); } catch (e) {}
+      A.toast(ownerBox.checked ? "Your visits on this device won't be counted." : "Your visits on this device will be counted.");
+    });
+
+    function range() { var r = document.querySelector('input[name="an-range"]:checked'); return r ? Number(r.value) : 30; }
+
+    function bars(el, rows, label, value, sub) {
+      if (!rows.length) { el.innerHTML = '<p class="muted">Nothing yet.</p>'; return; }
+      var max = Math.max.apply(null, rows.map(value)) || 1;
+      el.innerHTML = '<ul class="an-bars">' + rows.map(function (r) {
+        var v = value(r);
+        return '<li><div class="an-bl"><span>' + esc(label(r)) + "</span>" + (sub ? "<small>" + esc(sub(r)) + "</small>" : "") + "</div>" +
+          '<div class="an-bt"><div style="width:' + Math.max(2, v / max * 100).toFixed(1) + '%"></div></div><b>' + nf(v) + "</b></li>";
+      }).join("") + "</ul>";
+    }
+    function table(el, head, rows) {
+      if (!rows.length) { el.innerHTML = '<p class="muted">Nothing yet.</p>'; return; }
+      el.innerHTML = "<table><thead><tr>" + head.map(function (h) { return '<th scope="col">' + esc(h) + "</th>"; }).join("") +
+        "</tr></thead><tbody>" + rows.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>";
+    }
+    function days(byDay, n) {
+      var map = {}; byDay.forEach(function (d) { map[d.day] = d.visitors; });
+      var out = [], now = new Date();
+      for (var i = n - 1; i >= 0; i--) {
+        var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        var key = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+        out.push({ key: key, d: d, v: map[key] || 0 });
+      }
+      var max = Math.max.apply(null, out.map(function (x) { return x.v; })) || 1;
+      var fmt = function (d) { return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+      $("#an-days").innerHTML = out.map(function (x) {
+        return '<div title="' + esc(fmt(x.d) + ": " + x.v + " visitor" + (x.v === 1 ? "" : "s")) + '"><i style="height:' + (x.v ? Math.max(4, x.v / max * 100) : 0).toFixed(1) + '%"></i></div>';
+      }).join("");
+      $("#an-days").setAttribute("aria-label", "Visitors per day, " + fmt(out[0].d) + " to " + fmt(out[out.length - 1].d) + ". Busiest day: " + max + ".");
+      $("#an-day0").textContent = fmt(out[0].d);
+      $("#an-day1").textContent = "Today · busiest day " + nf(max === 1 && !out.some(function (x) { return x.v; }) ? 0 : max);
+    }
+
+    function load() {
+      if (busy) return; busy = true;
+      var n = range(), msg = $("#an-msg");
+      A.setMsg(msg, "Loading…");
+      Promise.all([sb.rpc("hq_site_stats", { p_days: n }), sb.rpc("hq_calc_stats", { p_days: n })]).then(function (res) {
+        busy = false;
+        var err = res[0].error || res[1].error;
+        if (err) { A.setMsg(msg, A.friendly(err), true); return; }
+        A.setMsg(msg, "");
+        loaded = true;
+        var s = res[0].data || {}, c = res[1].data || {};
+        $("#an-visitors").textContent = nf(s.visitors);
+        $("#an-views").textContent = nf(s.views);
+        $("#an-calcpeople").textContent = nf(c.people);
+        $("#an-combos").textContent = nf(c.combos);
+        days(s.by_day || [], n);
+        bars($("#an-pages"), s.pages || [], function (r) { return pageName(r.path); }, function (r) { return r.visitors; }, function (r) { return nf(r.views) + " views"; });
+        var src = {};
+        (s.sources || []).forEach(function (r) { var k = source(r.source); src[k] = (src[k] || 0) + r.visitors; });
+        bars($("#an-sources"), Object.keys(src).map(function (k) { return { k: k, v: src[k] }; }).sort(function (a, b) { return b.v - a.v; }),
+          function (r) { return r.k; }, function (r) { return r.v; });
+        bars($("#an-devices"), s.devices || [], function (r) { return r.device.charAt(0).toUpperCase() + r.device.slice(1); }, function (r) { return r.visitors; });
+        bars($("#an-fronts"), c.fronts || [], function (r) { return FRONT[r.id] || r.id; }, function (r) { return r.people; }, function (r) { return nf(r.runs) + " calculations"; });
+        bars($("#an-rears"), c.rears || [], function (r) { return REAR[r.id] || r.id; }, function (r) { return r.people; }, function (r) { return nf(r.runs) + " calculations"; });
+        table($("#an-pairs"), ["Front", "Rear", "People", "Runs", "Avg bias", "Avg pedal"], (c.pairs || []).map(function (r) {
+          return [FRONT[r.front] || r.front, REAR[r.rear] || r.rear, nf(r.people), nf(r.runs), r.bias == null ? "–" : r.bias + "%", r.pedal == null ? "–" : r.pedal + " lb"];
+        }));
+        bars($("#an-assist"), c.assist || [], function (r) { return ASSIST[r.assist] || r.assist; }, function (r) { return r.people; });
+        bars($("#an-bores"), c.bores || [], function (r) { return bore(r.bore); }, function (r) { return r.people; });
+        table($("#an-recent"), ["When", "Front", "Rear", "Setup", "Bias", "Pedal", "Page"], (c.recent || []).map(function (r) {
+          var when = new Date(r.at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+          return [when, FRONT[r.front] || r.front, REAR[r.rear] || r.rear, (ASSIST[r.assist] || "–") + (r.bore ? ", " + bore(r.bore) : ""),
+            r.bias == null ? "–" : r.bias + "%", r.pedal == null ? "–" : r.pedal + " lb", r.page === "blog" ? "Blog post" : "Calculator page"];
+        }));
+      }).catch(function (e) { busy = false; A.setMsg(msg, A.friendly(e), true); });
+    }
+
+    $("#tab-analytics").addEventListener("click", function () { if (!loaded) load(); });
+    $("#an-refresh").addEventListener("click", load);
+    document.querySelectorAll('input[name="an-range"]').forEach(function (r) { r.addEventListener("change", load); });
+  }
+
+  if (window.ADM && window.ADM.ready) start();
+  else document.addEventListener("adm:ready", start);
+})();
