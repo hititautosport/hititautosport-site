@@ -32,9 +32,11 @@ const REARS = [
  {id:"tauruscobra", name:"Taurus 43mm single on 11.65\" Cobra rotor", pistons:[43], pad:40, rotor:11.65, note:"Taurus caliper with the Cobra bracket and rotor"},
  {id:"s197r", name:"05–14 Mustang · 42.8mm single on 11.8\"", pistons:[42.77], pad:40, rotor:11.8, note:"S197 rear"},
  {id:"s550r", name:"15–23 S550 GT · 45mm single on 13\"", pistons:[45], pad:40, rotor:13.0, note:"Factory S550 GT rear"},
+ {id:"explorer20", name:"20+ Explorer EPB · 41mm single on 12.6\" (Range Industries kit)", pistons:[41], pad:40, rotor:12.6, note:"Electric parking brake caliper on the 320mm solid rotor. Same caliper as the 2024+ Mustang EcoBoost, which Ford lists at 41mm"},
+ {id:"explorer20hd", name:"20+ Explorer ST/PIU EPB · 45mm single on 13.78\" (Range Industries kit)", pistons:[45], pad:40, rotor:13.78, note:"Red-caliper ST, Aviator and Police Interceptor rear on the 350mm vented rotor. Same caliper as the 2024+ Mustang GT, which Ford lists at 45mm"},
  {id:"custom", name:"Custom…", pistons:[38], pad:38, rotor:11.65, note:""}
 ];
-const ROTORS = [10.5,10.84,11.65,11.8,12.4,13.0,13.2,13.8,13.86,14.0,15.0];
+const ROTORS = [10.5,10.84,11.65,11.8,12.4,12.6,13.0,13.2,13.78,13.8,13.86,14.0,15.0];
 const BORES = [["15/16\" (94–95 Cobra)",0.9375],["1\" (93 Cobra, 99–04 V6)",1.0],["1-1/16\" (94–95 GT/V6)",1.0625],["1-1/8\" (84–86 SVO)",1.125]];
 
 // one-side clamping area in in^2 (opposed: pistons on one side; floating: all pistons)

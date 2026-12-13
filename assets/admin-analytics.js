@@ -14,7 +14,7 @@
   var REAR = {
     sn95r: "SN95 38mm (factory)", cobrar: "Cobra 38mm on 11.65\"", sn95big: "38mm on 13.8\" (relocation)",
     taurus: "Taurus/Sable 43mm", tauruscobra: "Taurus 43mm on 11.65\"", s197r: "S197 42.8mm",
-    s550r: "S550 13\" (45mm)", custom: "Custom rear"
+    s550r: "S550 13\" (45mm)", explorer20: "20+ Explorer EPB 41mm (12.6\")", explorer20hd: "20+ Explorer ST/PIU EPB 45mm (13.78\")", custom: "Custom rear"
   };
   var ASSIST = { manual: "Manual", vac: "Vacuum booster", hydro: "Hydroboost" };
   var PAGES = {
