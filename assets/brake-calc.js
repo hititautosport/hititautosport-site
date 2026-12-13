@@ -22,6 +22,17 @@ const FRONTS = [
  {id:"gt500_6", name:"13–14 GT500 · Brembo 6-piston 38/34/30mm", pistons:[38,34,30], pad:60, rotor:15.0, note:"Needs 19\" wheels"},
  {id:"s550gt", name:"15–23 S550 GT base · 4-piston 46mm", pistons:[46,46], pad:60, rotor:13.86, note:"Needs an SN95 adapter bracket (kits have existed, check availability)"},
  {id:"s550pp", name:"15–23 S550 GT Performance Pack · Brembo 6-piston 36mm", pistons:[36,36,36], pad:60, rotor:15.0, note:"Needs 19\" wheels"},
+ {id:"wil_fnsl6r13", name:"Wilwood FNSL6R kit (140-9107) · 6-piston 1.62/1.12/1.12\" on 12.88\"", pistons:[41.15,28.45,28.45], pad:52, rotor:12.88, note:"Wilwood lists 4.04 in² piston area. Bolt-on for 94–04, 17\" wheels min"},
+ {id:"wil_fnsl6r14", name:"Wilwood FNSL6R kit (140-9117) · 6-piston 1.62/1.12/1.12\" on 14\"", pistons:[41.15,28.45,28.45], pad:52, rotor:14.0, note:"Same caliper as the 12.88\" kit on a 14\" rotor. 18\" wheels min"},
+ {id:"wil_aero6", name:"Wilwood AERO6 kit (140-16403) · 6-piston 1.62/1.12/1.12\" on 14\"", pistons:[41.15,28.45,28.45], pad:60, rotor:14.0, note:"SN95 AERO6 kits are listed at 4.04 in² piston area. Some other AERO6 calipers are 1.75/1.38/1.38, so check the caliper part number. 18\" wheels min"},
+ {id:"wil_fsl4r12", name:"Wilwood FSL4R race kit (140-10692) · 4-piston 1.88/1.62\" on 12.19\"", pistons:[47.75,41.15], pad:62, rotor:12.19, note:"Road race kit, Wilwood lists 4.84 in² piston area. 15\" wheels min"},
+ {id:"wil_fsl4r13", name:"Wilwood FSL4R race kit (140-14113/14114) · 4-piston 1.88/1.62\" on 12.88\"", pistons:[47.75,41.15], pad:62, rotor:12.88, note:"Road race kit for 4-piston / 12.88\" class rules"},
+ {id:"baer6p13", name:"Baer Pro+ 6P · 6-piston 1.625/1.375/1.1875\" on 13\"", pistons:[41.28,34.93,30.16], pad:55, rotor:13.0, note:"Piston sizes from Baer's 6P front rebuild kit. 17\" wheels min"},
+ {id:"baer6p14", name:"Baer Pro+ 6P · 6-piston 1.625/1.375/1.1875\" on 14\"", pistons:[41.28,34.93,30.16], pad:55, rotor:14.0, note:"Piston sizes from Baer's 6P front rebuild kit. 18\" wheels min"},
+ {id:"baer6s14", name:"Baer Extreme+ 6S · 6-piston 1.625/1.375/1.1875\" on 14\"", pistons:[41.28,34.93,30.16], pad:60, rotor:14.0, note:"Monoblock 6S, piston sizes from Baer's 6S front rebuild kit. 18\" wheels min"},
+ {id:"st40_332", name:"StopTech ST-40 · 4-piston 36/40mm on 332mm (13.07\")", pistons:[36,40], pad:55, rotor:13.07, note:"Owner-reported sizes. StopTech built ST-40s with several piston combos (some 38/42), so measure yours. Fits 94–04, 17\" wheels min"},
+ {id:"st40_355", name:"StopTech ST-40 · 4-piston 36/40mm on 355mm (13.98\")", pistons:[36,40], pad:55, rotor:13.98, note:"Owner-reported sizes; check yours, some ST-40s are 38/42"},
+ {id:"aero_ac251", name:"Aerospace Components AC-251 (drag) · 4-piston 1.75\" on 11.75\"", pistons:[44.45,44.45], pad:45, rotor:11.75, note:"Drag race kit, 13/16\" thick rotor. Pistons per the matching AC-02-CVR vented caliper"},
  {id:"custom", name:"Custom…", pistons:[42,42], pad:55, rotor:13.0, note:""}
 ];
 const REARS = [
@@ -34,9 +45,12 @@ const REARS = [
  {id:"s550r", name:"15–23 S550 GT · 45mm single on 13\"", pistons:[45], pad:40, rotor:13.0, note:"Factory S550 GT rear"},
  {id:"explorer20", name:"20+ Explorer EPB · 41mm single on 12.6\" (Range Industries kit)", pistons:[41], pad:40, rotor:12.6, note:"Electric parking brake caliper on the 320mm solid rotor. Same caliper as the 2024+ Mustang EcoBoost, which Ford lists at 41mm"},
  {id:"explorer20hd", name:"20+ Explorer ST/PIU EPB · 45mm single on 13.78\" (Range Industries kit)", pistons:[45], pad:40, rotor:13.78, note:"Red-caliper ST, Aviator and Police Interceptor rear on the 350mm vented rotor. Same caliper as the 2024+ Mustang GT, which Ford lists at 45mm"},
+ {id:"wil_cpb", name:"Wilwood CPB kit (140-10158) · single 1.62\" on 12.88\"", pistons:[41.15], pad:40, rotor:12.88, note:"Combination parking brake caliper. Fits 94–04 GT/V6 solid axle, not 99/01/03–04 Cobra IRS"},
+ {id:"baer6p_r13", name:"Baer Pro+ rear 6P · 6-piston 1.1875/1.125/1.0\" on 13\"", pistons:[30.16,28.58,25.4], pad:55, rotor:13.0, note:"Piston sizes from Baer's 6P rear rebuild kit; Baer says rear sizes can vary by application, so confirm with them. Solid axle only, drum-in-hat parking brake"},
+ {id:"baer6s_r14", name:"Baer Extreme+ rear 6S · 6-piston 1.1875/1.125/1.0\" on 14\"", pistons:[30.16,28.58,25.4], pad:60, rotor:14.0, note:"Piston sizes from Baer's 6S rear rebuild kit; confirm with Baer for your kit. Solid axle only, 18\" wheels min"},
  {id:"custom", name:"Custom…", pistons:[38], pad:38, rotor:11.65, note:""}
 ];
-const ROTORS = [10.5,10.84,11.65,11.8,12.4,12.6,13.0,13.2,13.78,13.8,13.86,14.0,15.0];
+const ROTORS = [10.5,10.84,11.65,11.75,11.8,12.19,12.4,12.6,12.88,13.0,13.07,13.2,13.78,13.8,13.86,13.98,14.0,15.0];
 const BORES = [["15/16\" (94–95 Cobra)",0.9375],["1\" (93 Cobra, 99–04 V6)",1.0],["1-1/16\" (94–95 GT/V6)",1.0625],["1-1/8\" (84–86 SVO)",1.125]];
 
 // one-side clamping area in in^2 (opposed: pistons on one side; floating: all pistons)

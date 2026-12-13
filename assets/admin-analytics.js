@@ -9,12 +9,16 @@
     cobra9904: "99–04 Cobra / Bullitt / Mach 1 PBR", cobrar00: "2000 Cobra R Brembo", fiat: "Fiat Coupe Brembo",
     ats: "Cadillac ATS Brembo", xts: "Cadillac XTS Brembo (14\")", s197gt: "05–10 GT / 11–14 V6 PBR", s197gt11: "11–14 GT PBR (13.2\")",
     gt500: "GT500 / Boss / GT Brembo", gt500_6: "13–14 GT500 6-piston", s550gt: "S550 GT 4-piston (46mm)",
-    s550pp: "S550 PP 6-piston", custom: "Custom caliper"
+    s550pp: "S550 PP 6-piston", wil_fnsl6r13: "Wilwood FNSL6R 12.88\"", wil_fnsl6r14: "Wilwood FNSL6R 14\"",
+    wil_aero6: "Wilwood AERO6 14\"", wil_fsl4r12: "Wilwood FSL4R 12.19\"", wil_fsl4r13: "Wilwood FSL4R 12.88\"",
+    baer6p13: "Baer Pro+ 6P 13\"", baer6p14: "Baer Pro+ 6P 14\"", baer6s14: "Baer Extreme+ 6S 14\"",
+    st40_332: "StopTech ST-40 332mm", st40_355: "StopTech ST-40 355mm", aero_ac251: "Aerospace AC-251 drag", custom: "Custom caliper"
   };
   var REAR = {
     sn95r: "SN95 38mm (factory)", cobrar: "Cobra 38mm on 11.65\"", sn95big: "38mm on 13.8\" (relocation)",
     taurus: "Taurus/Sable 43mm", tauruscobra: "Taurus 43mm on 11.65\"", s197r: "S197 42.8mm",
-    s550r: "S550 13\" (45mm)", explorer20: "20+ Explorer EPB 41mm (12.6\")", explorer20hd: "20+ Explorer ST/PIU EPB 45mm (13.78\")", custom: "Custom rear"
+    s550r: "S550 13\" (45mm)", explorer20: "20+ Explorer EPB 41mm (12.6\")", explorer20hd: "20+ Explorer ST/PIU EPB 45mm (13.78\")",
+    wil_cpb: "Wilwood CPB 12.88\"", baer6p_r13: "Baer Pro+ rear 6P 13\"", baer6s_r14: "Baer Extreme+ rear 6S 14\"", custom: "Custom rear"
   };
   var ASSIST = { manual: "Manual", vac: "Vacuum booster", hydro: "Hydroboost" };
   var PAGES = {
