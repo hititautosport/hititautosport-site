@@ -1,6 +1,6 @@
 // POST /api/checkout — turns the cart into a Stripe Checkout page.
 // Prices are looked up here (Printify for merch, catalog.json for hard parts), never trusted from the browser.
-import { json, stripe, printify, loadCatalog, pricePart, imageForVariant } from "../../server/shop.js";
+import { json, stripe, printify, loadCatalog, pricePart, imageForVariant, activeSale, lookupCode, linePercent, discounted } from "../../server/shop.js";
 
 const MAX_LINES = 25;
 const MAX_QTY = 10;
@@ -81,7 +81,33 @@ export async function onRequestPost(context) {
     }
   }
 
-  const shipping = (hasMerch ? Math.round((catalog.shipping && catalog.shipping.merchFlat || 0) * 100) : 0) + partShipping;
+  // Discounts: the timed sale and/or one code. Each line gets whichever is bigger; they don't stack.
+  const sale = activeSale(st);
+  let code = null, codeOk = false;
+  const codeText = String(body.code || "").trim();
+  if (codeText) {
+    try { code = await lookupCode(env, codeText); }
+    catch { return json({ error: "Discount codes can't be checked right now. Remove the code to check out, or try again in a minute." }, 503); }
+    if (!code) return json({ error: `The code ${codeText.toUpperCase()} isn't valid right now. Remove it from your cart to check out.`, badCode: true }, 409);
+    const before = lineItems.reduce((n, l) => n + l.price_data.unit_amount * l.quantity, 0);
+    codeOk = !(code.minOrder && before < Math.round(code.minOrder * 100));
+    if (!codeOk) return json({ error: `The code ${code.code} needs an order of $${code.minOrder.toFixed(2)} or more.`, badCode: true }, 409);
+  }
+  let saved = 0;
+  for (const l of lineItems) {
+    const kind = l.price_data.product_data.metadata.kind;
+    const pct = linePercent(kind, sale, code, codeOk);
+    if (!pct) continue;
+    const was = l.price_data.unit_amount;
+    l.price_data.unit_amount = discounted(was, pct);
+    saved += (was - l.price_data.unit_amount) * l.quantity;
+    const why = code && codeOk && pct === code.percent && !(sale && pct === sale.percent) ? code.code : (sale ? sale.label : "");
+    l.price_data.product_data.name += ` (${pct}% off${why ? " – " + why : ""})`;
+    l.price_data.product_data.metadata.discount_percent = String(pct);
+  }
+  const freeShip = !!(code && codeOk && code.freeShipping);
+
+  const shipping = freeShip ? 0 : (hasMerch ? Math.round((catalog.shipping && catalog.shipping.merchFlat || 0) * 100) : 0) + partShipping;
   const params = {
     mode: "payment",
     line_items: lineItems,
@@ -90,14 +116,15 @@ export async function onRequestPost(context) {
     shipping_options: [{
       shipping_rate_data: {
         type: "fixed_amount",
-        display_name: shipping ? "Standard shipping" : "Free shipping",
+        display_name: shipping ? "Standard shipping" : freeShip ? `Free shipping (${code.code})` : "Free shipping",
         fixed_amount: { amount: shipping, currency: "usd" }
       }
     }],
     billing_address_collection: "auto",
     success_url: `${site}/order-complete.html?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${site}/merch-tent.html#cart`,
-    metadata: { source: "hititautosport.com", has_merch: String(hasMerch), has_parts: String(partShipping > 0 || lineItems.some((l) => l.price_data.product_data.metadata.kind === "part")) }
+    metadata: { source: "hititautosport.com", has_merch: String(hasMerch), has_parts: String(partShipping > 0 || lineItems.some((l) => l.price_data.product_data.metadata.kind === "part")),
+      discount_code: code && codeOk ? code.code : "", sale: sale ? `${sale.label} ${sale.percent}%` : "", discount_saved: (saved / 100).toFixed(2) }
   };
   if (env.STRIPE_AUTOMATIC_TAX === "true") params.automatic_tax = { enabled: true };
 

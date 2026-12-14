@@ -46,6 +46,27 @@
     return H.content ? H.content[key] : undefined;
   };
 
+  // The timed sale set in /admin > Discounts, if it's running right now (checkout checks again).
+  H.saleNow = function () {
+    var s = H.live && H.live.settings && H.live.settings.sale;
+    if (!s || !s.on) return null;
+    var pct = Math.round(Number(s.percent)), now = Date.now();
+    if (!(pct > 0 && pct <= 90)) return null;
+    if (s.startsAt && Date.parse(s.startsAt) > now) return null;
+    if (s.endsAt && Date.parse(s.endsAt) <= now) return null;
+    return { percent: pct, appliesTo: s.appliesTo || "all", label: s.label || "Sale", endsAt: s.endsAt || "", banner: s.banner !== false };
+  };
+  H.scopeWords = function (a) { return a === "parts" ? "hard parts" : a === "merch" ? "merch" : "everything"; };
+  H.saleLine = function (sale) {
+    var t = sale.label + ": " + sale.percent + "% off " + H.scopeWords(sale.appliesTo);
+    if (sale.endsAt) {
+      var d = new Date(sale.endsAt);
+      t += ". Ends " + d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) +
+        " at " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    }
+    return t + ".";
+  };
+
   H.pageOn = function (key) {
     var p = (H.live.settings && H.live.settings.pages) || {};
     return !key || p[key] !== false;

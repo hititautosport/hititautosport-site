@@ -125,9 +125,14 @@
     var b = (H.live && H.live.settings && H.live.settings.banner) || {};
     var bar = $(".site-banner");
     var main = $(".main-inner");
-    if (b.on && b.text && main) {
+    var sale = H.saleNow ? H.saleNow() : null;
+    var html = "";
+    if (b.on && b.text) html = "<span>" + esc(b.text) + "</span>" + (b.link ? ' <a href="' + esc(b.link) + '">Learn more</a>' : "");
+    else if (sale && sale.banner) html = "<span>" + esc(H.saleLine(sale)) + "</span>" +
+      ' <a href="' + (sale.appliesTo === "merch" ? "merch-tent.html" : "hard-parts.html") + '">Shop now</a>';
+    if (html && main) {
       if (!bar) { bar = document.createElement("div"); bar.className = "site-banner"; bar.setAttribute("role", "status"); main.insertBefore(bar, main.firstChild); }
-      bar.innerHTML = "<span>" + esc(b.text) + "</span>" + (b.link ? ' <a href="' + esc(b.link) + '">Learn more</a>' : "");
+      bar.innerHTML = html;
     } else if (bar) { bar.remove(); }
   }
   function gate() {

@@ -176,3 +176,9 @@ section[role="tabpanel"] { display: grid; gap: 18px; }
 }
 .an-grid2 > .ad-card { align-content: start; }
 .an-table table { min-width: 560px; }
+
+/* Discounts tab */
+.ad-row.noimg { grid-template-columns: minmax(0, 1fr) auto; }
+.ad-row .dc-code { font-family: var(--f-body); letter-spacing: .06em; }
+.chip-s.live { background: var(--purple); color: #fff; box-shadow: none; }
+#sale-state:empty { display: none; }

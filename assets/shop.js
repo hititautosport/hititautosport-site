@@ -22,6 +22,34 @@
     var n = count();
     document.querySelectorAll("[data-cart-count]").forEach(function (el) { el.textContent = n; el.hidden = n === 0 && el.closest(".cart-top"); });
   }
+
+  /* ---------- discounts: timed sale (from /admin) and one code typed in the cart ---------- */
+  var CODE_KEY = "hia-code-v1";
+  var code = null;
+  try { code = JSON.parse(localStorage.getItem(CODE_KEY) || "null"); } catch (e) { code = null; }
+  function setCode(c) { code = c; try { if (c) localStorage.setItem(CODE_KEY, JSON.stringify(c)); else localStorage.removeItem(CODE_KEY); } catch (e) {} renderCart(); }
+  function covers(a, kind) { return !a || a === "all" || (a === "parts" && kind === "part") || (a === "merch" && kind === "merch"); }
+  function sale() { var h = window.HIA || {}; return h.saleNow ? h.saleNow() : null; }
+  function salePct(kind) { var s = sale(); return s && covers(s.appliesTo, kind) ? s.percent : 0; }
+  function codeExpired() { return !!(code && code.endsAt && Date.parse(code.endsAt) <= Date.now()); }
+  function codeShort() { return code && code.minOrder ? Math.max(0, Math.round(code.minOrder * 100) - subtotal()) : 0; }
+  function codeOk() { return !!code && !codeExpired() && codeShort() === 0; }
+  function linePct(kind) { return Math.max(salePct(kind), codeOk() && covers(code.appliesTo, kind) ? code.percent : 0); }
+  function off(c, pct) { return pct > 0 ? Math.round(c * (100 - pct) / 100) : c; }
+  function total() { return cart.reduce(function (n, i) { return n + off(i.price, linePct(i.kind)) * i.qty; }, 0); }
+  // Price with the sale applied, plus the struck-through old price when there is one.
+  function priceHTML(c, wasC, kind) {
+    var pct = salePct(kind), now = off(c, pct), was = pct ? Math.max(c, wasC || 0) : wasC;
+    return money(now) + (was && was > now ? '<span class="was">' + money(was) + "</span>" : "");
+  }
+  function saleTag(p) { var pct = salePct("part"); return pct ? pct + "% off" : p.wasPrice ? "Sale" : ""; }
+  function codeWords(c) {
+    var w = [];
+    if (c.percent) w.push(c.percent + "% off " + ((window.HIA && window.HIA.scopeWords) ? window.HIA.scopeWords(c.appliesTo) : "everything"));
+    if (c.freeShipping) w.push("free shipping");
+    return w.join(" + ");
+  }
+
   function addToCart(item) {
     var key = [item.kind, item.id, item.variantId || "", item.option || ""].join("|");
     var found = cart.find(function (i) { return i.key === key; });
@@ -93,12 +121,31 @@
         '<button type="button" data-q="-1" data-i="' + idx + '" aria-label="One fewer">−</button><span>' + it.qty + '</span>' +
         '<button type="button" data-q="1" data-i="' + idx + '" aria-label="One more">+</button>' +
         '<button type="button" class="remove" data-rm="' + idx + '">Remove</button></div></div>' +
-        '<div class="cl-price">' + money(it.price * it.qty) + "</div>");
+        '<div class="cl-price">' + (function () {
+          var pct = linePct(it.kind), full = it.price * it.qty, now = off(it.price, pct) * it.qty;
+          return pct ? money(now) + '<span class="was">' + money(full) + '</span><span class="cl-off">' + pct + "% off</span>" : money(full);
+        })() + "</div>");
       body.appendChild(row);
     });
+    var s = sale(), saved = subtotal() - total(), freeShip = codeOk() && code.freeShipping;
+    var codeHTML;
+    if (code) {
+      codeHTML = '<div class="cart-code on"><span><strong>' + esc(code.code) + "</strong> " + esc(codeWords(code)) + "</span>" +
+        '<button type="button" class="linkish" data-code-rm>Remove</button></div>' +
+        (codeExpired() ? '<p class="form-msg err">This code has expired. Remove it to check out.</p>'
+          : codeShort() ? '<p class="cart-note">Add ' + money(codeShort()) + " more to use this code (" + money(Math.round(code.minOrder * 100)) + " minimum).</p>" : "") +
+        (codeOk() && s && code.percent && code.percent <= s.percent && !code.freeShipping ? '<p class="cart-note">The sale is already a bigger discount, so you get the sale price. Codes and sales don\'t stack.</p>' : "");
+    } else {
+      codeHTML = '<form class="cart-code" id="code-form" novalidate><label class="sr-only" for="code-in">Discount code</label>' +
+        '<input id="code-in" maxlength="30" placeholder="Discount code" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
+        '<button type="submit" class="btn ghost small">Apply</button></form><p class="form-msg" id="code-msg" role="status" aria-live="polite"></p>';
+    }
     foot.innerHTML =
-      '<div class="cart-total"><span>Subtotal</span><span>' + money(subtotal()) + "</span></div>" +
-      '<p class="cart-note">Shipping is added at checkout.' + (cart.some(function (i) { return i.kind === "merch"; }) ? " Merch is printed when you order and usually ships within a week." : "") + "</p>" +
+      (s ? '<p class="cart-sale">' + esc(window.HIA.saleLine(s)) + "</p>" : "") +
+      codeHTML +
+      (saved > 0 ? '<div class="cart-save"><span>You save</span><span>' + money(saved) + "</span></div>" : "") +
+      '<div class="cart-total"><span>Subtotal</span><span>' + money(total()) + "</span></div>" +
+      '<p class="cart-note">' + (freeShip ? "Free shipping with code " + esc(code.code) + "." : "Shipping is added at checkout.") + (cart.some(function (i) { return i.kind === "merch"; }) ? " Merch is printed when you order and usually ships within a week." : "") + "</p>" +
       '<button type="button" class="btn orange block" id="checkout-btn">Check out</button>' +
       '<p class="form-msg" id="cart-msg" role="status" aria-live="polite"></p>';
     $("#checkout-btn").addEventListener("click", checkout);
@@ -111,11 +158,29 @@
       save();
     }
     if (rm) { cart.splice(+rm.dataset.rm, 1); save(); }
+    if (e.target.closest("[data-code-rm]")) setCode(null);
   });
+  panel.addEventListener("submit", function (e) {
+    if (e.target.id !== "code-form") return;
+    e.preventDefault();
+    var input = $("#code-in"), msg = $("#code-msg"), btn = e.target.querySelector("button");
+    var text = input.value.trim();
+    if (!text) { msg.className = "form-msg err"; msg.textContent = "Type a code first."; input.focus(); return; }
+    btn.disabled = true; msg.className = "form-msg"; msg.textContent = "Checking…";
+    fetch("/api/discount", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: text }) })
+      .then(function (r) { return r.json().catch(function () { return { error: "Codes can't be checked on this copy of the site." }; }); })
+      .then(function (b) {
+        if (b && b.code) { setCode(b.code); return; }
+        btn.disabled = false; msg.className = "form-msg err"; msg.textContent = (b && b.error) || "That code isn't valid or has expired.";
+      })
+      .catch(function () { btn.disabled = false; msg.className = "form-msg err"; msg.textContent = "Codes can't be checked right now. Try again in a minute."; });
+  });
+  document.addEventListener("hia:live", function () { renderCart(); });
 
   function checkout() {
     var btn = $("#checkout-btn"), msg = $("#cart-msg");
     if (!shopOpen()) { msg.className = "form-msg err"; msg.textContent = closedMsg(); return; }
+    if (codeExpired()) { msg.className = "form-msg err"; msg.textContent = "Your discount code has expired. Remove it to check out."; return; }
     if (cart.some(function (i) { return i.kind === "merch"; }) && !H.pageOn("merch")) { msg.className = "form-msg err"; msg.textContent = "Merch is unavailable right now. Remove shirts from your cart to check out."; return; }
     var sample = cart.some(function (i) { return i.kind === "merch" && !i.variantId; });
     if (sample) {
@@ -128,7 +193,7 @@
     fetch("/api/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: cart.map(function (i) { return { kind: i.kind, id: i.id, variantId: i.variantId, option: i.option, qty: i.qty }; }) })
+      body: JSON.stringify({ code: code ? code.code : "", items: cart.map(function (i) { return { kind: i.kind, id: i.id, variantId: i.variantId, option: i.option, qty: i.qty }; }) })
     }).then(function (r) {
       return r.json().catch(function () { return { error: "Checkout isn't connected on this copy of the site yet." }; }).then(function (b) { return { ok: r.ok, b: b }; });
     }).then(function (res) {
@@ -170,7 +235,7 @@
     a.dataset.type = p.type || typeOf(p);
     a.appendChild(photo(firstImage(p), null, p.title));
     var multi = p.sample ? p.fromLabel : (p.variants || []).some(function (v) { return v.price !== p.fromPrice; });
-    a.insertAdjacentHTML("beforeend", "<h3>" + esc(p.title) + '</h3><span class="price">' + (multi ? "from " : "") + money(p.fromPrice) + '</span><span class="shop">Choose size &amp; color</span>');
+    a.insertAdjacentHTML("beforeend", "<h3>" + esc(p.title) + '</h3><span class="price">' + (multi ? "from " : "") + priceHTML(p.fromPrice, 0, "merch") + '</span><span class="shop">Choose size &amp; color</span>');
     a.addEventListener("click", function (e) {
       if (page === "merch") { e.preventDefault(); openProduct(p); history.replaceState(null, "", "#p-" + p.id); }
     });
@@ -181,7 +246,8 @@
     var el = $(target);
     if (!el) return;
     el.innerHTML = '<p class="loading">Loading designs…</p>';
-    loadProducts().then(function (list) {
+    Promise.all([loadProducts(), (window.HIA && window.HIA.liveReady) || null]).then(function (r) {
+      var list = r[0];
       el.innerHTML = "";
       list.slice(0, limit || 999).forEach(function (p) { el.appendChild(productCard(p)); });
       var note = $("#sample-note");
@@ -270,7 +336,7 @@
     });
     if (imgs.length < 2) thumbs.innerHTML = "";
 
-    var html = '<h2 id="sheet-title">' + esc(p.title) + '</h2><div class="sheet-price">' + money(v ? v.price : p.fromPrice) + "</div>";
+    var html = '<h2 id="sheet-title">' + esc(p.title) + '</h2><div class="sheet-price">' + priceHTML(v ? v.price : p.fromPrice, 0, "merch") + "</div>";
     if (p.sample) {
       html += '<div class="note"><p><strong>Sample listing.</strong> Sizes, colors and real photos load from Printify once it\'s connected.</p></div>';
     }
@@ -387,7 +453,7 @@
     link.className = "part-img"; link.href = partHref(p); link.setAttribute("aria-label", p.name);
     var ph = photo(imgs[0] || "", null, p.name, "", PART_PH);
     if (p.soldOut) ph.insertAdjacentHTML("afterbegin", '<span class="tag dark">Sold out</span>');
-    else if (p.wasPrice) ph.insertAdjacentHTML("afterbegin", '<span class="tag">Sale</span>');
+    else if (saleTag(p)) ph.insertAdjacentHTML("afterbegin", '<span class="tag">' + saleTag(p) + "</span>");
     link.appendChild(ph);
     if (imgs.length > 1) link.insertAdjacentHTML("beforeend", '<span class="photo-count">' + imgs.length + " photos</span>");
     row.appendChild(link);
@@ -396,8 +462,7 @@
     row.insertAdjacentHTML("beforeend",
       '<div><h3><a href="' + partHref(p) + '">' + esc(p.name) + '</a></h3><p class="fit">' + esc(summary(p)) + "</p>" + photoAsk(p.name) +
       '<a class="ask" href="' + partHref(p) + '">Details, fitment &amp; install</a></div>' +
-      '<div class="buy"><span class="price">' + (many ? '<small>from</small> ' : "") + money(Math.round(lowPrice(p) * 100)) +
-      (p.wasPrice ? '<span class="was">' + money(Math.round(p.wasPrice * 100)) + "</span>" : "") + "</span>" +
+      '<div class="buy"><span class="price">' + (many ? '<small>from</small> ' : "") + priceHTML(Math.round(lowPrice(p) * 100), p.wasPrice ? Math.round(p.wasPrice * 100) : 0, "part") + "</span>" +
       (many && canBuy
         ? '<a class="btn orange" href="' + partHref(p) + '">Choose version</a>'
         : '<button type="button" class="btn orange" data-add-part="' + esc(p.id) + '"' + (canBuy ? "" : " disabled") + ">" + (p.soldOut ? "Sold out" : "Add to cart") + "</button>") +
@@ -561,7 +626,7 @@
         shown = i; main.innerHTML = "";
         var ph = photo(imgs[i] || "", null, p.name, "", PART_PH);
         if (p.soldOut) ph.insertAdjacentHTML("afterbegin", '<span class="tag dark">Sold out</span>');
-        else if (p.wasPrice) ph.insertAdjacentHTML("afterbegin", '<span class="tag">Sale</span>');
+        else if (saleTag(p)) ph.insertAdjacentHTML("afterbegin", '<span class="tag">' + saleTag(p) + "</span>");
         main.appendChild(ph);
         thumbs.querySelectorAll("button").forEach(function (b, k) { b.setAttribute("aria-pressed", k === i ? "true" : "false"); });
       }
@@ -582,7 +647,7 @@
       function draw() {
         var price = pick ? pick.price : p.price;
         var ship = pick && typeof pick.shipping === "number" ? pick.shipping : p.shipping;
-        $("#pp-price").innerHTML = money(Math.round(price * 100)) + (p.wasPrice && !o ? '<span class="was">' + money(Math.round(p.wasPrice * 100)) + "</span>" : "");
+        $("#pp-price").innerHTML = priceHTML(Math.round(price * 100), p.wasPrice && !o ? Math.round(p.wasPrice * 100) : 0, "part");
         var vn = $("#pp-vname"); if (vn && pick) vn.textContent = pick.label;
         $("#pp-ship").textContent = "Made and shipped from our shop in North Carolina. " + (ship ? "Shipping " + money(Math.round(ship * 100)) + " each, added at checkout." : "Free shipping.");
         var q = $("#pp-qty"); if (q) q.textContent = n;

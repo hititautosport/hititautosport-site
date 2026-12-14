@@ -58,6 +58,7 @@
       <button role="tab" type="button" id="tab-pages" aria-controls="panel-pages" aria-selected="false">Pages</button>
       <button role="tab" type="button" id="tab-business" aria-controls="panel-business" aria-selected="false">Business</button>
       <button role="tab" type="button" id="tab-shop" aria-controls="panel-shop" aria-selected="false">Shop</button>
+      <button role="tab" type="button" id="tab-discounts" aria-controls="panel-discounts" aria-selected="false">Discounts</button>
       <button role="tab" type="button" id="tab-analytics" aria-controls="panel-analytics" aria-selected="false">Analytics</button>
       <button role="tab" type="button" id="tab-links" aria-controls="panel-links" aria-selected="false">Links</button>
     </nav>
@@ -366,6 +367,74 @@
       </form>
     </section>
 
+    <!-- Discounts -->
+    <section role="tabpanel" id="panel-discounts" aria-labelledby="tab-discounts" hidden>
+      <div class="ad-head"><div><h1>Sales &amp; discount codes</h1><p class="muted">Run a timed sale across the whole shop, or make codes for sponsors, shops and followers. They don't stack: each item gets whichever discount is bigger.</p></div></div>
+
+      <div class="ad-card ad-update" id="dc-db" hidden>
+        <h2>One-time database update needed</h2>
+        <p>Discounts need two small additions to the Hit It HQ database. Copy the update, then in Supabase open <strong>SQL Editor → New query</strong>, paste it and tap <strong>Run</strong>.</p>
+        <div class="btn-row"><button class="btn orange" type="button" id="dc-db-copy">Copy the update</button>
+          <a class="btn ghost" href="https://supabase.com/dashboard/project/fwikgcxmdibizkconcok/sql/new" target="_blank" rel="noopener">Open SQL Editor</a></div>
+        <p class="form-msg" id="dc-db-msg" role="status" aria-live="polite"></p>
+      </div>
+
+      <form class="ad-card ad-form" id="sale-form" novalidate>
+        <div class="ad-head tight"><div><h2>Timed sale</h2><p class="muted">Takes a percent off for everyone, no code needed. Sale prices show on the site with the old price crossed out.</p></div>
+          <span class="chip-s" id="sale-state"></span></div>
+        <label class="switch"><input type="checkbox" id="sa-on"><span>Sale is on</span></label>
+        <div class="ad-grid3">
+          <div class="field"><label for="sa-label">Sale name</label><input id="sa-label" maxlength="40" placeholder="Holiday Sale"></div>
+          <div class="field"><label for="sa-pct">Percent off</label><input id="sa-pct" inputmode="numeric" maxlength="2" placeholder="15"></div>
+          <div class="field"><label for="sa-scope">Applies to</label><select id="sa-scope"><option value="all">Everything</option><option value="parts">Hard parts only</option><option value="merch">Merch only</option></select></div>
+        </div>
+        <div class="ad-grid3">
+          <div class="field"><label for="sa-start">Starts <span class="muted">blank = now</span></label><input id="sa-start" type="datetime-local"></div>
+          <div class="field"><label for="sa-end">Ends <span class="muted">blank = until you turn it off</span></label><input id="sa-end" type="datetime-local"></div>
+        </div>
+        <label class="switch"><input type="checkbox" id="sa-banner" checked><span>Announce it in the banner across the top of the site</span></label>
+        <p class="muted">The sale banner shows only while your regular banner (Shop tab) is off. Merch discounts come out of your margin; Printify still charges you the full print cost.</p>
+        <button class="btn orange" type="submit">Save sale</button>
+        <p class="form-msg" id="sa-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="ad-card">
+        <div class="ad-head tight">
+          <div><h2>Discount codes</h2><p class="muted">Customers type these in the cart. Make as many as you want; one code per order.</p></div>
+          <button class="btn small" type="button" id="dc-new">Add a code</button>
+        </div>
+        <div id="dc-list" class="ad-list"></div>
+        <form id="dc-form" class="ad-subform" hidden novalidate>
+          <h3 id="dc-title">Add a code</h3>
+          <div class="ad-grid3">
+            <div class="field"><label for="dc-code">Code</label><input id="dc-code" maxlength="30" placeholder="DRIFTVICS15" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
+            <div class="field"><label for="dc-pct">Percent off</label><input id="dc-pct" inputmode="numeric" maxlength="2" placeholder="15"></div>
+            <div class="field"><label for="dc-scope">Applies to</label><select id="dc-scope"><option value="all">Everything</option><option value="parts">Hard parts only</option><option value="merch">Merch only</option></select></div>
+          </div>
+          <label class="switch"><input type="checkbox" id="dc-free"><span>Free shipping too</span></label>
+          <div class="ad-grid3">
+            <div class="field"><label for="dc-min">Minimum order ($) <span class="muted">optional</span></label><input id="dc-min" inputmode="decimal" placeholder=""></div>
+            <div class="field"><label for="dc-start">Starts <span class="muted">blank = now</span></label><input id="dc-start" type="datetime-local"></div>
+            <div class="field"><label for="dc-end">Expires <span class="muted">blank = never</span></label><input id="dc-end" type="datetime-local"></div>
+          </div>
+          <div class="field"><label for="dc-note">Note to yourself <span class="muted">optional, customers never see it</span></label><input id="dc-note" maxlength="200" placeholder="For Foss U-Pull-It drift truck posts"></div>
+          <label class="switch"><input type="checkbox" id="dc-active" checked><span>Code works</span></label>
+          <div class="ad-actions">
+            <button class="btn orange" type="submit" id="dc-save">Save code</button>
+            <button class="btn ghost" type="button" id="dc-cancel">Cancel</button>
+            <span class="spacer"></span>
+            <button class="btn danger" type="button" id="dc-delete" hidden>Delete code</button>
+          </div>
+          <div class="ad-confirm" id="dc-confirm" hidden>
+            <p><strong>Delete this code?</strong> Anyone who has it won't be able to use it. To pause it instead, turn off "Code works".</p>
+            <div class="btn-row"><button class="btn danger" type="button" id="dc-confirm-yes">Yes, delete it</button><button class="btn ghost" type="button" id="dc-confirm-no">Keep it</button></div>
+          </div>
+          <p class="form-msg" id="dc-msg" role="status" aria-live="polite"></p>
+        </form>
+        <p class="muted">Every paid order shows the code and the sale in Stripe (payment details → Metadata), and on each item's name.</p>
+      </div>
+    </section>
+
     <!-- Analytics -->
     <section role="tabpanel" id="panel-analytics" aria-labelledby="tab-analytics" hidden>
       <div class="ad-head">
@@ -444,5 +513,6 @@
 <script src="assets/admin.js"></script>
 <script src="assets/admin-content.js"></script>
 <script src="assets/admin-analytics.js"></script>
+<script src="assets/admin-discounts.js"></script>
 </body>
 </html>

@@ -215,6 +215,46 @@ export async function loadCatalog(context) {
 
 export const cents = (dollars) => Math.round(Number(dollars) * 100);
 
+/* ---------- discounts (timed sale + codes, set in /admin > Discounts) ---------- */
+// "all", "parts" or "merch" -> does it cover this cart line?
+export const covers = (appliesTo, kind) => !appliesTo || appliesTo === "all" || (appliesTo === "parts" && kind === "part") || (appliesTo === "merch" && kind === "merch");
+
+// The timed sale from site_settings.sale, or null if it isn't running right now.
+export function activeSale(settings, now = Date.now()) {
+  const s = settings && settings.sale;
+  if (!s || !s.on) return null;
+  const percent = Math.round(Number(s.percent));
+  if (!(percent > 0 && percent <= 90)) return null;
+  if (s.startsAt && Date.parse(s.startsAt) > now) return null;
+  if (s.endsAt && Date.parse(s.endsAt) <= now) return null;
+  return { percent, appliesTo: s.appliesTo || "all", label: String(s.label || "Sale").slice(0, 60), endsAt: s.endsAt || null };
+}
+
+// Looks up one discount code. Returns its details, or null if it doesn't exist or isn't usable right now.
+export async function lookupCode(env, code) {
+  const clean = String(code || "").trim().toUpperCase();
+  if (!/^[A-Z0-9_-]{3,30}$/.test(clean)) return null;
+  const base = env.SUPABASE_URL || SUPABASE_URL;
+  const key = env.SUPABASE_KEY || SUPABASE_KEY;
+  const res = await fetch(base + "/rest/v1/rpc/site_check_discount", {
+    method: "POST",
+    headers: { apikey: key, "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ p_code: clean })
+  });
+  if (!res.ok) throw new Error("Supabase " + res.status);
+  const d = await res.json();
+  if (!d || !d.code) return null;
+  return { code: d.code, percent: Number(d.percent) || 0, appliesTo: d.appliesTo || "all", freeShipping: !!d.freeShipping, minOrder: d.minOrder == null ? null : Number(d.minOrder), endsAt: d.endsAt || null };
+}
+
+// Percent off for one cart line: the bigger of the sale and the code (they don't stack).
+export function linePercent(kind, sale, code, codeOk = true) {
+  const a = sale && covers(sale.appliesTo, kind) ? sale.percent : 0;
+  const b = code && codeOk && covers(code.appliesTo, kind) ? code.percent : 0;
+  return Math.max(a, b);
+}
+export const discounted = (unitCents, percent) => (percent > 0 ? Math.round(unitCents * (100 - percent) / 100) : unitCents);
+
 // Prices a hard part (with optional option label) from the catalog.
 export function pricePart(catalog, id, optionLabel) {
   const part = (catalog.parts || []).find((p) => p.id === id);

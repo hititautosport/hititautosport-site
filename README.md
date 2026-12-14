@@ -19,6 +19,7 @@ Sign in with your Hit It HQ login (hititautosport@gmail.com). From your phone or
 - **Pages:** turn any page off or on, and edit the home page headline, About Us, the CAD page (intro, rate, services, photos) and the Coyote guides.
 - **Business:** phone, email, town, shop hours, social links and the contact form key.
 - **Shop:** pause all orders with a message, show a banner on every page, set merch shipping.
+- **Discounts:** a timed sale (percent off everything, hard parts or merch, with start/end times and an automatic banner) and as many discount codes as you want (percent off and/or free shipping, minimum order, start/expiry, a private note). Customers type codes in the cart. Sale and code don't stack; each item gets the bigger one. Checkout re-checks both on the server. Needs `supabase/2026-12-discounts.sql` run once.
 - **Links:** Stripe orders, Printify, Cloudflare and Supabase in one place.
 
 Changes show on the site within about a minute. Everything saves to your Hit It HQ Supabase project
