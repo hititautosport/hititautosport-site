@@ -129,9 +129,6 @@
         $("#an-views").textContent = nf(s.views);
         $("#an-calcpeople").textContent = nf(c.people);
         $("#an-combos").textContent = nf(c.combos);
-        var rl = n + " days";
-        $("#an-s-site").textContent = nf(s.visitors) + " visitors · " + nf(s.views) + " page views · " + rl;
-        $("#an-s-brake").textContent = nf(c.people) + " people · " + nf(c.combos) + " combos tried · " + rl;
         days(s.by_day || [], n);
         bars($("#an-pages"), s.pages || [], function (r) { return pageName(r.path); }, function (r) { return r.visitors; }, function (r) { return nf(r.views) + " views"; });
         var src = {};
@@ -169,7 +166,6 @@
         $("#an-r-exports").textContent = nf(d.exports);
         $("#an-r-exprate").textContent = d.exporters ? nf(d.exporters) + " people" + (d.users ? " (" + Math.round(d.exporters / d.users * 100) + "% of users)" : "") : "";
         $("#an-r-imports").textContent = nf(d.imports);
-        $("#an-s-rear").textContent = nf(d.visitors) + " visitors · " + nf(d.users) + " used it · " + nf(d.exports) + " exports · " + n + " days";
         bars($("#an-r-kinds"), d.export_kinds || [], function (x) { return KIND[x.kind] || x.kind; }, function (x) { return x.exports; });
         bars($("#an-r-layouts"), d.layouts || [], function (x) { return LAYOUT[x.layout] || x.layout; }, function (x) { return x.people; });
         bars($("#an-r-uses"), d.uses || [], function (x) { return USE[x.use] || x.use; }, function (x) { return x.people; });
