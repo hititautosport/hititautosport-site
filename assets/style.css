@@ -731,3 +731,8 @@ body::after {
 .grid > .product { background: var(--glass); -webkit-backdrop-filter: blur(3px) saturate(1.25); backdrop-filter: blur(3px) saturate(1.25);
   box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 0 0 1px var(--glass-edge); padding: 10px 10px 14px; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
 .hero > :first-child h1 { font-size: clamp(2.6rem, 5.6vw, 5.4rem); }
+/* Blog posts: heavy frost so the hexes and pulse don't distract while reading */
+:root { --glass-read: rgba(236, 239, 241, .9); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --glass-read: rgba(24, 33, 40, .9); } }
+:root[data-theme="dark"] { --glass-read: rgba(24, 33, 40, .9); }
+.article { background: var(--glass-read); -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1); }
