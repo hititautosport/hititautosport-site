@@ -183,17 +183,19 @@
     }
 
     // Which stats to show: website, brake calculator or suspension calculator (remembered on this device)
-    var viewSel = $("#an-view");
+    var tabBtns = document.querySelectorAll(".an-tabs [data-view]");
     function showView(v) {
       if (["site", "brake", "rear"].indexOf(v) < 0) v = "site";
-      viewSel.value = v;
+      tabBtns.forEach(function (b) { var on = b.dataset.view === v; b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
       document.querySelectorAll(".an-view").forEach(function (el) { el.hidden = el.dataset.an !== v; });
     }
     var savedView = "site"; try { savedView = localStorage.getItem("hia_an_view") || "site"; } catch (e) {}
     showView(savedView);
-    viewSel.addEventListener("change", function () {
-      showView(viewSel.value);
-      try { localStorage.setItem("hia_an_view", viewSel.value); } catch (e) {}
+    tabBtns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        showView(b.dataset.view);
+        try { localStorage.setItem("hia_an_view", b.dataset.view); } catch (e) {}
+      });
     });
 
     $("#tab-analytics").addEventListener("click", function () { if (!loaded) load(); });

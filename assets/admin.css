@@ -186,5 +186,9 @@ section[role="tabpanel"] { display: grid; gap: 18px; }
 .an-view { display: grid; gap: 18px; }
 .an-view[hidden] { display: none; }
 .an-kpis.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.an-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.an-tabs button { flex: 1 1 0; min-width: 130px; padding: 14px 16px; border: 0; cursor: pointer; font: 800 1.1rem var(--f-display); text-transform: uppercase; letter-spacing: .05em; background: var(--paper); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+.an-tabs button:hover { color: var(--ink); }
+.an-tabs button[aria-selected="true"] { background: linear-gradient(180deg, #2b3b47, var(--steel)); color: #fff; box-shadow: inset 0 -4px 0 var(--orange); }
 .an-pick select { font: 700 1rem var(--f-body); padding: 10px 12px; min-height: 44px; border: 0; background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
