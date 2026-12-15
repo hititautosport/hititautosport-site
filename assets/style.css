@@ -637,3 +637,68 @@ body.cart-open { overflow: hidden; }
 .pp-3d model-viewer { width: 100%; height: 100%; --poster-color: transparent; background: transparent; }
 .pp-3d-load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-weight: 600; }
 .pp-3d-tip { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: .82rem; color: var(--muted); pointer-events: none; }
+
+
+/* ---------- Background: fixed hex pattern with a faint orange neon sweep ---------- */
+:root { --hex: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='56'%20height='100'%20viewBox='0%200%2056%20100'%3E%3Cpath%20d='M28%2066L0%2050L0%2016L28%200L56%2016L56%2050L28%2066L28%20100'%20fill='none'%20stroke='%233a4c59'%20stroke-opacity='0.2'%20stroke-width='1.6'/%3E%3C/svg%3E"); --hex-neon: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='56'%20height='100'%20viewBox='0%200%2056%20100'%3E%3Cpath%20d='M28%2066L0%2050L0%2016L28%200L56%2016L56%2050L28%2066L28%20100'%20fill='none'%20stroke='%23ff7a2a'%20stroke-opacity='0.332'%20stroke-width='7'/%3E%3Cpath%20d='M28%2066L0%2050L0%2016L28%200L56%2016L56%2050L28%2066L28%20100'%20fill='none'%20stroke='%23ff7a2a'%20stroke-opacity='0.95'%20stroke-width='1.6'/%3E%3C/svg%3E"); --hex-neon-op: .28; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hex: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='56'%20height='100'%20viewBox='0%200%2056%20100'%3E%3Cpath%20d='M28%2066L0%2050L0%2016L28%200L56%2016L56%2050L28%2066L28%20100'%20fill='none'%20stroke='%239fb0bb'%20stroke-opacity='0.16'%20stroke-width='1.6'/%3E%3C/svg%3E"); --hex-neon-op: .32; } }
+:root[data-theme="dark"] { --hex: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='56'%20height='100'%20viewBox='0%200%2056%20100'%3E%3Cpath%20d='M28%2066L0%2050L0%2016L28%200L56%2016L56%2050L28%2066L28%20100'%20fill='none'%20stroke='%239fb0bb'%20stroke-opacity='0.16'%20stroke-width='1.6'/%3E%3C/svg%3E"); --hex-neon-op: .32; }
+html { background: var(--plate); }
+body { background: transparent; }
+body::before, body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-size: 48px 86px; background-position: center bottom;
+}
+/* base hexes: clearest at the bottom, fading out toward the top */
+body::before {
+  background-image: var(--hex);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.55) 35%, rgba(0,0,0,.12) 70%, transparent 100%);
+          mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.55) 35%, rgba(0,0,0,.12) 70%, transparent 100%);
+}
+/* neon: an orange band that sweeps diagonally across the hexes, then rests */
+body::after {
+  background-image: var(--hex-neon); opacity: var(--hex-neon-op);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.6) 45%, rgba(0,0,0,.15) 85%, transparent 100%),
+                      linear-gradient(120deg, transparent 38%, rgba(0,0,0,.6) 46%, #000 50%, rgba(0,0,0,.6) 54%, transparent 62%);
+          mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.6) 45%, rgba(0,0,0,.15) 85%, transparent 100%),
+                      linear-gradient(120deg, transparent 38%, rgba(0,0,0,.6) 46%, #000 50%, rgba(0,0,0,.6) 54%, transparent 62%);
+  -webkit-mask-size: 100% 100%, 300% 300%; mask-size: 100% 100%, 300% 300%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  -webkit-mask-position: 0 0, 100% 100%; mask-position: 0 0, 100% 100%;
+  animation: hex-sweep 11s ease-in-out infinite;
+}
+@keyframes hex-sweep {
+  0%   { -webkit-mask-position: 0 0, 100% 100%; mask-position: 0 0, 100% 100%; }
+  65%  { -webkit-mask-position: 0 0, 0% 0%;     mask-position: 0 0, 0% 0%; }
+  100% { -webkit-mask-position: 0 0, 0% 0%;     mask-position: 0 0, 0% 0%; }
+}
+@media (prefers-reduced-motion: reduce) { body::after { animation: none; display: none; } }
+
+/* ---------- Phone header: logo, cart and menu ---------- */
+@media (max-width: 900px) {
+  .topbar {
+    background:
+      linear-gradient(180deg, rgba(43,59,71,.94) 0%, rgba(22,32,40,.94) 100%),
+      url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='56'%20height='100'%20viewBox='0%200%2056%20100'%3E%3Cpath%20d='M28%2066L0%2050L0%2016L28%200L56%2016L56%2050L28%2066L28%20100'%20fill='none'%20stroke='%239fb0bb'%20stroke-opacity='0.16'%20stroke-width='1.6'/%3E%3C/svg%3E") center / 28px 50px;
+    -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 2px 0 var(--orange), 0 6px 18px rgba(242,107,29,.28);
+    padding-bottom: 10px;
+  }
+  .topbar .brand-badge { height: 42px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.45)); }
+  .cart-top {
+    position: relative; padding: 10px 14px; gap: 7px;
+    background: linear-gradient(180deg, #ff9a52 0%, var(--orange) 55%, #d9540f 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 0 rgba(0,0,0,.18);
+    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  }
+  .cart-top svg { width: 20px; height: 20px; }
+  .cart-top .cart-count { background: #1a0d04; color: #ffb27a; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); min-width: 22px; height: 24px; padding: 0 5px; }
+  .menu-btn {
+    padding: 10px 14px; font-weight: 700; letter-spacing: .02em;
+    background: linear-gradient(180deg, #34495a 0%, #22313c 100%); color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.08);
+    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  }
+  .menu-btn svg { color: var(--orange); }
+}
