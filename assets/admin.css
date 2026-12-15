@@ -195,7 +195,7 @@ section[role="tabpanel"] { display: grid; gap: 18px; }
 /* Analytics: settings-style menu */
 .an-menu { display: grid; gap: 10px; }
 .an-menu[hidden], #an-controls[hidden], #an-back[hidden], #an-sub[hidden] { display: none; }
-.an-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 40px; padding: 6px 14px 6px 16px;
+.an-row { -webkit-appearance: none; appearance: none; border-radius: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 40px; padding: 6px 14px 6px 16px;
   text-align: left; cursor: pointer; border: 0; color: #fff; font: inherit;
   background:
     linear-gradient(90deg, #f26b1d 15%, rgba(242,107,29,.55) 55%, rgba(242,107,29,0) 100%),

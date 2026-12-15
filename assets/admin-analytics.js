@@ -194,6 +194,7 @@
       $("#an-title").textContent = open ? NAMES[v] : "Analytics";
       document.querySelectorAll(".an-view").forEach(function (el) { el.hidden = el.dataset.an !== v; });
       window.scrollTo(0, 0);
+      if (open && !loaded) load();
     }
     document.querySelectorAll(".an-menu [data-view]").forEach(function (b) {
       b.addEventListener("click", function () { showView(b.dataset.view); });
