@@ -223,8 +223,42 @@
     }).join("") + "</ul>";
   }
 
+  /* ---------- business details for Google (home page only, from /admin > Business) ---------- */
+  function bizLd() {
+    if (page !== "home") return;
+    try {
+      var DAYS = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
+      function t24(t) {
+        var m = /(\d{1,2}):?(\d{2})?\s*(am|pm)/i.exec(t || ""); if (!m) return null;
+        var h = +m[1] % 12 + (/pm/i.test(m[3]) ? 12 : 0);
+        return (h < 10 ? "0" : "") + h + ":" + (m[2] || "00");
+      }
+      var hours = (S.hours || []).map(function (h) {
+        var parts = String(h[1] || "").split(/[–-]/);
+        var o = t24(parts[0]), c = t24(parts[1]);
+        return DAYS[h[0]] && o && c ? { "@type": "OpeningHoursSpecification", dayOfWeek: DAYS[h[0]], opens: o, closes: c } : null;
+      }).filter(Boolean);
+      var city = String(S.city || "").split(",");
+      var so = S.socials || {};
+      var ld = {
+        "@context": "https://schema.org", "@type": "AutoPartsStore", "@id": "https://hititautosport.com/#business",
+        name: "Hit It Autosport", url: "https://hititautosport.com/",
+        logo: "https://hititautosport.com/images/logo-badge.png", image: "https://hititautosport.com/images/og.jpg",
+        description: "Autocross and drift builds, hard parts designed and fabricated in our own shop, CAD and 3D printing, and HIA merch.",
+        telephone: (function (d) { d = String(d || "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, ""); return d.length === 10 ? "+1-" + d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6) : undefined; })(S.phone), email: S.email || undefined,
+        address: city[0] ? { "@type": "PostalAddress", addressLocality: city[0].trim(), addressRegion: (city[1] || "").trim() || undefined, addressCountry: "US" } : undefined,
+        openingHoursSpecification: hours.length ? hours : undefined,
+        sameAs: ["instagram", "facebook", "tiktok"].map(function (k) { return so[k]; }).filter(Boolean)
+      };
+      var el = document.getElementById("biz-ld");
+      if (!el) { el = document.createElement("script"); el.type = "application/ld+json"; el.id = "biz-ld"; document.head.appendChild(el); }
+      el.textContent = JSON.stringify(ld);
+    } catch (e) {}
+  }
+
   /* ---------- footer ---------- */
   function renderFooter() {
+    bizLd();
     var main = $(".main-inner");
     if (!main) return;
     var f = $(".site-foot", main);

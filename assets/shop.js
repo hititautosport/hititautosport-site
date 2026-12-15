@@ -548,6 +548,7 @@
         setHead(cat.name, cat.blurb || "Parts we design, fabricate, test and fit on our own cars before we sell them.", '<a href="hard-parts.html">Hard Parts</a> / <span>' + esc(cat.name) + "</span>");
         document.title = cat.name + " | Hard Parts | Hit It Autosport";
         el.insertAdjacentHTML("beforeend", catChips(cat.id));
+        crumbLd([["Home", "/"], ["Hard Parts", "/hard-parts"], [cat.name, "/hard-parts?cat=" + encodeURIComponent(cat.id)]]);
       }
       var box = document.createElement("div");
       box.className = "parts";
@@ -601,6 +602,17 @@
         }).catch(function () { stage.innerHTML = '<p class="pp-3d-load">The 3D viewer couldn\'t load. Try again in a minute.</p>'; made = false; });
       }
     });
+  }
+
+  // Breadcrumb trail for Google (Home › Hard Parts › category)
+  function crumbLd(list) {
+    try {
+      var old = document.getElementById("crumb-ld"); if (old) old.remove();
+      var el = document.createElement("script"); el.type = "application/ld+json"; el.id = "crumb-ld";
+      el.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList",
+        itemListElement: list.map(function (c, i) { return { "@type": "ListItem", position: i + 1, name: c[0], item: "https://hititautosport.com" + c[1] }; }) });
+      document.head.appendChild(el);
+    } catch (e) {}
   }
 
   /* ---------- one part's page ---------- */
@@ -729,8 +741,8 @@
         });
       }
 
-      // search engines: product details
-      try {
+      // search engines: product details (the server already adds them on the live site)
+      if (!document.getElementById("part-ld")) try {
         var ld = document.createElement("script");
         ld.type = "application/ld+json";
         ld.textContent = JSON.stringify({
