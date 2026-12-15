@@ -197,3 +197,11 @@ details.card summary::-webkit-details-marker{display:none}
 .infobox{box-shadow:inset 3px 0 0 #f47a33}
 .foot{border-top-color:#363b3e}
 :focus-visible{outline-color:#f47a33}
+
+/* ---- bottom bar locked in place: the page doesn't scroll, only the content area does.
+   Phone browsers can't slide their toolbars or bounce the page, so the tabs never move. ---- */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{padding-bottom:0;display:flex;flex-direction:column;height:100vh;height:100dvh}
+#scroller{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+.nav{position:relative;flex:none;left:auto;right:auto;bottom:auto}
+.toast{bottom:calc(86px + env(safe-area-inset-bottom))}

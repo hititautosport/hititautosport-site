@@ -1,6 +1,7 @@
 /* Hit It Autosport — Rear Suspension Calculator (solid axle rear geometry).
    Built from the phone app by build.py. Edit the app, then rebuild; don't hand-edit this file. */
 (function(){
+const SCROLLTOP=()=>{const s=document.getElementById('scroller');if(s)s.scrollTop=0;else window.scrollTo(0,0)};
 // ===== Core math: geometry, checks, scoring, search. No DOM in this file. =====
 const R2D=180/Math.PI,D2R=Math.PI/180;
 const D={name:'My car',loc:'f4',use:'drift',wb:101.3,R:11.75,hcg:19.5,launch:.6,
@@ -649,7 +650,7 @@ function pSettings(){const tu=USES[UI.tuse]?UI.tuse:S.use;UI.tuse=tu;const t=Obj
  <section class="card"><h3>Start over</h3><p>Clears the car, its setups and any target changes on this page.</p><button type="button" class="btn sm dang" style="margin-top:10px" data-act="wipe">Reset app</button></section>`}
 
 // ----- events -----
-function setTab(t){UI.tab=t;closeSheet();render();window.scrollTo(0,0)}
+function setTab(t){UI.tab=t;closeSheet();render();SCROLLTOP()}
 function loadInto(o,msg){const keep={name:S.name,use:o.use||S.use};const n=Object.assign(cp(D),cp(o));for(const k of Object.keys(D))if(!GEO.includes(k)&&!(k in o)&&k!=='loc')n[k]=S[k];S=Object.assign(n,keep);if(o.loc)S.loc=o.loc;hist=[];changed();setBase();UI.step=0;toast(msg);render()}
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-close]');if(!b)return;const d=b.dataset;
  if(d.tab)return setTab(d.tab);
@@ -660,7 +661,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-clo
  if(d.use){S.use=d.use;changed();render();return}
  if(d.tuse){flushActive();UI.tuse=d.tuse;render();return}
  if(d.mview){UI.mview=d.mview;render();return}
- if(d.step!==undefined&&!d.k){UI.step=+d.step;render();window.scrollTo(0,0);return}
+ if(d.step!==undefined&&!d.k){UI.step=+d.step;render();SCROLLTOP();return}
  if(d.side){S.phSide=d.side;BASE.phSide=d.side;saveBase();changed();render();return}
  if(d.zoom){UI.zoom=d.zoom;render();return}
  if(d.band){CFG.band=+d.band;saveCfg();moves=null;auto=null;render();return}
