@@ -617,11 +617,10 @@ body.cart-open { overflow: hidden; }
 .sponsor-row { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px 36px; }
 .sponsor-row a { display: block; text-decoration: none; opacity: .85; transition: opacity .15s, transform .15s; }
 .sponsor-row a:hover, .sponsor-row a:focus-visible { opacity: 1; transform: translateY(-2px); }
-.sponsor-row img { display: block; height: 52px; width: auto; max-width: 200px; object-fit: contain; }
+.sponsor-row img { display: block; height: 64px; width: auto; max-width: 220px; object-fit: contain; }
+@media (max-width: 720px) { .sponsor-row img { height: 52px; max-width: 170px; } }
 .sponsor-name { font: 800 1.35rem var(--f-display); text-transform: uppercase; letter-spacing: .05em; color: var(--ink); }
 .sponsors + .site-foot { margin-top: 36px; }
-:root[data-theme="dark"] .sponsor-row img { background: #e9eef1; padding: 6px 10px; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sponsor-row img { background: #e9eef1; padding: 6px 10px; } }
 
 /* ---------- 3D part viewer ---------- */
 .pp-main[hidden] { display: none; }

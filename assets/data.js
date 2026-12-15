@@ -74,7 +74,8 @@ window.HIA = {
   // Sponsors strip at the bottom of every page. Add { name, url, logo } for each one;
   // drop the logo file in /images/sponsors/ and use "images/sponsors/name.png". No logo? The name shows as text.
   sponsors: [
-    { name: "Ron Sutton Race Technology", url: "", logo: "" }
+    { name: "Ron Sutton Race Technology", url: "https://ronsutton-racetechnology.com", logo: "images/sponsors/ron-sutton-race-technology.png" },
+    { name: "Sweet Manufacturing", url: "", logo: "images/sponsors/sweet-mfg.png" }
   ],
 
   blog: [
