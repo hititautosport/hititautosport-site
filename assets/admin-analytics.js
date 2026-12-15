@@ -129,6 +129,9 @@
         $("#an-views").textContent = nf(s.views);
         $("#an-calcpeople").textContent = nf(c.people);
         $("#an-combos").textContent = nf(c.combos);
+        var rl = n + " days";
+        $("#an-s-site").textContent = nf(s.visitors) + " visitors · " + nf(s.views) + " page views · " + rl;
+        $("#an-s-brake").textContent = nf(c.people) + " people · " + nf(c.combos) + " combos tried · " + rl;
         days(s.by_day || [], n);
         bars($("#an-pages"), s.pages || [], function (r) { return pageName(r.path); }, function (r) { return r.visitors; }, function (r) { return nf(r.views) + " views"; });
         var src = {};
@@ -166,6 +169,7 @@
         $("#an-r-exports").textContent = nf(d.exports);
         $("#an-r-exprate").textContent = d.exporters ? nf(d.exporters) + " people" + (d.users ? " (" + Math.round(d.exporters / d.users * 100) + "% of users)" : "") : "";
         $("#an-r-imports").textContent = nf(d.imports);
+        $("#an-s-rear").textContent = nf(d.visitors) + " visitors · " + nf(d.users) + " used it · " + nf(d.exports) + " exports · " + n + " days";
         bars($("#an-r-kinds"), d.export_kinds || [], function (x) { return KIND[x.kind] || x.kind; }, function (x) { return x.exports; });
         bars($("#an-r-layouts"), d.layouts || [], function (x) { return LAYOUT[x.layout] || x.layout; }, function (x) { return x.people; });
         bars($("#an-r-uses"), d.uses || [], function (x) { return USE[x.use] || x.use; }, function (x) { return x.people; });
@@ -183,22 +187,25 @@
     }
 
     // Which stats to show: website, brake calculator or suspension calculator (remembered on this device)
-    var tabBtns = document.querySelectorAll(".an-tabs [data-view]");
+    // Settings-style menu: Analytics shows three rows; tap one to open its stats.
+    var NAMES = { site: "Website visits", brake: "Brake calculator", rear: "Suspension calculator" };
     function showView(v) {
-      if (["site", "brake", "rear"].indexOf(v) < 0) v = "site";
-      tabBtns.forEach(function (b) { var on = b.dataset.view === v; b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
+      var open = !!NAMES[v];
+      $("#an-menu").hidden = open;
+      $("#an-back").hidden = !open;
+      $("#an-controls").hidden = !open;
+      $("#an-sub").hidden = open;
+      $("#an-title").textContent = open ? NAMES[v] : "Analytics";
       document.querySelectorAll(".an-view").forEach(function (el) { el.hidden = el.dataset.an !== v; });
+      window.scrollTo(0, 0);
     }
-    var savedView = "site"; try { savedView = localStorage.getItem("hia_an_view") || "site"; } catch (e) {}
-    showView(savedView);
-    tabBtns.forEach(function (b) {
-      b.addEventListener("click", function () {
-        showView(b.dataset.view);
-        try { localStorage.setItem("hia_an_view", b.dataset.view); } catch (e) {}
-      });
+    document.querySelectorAll(".an-menu [data-view]").forEach(function (b) {
+      b.addEventListener("click", function () { showView(b.dataset.view); });
     });
+    $("#an-back").addEventListener("click", function () { showView(""); });
+    showView("");
 
-    $("#tab-analytics").addEventListener("click", function () { if (!loaded) load(); });
+    $("#tab-analytics").addEventListener("click", function () { showView(""); if (!loaded) load(); });
     $("#an-refresh").addEventListener("click", load);
     document.querySelectorAll('input[name="an-range"]').forEach(function (r) { r.addEventListener("change", load); });
   }
