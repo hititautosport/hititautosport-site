@@ -702,3 +702,32 @@ body::after {
   }
   .menu-btn svg { color: var(--orange); }
 }
+
+/* ---------- Frosted-glass cards: text blocks sit on blurred glass over the hex background ---------- */
+:root { --glass: rgba(236, 239, 241, .74); --glass-edge: rgba(255, 255, 255, .7); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --glass: rgba(24, 33, 40, .72); --glass-edge: rgba(255, 255, 255, .07); } }
+:root[data-theme="dark"] { --glass: rgba(24, 33, 40, .72); --glass-edge: rgba(255, 255, 255, .07); }
+.hero > :first-child, .page-head, .lanes, .post-card, .section > .prose, .article, .parts, .note,
+.contact > :first-child, .guide, .build-card, .member, .pp-buy, .pp-details > section, .site-foot, .sponsors, .cart-note, .filters, .cat-chips {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15); backdrop-filter: blur(12px) saturate(1.15);
+  box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 0 0 1px var(--glass-edge);
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+}
+.hero > :first-child, .page-head, .post-card, .article, .contact > :first-child, .guide, .build-card, .member, .pp-buy, .pp-details > section, .sponsors { padding: 20px 22px; }
+.lanes { padding: 4px 18px; border-top: 0; }
+.parts { padding: 0 18px; border-top: 0; }
+.section > .prose { padding: 20px 22px; max-width: 72ch; }
+.site-foot { padding: 24px 22px 30px; border-top: 0; box-shadow: inset 0 3px 0 var(--orange), inset 0 0 0 1px var(--glass-edge); }
+.page-head { border-bottom: 0; box-shadow: inset 0 -3px 0 var(--orange), inset 0 0 0 1px var(--glass-edge); }
+.cart-note, .filters, .cat-chips { padding: 10px 14px; justify-self: start; }
+.hero { border-bottom: 0; }
+.sponsors { margin-top: 48px; }
+.pp-buy { position: sticky; }
+@media (max-width: 720px) {
+  .hero > :first-child, .page-head, .post-card, .article, .contact > :first-child, .guide, .build-card, .member, .pp-buy, .pp-details > section, .sponsors, .section > .prose { padding: 16px; }
+  .lanes .lane:nth-child(odd), .lanes .lane:nth-child(even) { padding-inline: 0; }
+}
+.grid > .product { background: var(--glass); -webkit-backdrop-filter: blur(12px) saturate(1.15); backdrop-filter: blur(12px) saturate(1.15);
+  box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 0 0 1px var(--glass-edge); padding: 10px 10px 14px; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+.hero > :first-child h1 { font-size: clamp(2.6rem, 5.6vw, 5.4rem); }
