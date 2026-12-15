@@ -182,6 +182,20 @@
       });
     }
 
+    // Which stats to show: website, brake calculator or suspension calculator (remembered on this device)
+    var viewSel = $("#an-view");
+    function showView(v) {
+      if (["site", "brake", "rear"].indexOf(v) < 0) v = "site";
+      viewSel.value = v;
+      document.querySelectorAll(".an-view").forEach(function (el) { el.hidden = el.dataset.an !== v; });
+    }
+    var savedView = "site"; try { savedView = localStorage.getItem("hia_an_view") || "site"; } catch (e) {}
+    showView(savedView);
+    viewSel.addEventListener("change", function () {
+      showView(viewSel.value);
+      try { localStorage.setItem("hia_an_view", viewSel.value); } catch (e) {}
+    });
+
     $("#tab-analytics").addEventListener("click", function () { if (!loaded) load(); });
     $("#an-refresh").addEventListener("click", load);
     document.querySelectorAll('input[name="an-range"]').forEach(function (r) { r.addEventListener("change", load); });

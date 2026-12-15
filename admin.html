@@ -439,8 +439,13 @@
     <!-- Analytics -->
     <section role="tabpanel" id="panel-analytics" aria-labelledby="tab-analytics" hidden>
       <div class="ad-head">
-        <div><h1>Analytics</h1><p class="muted">Visits and brake calculator use on hititautosport.com. Anonymous: no names, IP addresses or cookies.</p></div>
+        <div><h1>Analytics</h1><p class="muted">Visits and calculator use on hititautosport.com. Anonymous: no names, IP addresses or cookies.</p></div>
         <div class="an-controls">
+          <label class="an-pick"><span class="sr-only">What to show</span><select id="an-view" aria-label="What to show">
+            <option value="site">Website visits &amp; pages</option>
+            <option value="brake">Brake calculator</option>
+            <option value="rear">Suspension calculator</option>
+          </select></label>
           <div class="seg" role="radiogroup" aria-label="Time range">
             <label><input type="radio" name="an-range" value="7"> 7 days</label>
             <label><input type="radio" name="an-range" value="30" checked> 30 days</label>
@@ -451,11 +456,10 @@
       </div>
       <p class="form-msg" id="an-msg" role="status" aria-live="polite"></p>
 
-      <div class="an-kpis">
+      <div class="an-view" data-an="site">
+      <div class="an-kpis two">
         <div class="an-kpi"><span>Visitors</span><strong id="an-visitors">–</strong></div>
         <div class="an-kpi"><span>Page views</span><strong id="an-views">–</strong></div>
-        <div class="an-kpi"><span>Used the calculator</span><strong id="an-calcpeople">–</strong></div>
-        <div class="an-kpi"><span>Brake combos tried</span><strong id="an-combos">–</strong></div>
       </div>
 
       <div class="ad-card">
@@ -469,6 +473,13 @@
         <div class="ad-card"><h2>Where they came from</h2><div id="an-sources"></div><h2>Devices</h2><div id="an-devices"></div></div>
       </div>
 
+      </div>
+
+      <div class="an-view" data-an="brake" hidden>
+      <div class="an-kpis two">
+        <div class="an-kpi"><span>Used the calculator</span><strong id="an-calcpeople">–</strong></div>
+        <div class="an-kpi"><span>Brake combos tried</span><strong id="an-combos">–</strong></div>
+      </div>
       <div class="ad-card">
         <h2>Brake calculator</h2>
         <p class="muted">Counted each time someone presses Calculate. "People" counts each visitor once, however many times they press it.</p>
@@ -486,6 +497,9 @@
         <div class="an-table" id="an-recent"></div>
       </div>
 
+      </div>
+
+      <div class="an-view" data-an="rear" hidden>
       <div class="ad-card" id="an-rear-card">
         <h2>Rear suspension calculator</h2>
         <p class="muted">"Used it" means they changed a number or setup. Each person is counted once, however many times they come back in the same visit. Exports count every file made.</p>
@@ -505,6 +519,8 @@
           <div><h3 class="an-h3">Devices</h3><div id="an-r-devices"></div></div>
         </div>
         <p class="muted" id="an-r-extra"></p>
+      </div>
+
       </div>
 
       <div class="ad-card">

@@ -183,3 +183,8 @@ section[role="tabpanel"] { display: grid; gap: 18px; }
 .chip-s.live { background: var(--purple); color: #fff; box-shadow: none; }
 #sale-state:empty { display: none; }
 .an-kpi small { color: var(--muted); font-size: .85rem; min-height: 1em; }
+.an-view { display: grid; gap: 18px; }
+.an-view[hidden] { display: none; }
+.an-kpis.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.an-pick select { font: 700 1rem var(--f-body); padding: 10px 12px; min-height: 44px; border: 0; background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
