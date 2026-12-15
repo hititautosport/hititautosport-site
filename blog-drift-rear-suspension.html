@@ -35,7 +35,7 @@
   <header class="page-head" style="margin-bottom:0">
     <p class="crumb"><a href="blog.html">Blog</a> / Suspension</p>
     <h1 itemprop="headline">A Rear Suspension Built Only for Drifting the Fox and SN95</h1>
-    <p class="byline"><span itemprop="author">Jordan Welch</span>, Hit It Autosport. <time itemprop="datePublished" datetime="2026-12-08">Dec 8, 2026</time></p>
+    <p class="byline"><span itemprop="author">Jordan Welch</span>, Hit It Autosport. <time itemprop="datePublished" datetime="2026-12-08">Dec 8, 2026</time>. Updated <time itemprop="dateModified" datetime="2026-12-15">Dec 15, 2026</time></p>
   </header>
   <div data-photo="images/blog/fox-drift-rear-suspension.jpg" data-alt="Hit It Autosport's 93 Fox-body drift Mustang sliding sideways with smoke off the rear tires"></div>
 
@@ -62,7 +62,7 @@
         <tr><td>Torque arm + panhard, stock height</td><td>About 130%</td></tr>
         <tr><td>Torque arm + panhard, lowered 1"</td><td>About 110%</td></tr>
         <tr><td>4-link + panhard ("5-link")</td><td>Adjustable, about 65–98%</td></tr>
-        <tr><td><strong>What we're shooting for</strong></td><td><strong>70–85% at ride height, dropping as the rear compresses</strong></td></tr>
+        <tr><td><strong>What we're shooting for</strong></td><td><strong>20–60% at ride height, adjustable down to near 0%</strong></td></tr>
       </tbody>
     </table>
   </div>
@@ -79,7 +79,7 @@
   <ul>
     <li><strong>At 130% (torque arm, stock height):</strong> the links slam about 500 lb into the tires right away. That's more than the full load transfer, so the rear jacks up too.</li>
     <li><strong>At 90% (lowered factory car):</strong> about 360 lb hits all at once, and it climbs as the rear squats further.</li>
-    <li><strong>At 50% (what we want by the time the rear is compressed):</strong> about 200 lb hits right away, and the springs and shocks feed the rest in.</li>
+    <li><strong>At 40% (the middle of our range):</strong> about 160 lb hits right away, and the springs and shocks feed the rest in.</li>
   </ul>
   <p>These are ballpark numbers to show the difference, not measurements. The real problem is that the hit doesn't stay. Once the torque spike passes, the load comes right back out, the tire loses some of what it just grabbed, and the axle can wind up and hop. With big power that shows up as wheel hop, a rear that's snatchy when the tires hook back up, and broken parts. The same thing happens on a shift, a hard throttle stab or the tires grabbing after a transition.</p>
 
@@ -94,31 +94,56 @@
   <p>Lower anti-squat lets the springs and shocks do their job. More of the load transfer goes through them, so the load builds as the rear squats and the shocks control how fast it happens. The tire gets loaded up instead of slammed. After the kick, rebound damping controls how the load comes back out instead of letting it drop all at once. You can also tune the hit right at the track with shock clicks: compression sets how fast the rear loads up, and rebound sets how it lets go.</p>
   <p>It's not free. The rear squats more, so it needs enough spring and bump stop room to keep from bottoming out, and the shocks matter a lot more. With cheap or poorly valved shocks, low anti-squat can feel lazy instead of smooth. That's part of why we aren't going all the way down.</p>
 
-  <h2>Why the number has to drop under compression</h2>
-  <p>A drift car spends most of its time with the rear loaded up and squatted down, not sitting at ride height. So the anti-squat number that really matters is the one under compression, not the one on the alignment rack.</p>
-  <p>That's why our target isn't one number. At ride height we want 70–85%. That gives the rear good support on the first kick and keeps it from dropping onto the bump stops, which would change ride height, roll center and pinion angle all at once. Then, the more the rear compresses, the more anti-squat should fall off. Deep in a drift, with the rear squatted, on and off throttle hits the tires softer and the car does the same thing every time. That's the opposite of the factory 4-link, which hits harder the lower it goes.</p>
+  <h2>Why not go all the way to 0%?</h2>
+  <p>The import drift world has gone that direction. GKTech sells a kit that takes an S13 or R32 from about 45% anti-squat down to 0%. Those are independent rear cars with a lot less travel in the links, so we take it as the direction to go, not a number to copy.</p>
+  <p>On a solid axle at 600+ hp, 0% means the springs take the whole squat. A big kick can drop the rear toward the bump stops, and that changes ride height, roll center and pinion angle all at the same moment. A little anti-squat keeps the rear supported and steady. So we're aiming for 20–60%, with enough adjustment to get down near 0% if a driver wants it. We're just not designing it to live there.</p>
+
+  <h2>Why it has to stay steady through travel</h2>
+  <p>A drift car spends most of its time with the rear loaded up and squatted, not sitting at ride height. So the number on the alignment rack isn't the whole story. What matters is what happens through the travel the car actually uses.</p>
+  <p>Through about 2" of bump and droop, we want anti-squat to stay between roughly 10% and 75%, change smoothly, and never go negative. Easing off a little as the rear compresses is fine. Climbing the lower it goes, like the factory 4-link does, is what we're designing out.</p>
+  <p>Big swings usually come from two things: a short upper link, or upper and lower links that are close to parallel. With nearly parallel links, the point where the link lines cross runs way out in front of the car and jumps around, even when the anti-squat number barely moves. So we judge the design on anti-squat %, and we make the upper link as long as the floor lets us.</p>
+
+  <h2>Roll steer matters more than anti-squat</h2>
+  <p>When the body rolls, one side of the axle moves forward and the other moves back, so the axle steers itself. On these cars that comes almost entirely from the angle of the lower arms.</p>
+  <ul>
+    <li><strong>Lowers uphill toward the axle</strong> (body end lower than the axle end): roll understeer. Stable and predictable.</li>
+    <li><strong>Lowers downhill toward the axle:</strong> roll oversteer. The rear steers out of the turn, snaps in transitions and fights you at full lock.</li>
+  </ul>
+  <p>Here's the trap. Angling the lowers downhill is an easy way to add anti-squat, but it buys roll oversteer at the same time. That's the worst trade you can make for drifting. So we're keeping the lowers level to about 1" uphill toward the axle at ride height, and doing all the anti-squat tuning at the upper link's frame mount instead. That changes anti-squat with almost no change in roll steer.</p>
 
   <h2>What we're shooting for</h2>
+  <div class="callout">
+    <p><strong>Update, Dec 15, 2026.</strong> We first posted 70–85% anti-squat at ride height here. After digging deeper into how anti-squat loads the tires on clutch kicks, and what's worked for other drift cars, we've moved our target down to 20–60% and added the other numbers below.</p>
+  </div>
   <div class="table-wrap">
     <table>
       <thead><tr><th scope="col">What</th><th scope="col">Target</th></tr></thead>
       <tbody>
-        <tr><td>Anti-squat at ride height</td><td>70–85%</td></tr>
-        <tr><td>Anti-squat under compression</td><td>Drops off steadily the further the rear compresses</td></tr>
+        <tr><td>Anti-squat at ride height</td><td>20–60%, adjustable down to near 0%</td></tr>
+        <tr><td>Anti-squat through ±2" of travel</td><td>Stays between about 10% and 75%, changes smoothly, never negative</td></tr>
+        <tr><td>Where the link lines cross</td><td>About 50–70" ahead of the axle, 2–7" off the ground</td></tr>
         <tr><td>Roll center height</td><td>14–18"</td></tr>
         <tr><td>Roll steer</td><td>Neutral to slight understeer</td></tr>
+        <tr><td>Lower arms at ride height</td><td>Level to about 1" uphill toward the axle</td></tr>
+        <tr><td>Pinion angle change</td><td>Under ±5° through ±4" of travel</td></tr>
+        <tr><td>Upper link length</td><td>At least 60% of the lower arm length</td></tr>
         <tr><td>Left vs. right</td><td>Same both directions</td></tr>
       </tbody>
     </table>
   </div>
   <p>Why each one matters:</p>
   <ul>
-    <li><strong>Anti-squat at ride height:</strong> enough to support the rear on the first hit and keep it off the bump stops.</li>
-    <li><strong>Anti-squat under compression:</strong> this is where a drift car lives. Less anti-squat with the rear squatted means softer, more predictable hits on and off throttle.</li>
+    <li><strong>Anti-squat at ride height:</strong> enough to support the rear on a kick and keep it off the bump stops, low enough that the hit on the tires stays soft.</li>
+    <li><strong>Anti-squat through travel:</strong> this is where a drift car lives. If it stays in its window and changes smoothly, on and off throttle feels the same every time, whether the rear is squatted or not.</li>
+    <li><strong>Where the link lines cross:</strong> two setups with the same anti-squat % can hit the tire very differently. Low and far out in front puts the load in smoothly; short and high hits hard.</li>
     <li><strong>Roll center:</strong> a higher rear roll center makes the rear take more of the weight transfer, so transitions are quicker. That's a fair trade for drifting, but too high and the rear gets loose and twitchy.</li>
-    <li><strong>Roll steer:</strong> roll oversteer means the rear axle steers itself out of the turn as the body rolls. In a drift that makes the rear snap in transitions and fight you at full lock. Neutral or a little understeer settles the rear the same way every time.</li>
+    <li><strong>Roll steer and lower arms:</strong> level to slightly uphill lowers give neutral to slight roll understeer, so the rear settles the same way every transition.</li>
+    <li><strong>Pinion angle and upper link length:</strong> a short upper link swings the pinion and anti-squat more through travel, and at this kind of power it eats u-joints. A longer upper keeps both steadier.</li>
     <li><strong>Same both ways:</strong> the rear has to locate the axle the same turning left and right, with no side shift as it moves.</li>
   </ul>
+  <p>These are starting windows, not hard specs. Nobody publishes one official number for a drift car, so we're building adjustment around each one and testing from there.</p>
+
+  <p>Want to check your own car? Our free <a href="rear-suspension-calculator.html">rear suspension calculator</a> works out anti-squat, roll center and roll steer from your measurements, shows how they change through travel, and checks them against these targets. Pick the Drift profile.</p>
 
   <h2>Tell us what you think</h2>
   <p>If you actually read this far, I'd really like to hear from you. Some things I'd love input on:</p>
@@ -132,7 +157,7 @@
   <nav class="build-nav" aria-label="More"><a href="blog-sweet-rack-install.html"><small>Previous post</small>Rack install notes</a><a href="blog-promaster-pentastar-engine-removal.html" style="text-align:right"><small>Next post</small>Pulling a ProMaster Pentastar</a></nav>
 </article>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","headline":"A Rear Suspension Built Only for Drifting the Fox and SN95","datePublished":"2026-12-08","author":{"@type":"Person","name":"Jordan Welch"},"publisher":{"@type":"Organization","name":"Hit It Autosport","url":"https://hititautosport.com"},"mainEntityOfPage":"https://hititautosport.com/blog-drift-rear-suspension","image":"https://hititautosport.com/images/blog/fox-drift-rear-suspension.jpg","description":"Almost nothing for the back of a 79–04 Mustang is made for drifting. We're designing a solid-axle rear setup from scratch. Here are the anti-squat and roll numbers we're after, and why."}
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"A Rear Suspension Built Only for Drifting the Fox and SN95","datePublished":"2026-12-08","dateModified":"2026-12-15","author":{"@type":"Person","name":"Jordan Welch"},"publisher":{"@type":"Organization","name":"Hit It Autosport","url":"https://hititautosport.com"},"mainEntityOfPage":"https://hititautosport.com/blog-drift-rear-suspension","image":"https://hititautosport.com/images/blog/fox-drift-rear-suspension.jpg","description":"Almost nothing for the back of a 79–04 Mustang is made for drifting. We're designing a solid-axle rear setup from scratch. Here are the anti-squat and roll numbers we're after, and why."}
 </script>
 
 </div>

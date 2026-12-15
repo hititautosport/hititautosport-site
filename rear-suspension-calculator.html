@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solid Axle Rear Suspension Calculator — Hit It Autosport</title>
+<meta name="description" content="Free rear suspension calculator for solid-axle cars like Fox and SN95 Mustangs: anti-squat, instant center, pinion change, roll center and roll steer for factory 4-link, 5-link, 3-link, wishbone and torque arm rears.">
+<link rel="canonical" href="https://hititautosport.com/rear-suspension-calculator">
+<meta property="og:site_name" content="Hit It Autosport">
+<meta property="og:title" content="Solid Axle Rear Suspension Calculator — Hit It Autosport">
+<meta property="og:description" content="Free rear suspension calculator for solid-axle cars: anti-squat, instant center, pinion change, roll center and roll steer, with targets for drift, autocross, road course and drag.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hititautosport.com/rear-suspension-calculator">
+<meta property="og:image" content="https://hititautosport.com/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#111a20">
+<meta name="google-site-verification" content="qxgN1QhndBbkc9azMtoFsNcCXDniv-QGSkgNKeAgIAQ">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="assets/rear-calc.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebApplication", "name": "Solid Axle Rear Suspension Calculator", "url": "https://hititautosport.com/rear-suspension-calculator", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free rear suspension calculator for solid-axle cars: anti-squat, instant center, pinion change, roll center and roll steer for factory 4-link, 5-link, 3-link, wishbone and torque arm rears.", "publisher": {"@type": "Organization", "name": "Hit It Autosport", "url": "https://hititautosport.com"}}
+</script>
+</head>
+<body>
+<div class="brandbar"><div class="in"><a class="logo" href="/" aria-label="Hit It Autosport home"><img src="images/logo-badge-sm.png" alt="Hit It Autosport" width="79" height="40"></a><a class="back" href="resources.html">All resources</a></div></div>
+<header class="top"><div class="stripe"><i></i><i></i><i></i></div><div class="in"><h1>Rear Suspension Calculator<small id="sub"></small></h1><button type="button" class="btn pri xbtn" data-act="exp">Export</button></div></header>
+<main id="app"><noscript><p style="padding:20px">This calculator needs JavaScript turned on.</p></noscript></main>
+<nav class="nav" aria-label="Sections"><div class="in" id="nav"></div></nav>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT"><div class="box" id="shBox"></div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<input type="file" id="imp" accept=".txt,text/plain" hidden>
+<script src="assets/rear-calc.js"></script>
+<script>
+/* Page view counter, same as the rest of the site (owner portal > Analytics). Anonymous. */
+(function(){try{if(!/(^|\.)hititautosport\.com$/.test(location.hostname))return;if(localStorage.getItem("hia_owner")==="1"||navigator.webdriver)return;
+var sid=sessionStorage.getItem("hia_sid");if(!sid){sid=((window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Math.random().toString(36).slice(2)+Date.now().toString(36))).slice(0,36);sessionStorage.setItem("hia_sid",sid)}
+var ref="";try{var r=document.referrer?new URL(document.referrer).hostname.replace(/^www\./,""):"";if(r&&r!==location.hostname.replace(/^www\./,""))ref=r}catch(e){}
+var utm=(location.search.match(/[?&]utm_source=([^&]*)/)||[])[1]||"",fb=/[?&]fbclid=/.test(location.search)?"facebook.com":"",w=Math.min(screen.width||9999,window.innerWidth||9999);
+var device=w<640?"phone":(w<1024&&/Mobi|Tablet|iPad|Android/i.test(navigator.userAgent)?"tablet":"desktop");
+fetch("https://fwikgcxmdibizkconcok.supabase.co/rest/v1/site_page_views",{method:"POST",keepalive:true,headers:{"apikey":"sb_publishable_6SQxrwoYjR0RLzQ6x_KpRw_8TScfGpU","Content-Type":"application/json","Prefer":"return=minimal"},
+body:JSON.stringify({session_id:sid,path:"/rear-suspension-calculator",ref_host:(ref||fb).slice(0,100)||null,utm_source:decodeURIComponent(utm).slice(0,50)||null,device:device})}).catch(function(){})}catch(e){}})();
+</script>
+</body>
+</html>

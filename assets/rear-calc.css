@@ -1,0 +1,199 @@
+/* Hit It Autosport — Rear Suspension Calculator (solid axle rear geometry).
+   Built from the phone app by build.py. Edit the app, then rebuild; don't hand-edit this file. */
+/* Solid Axle Rear Geometry: shop setup tool under a Ford Motorsport tri-blue stripe.
+   One idea per screen: Setup → Measure → Report → Tune, plus Settings. */
+:root{--bg:#151b1f;--ink:#f0f2f3;--mute:#afb9c0;--dim:#838f97;--line:#334049;--c1:#29353e;--c2:#202930;--b1:#3c4e5a;--b2:#f36615;--b3:#f8a676;--b4:#ced4d9;--red:#ff5a5f;--redbg:#3a0f1a;--okbg:#29353e;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom));overflow-x:clip;background:radial-gradient(120% 60% at 50% -10%,#2c3942 0%,#151b1f 60%) fixed}
+h1,h2,h3,h4{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.1;margin:0;letter-spacing:.2px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--b3);outline-offset:2px}
+.top{background:linear-gradient(180deg,#34434e,#202a30);border-bottom:1px solid #000;position:sticky;top:0;z-index:20}
+.top .in{max-width:760px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:12px}
+.top h1{font-size:22px;color:#fff;flex:1}
+.top small{display:block;font:500 13px Barlow,sans-serif;color:#ced4d9;letter-spacing:0;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stripe{display:grid;grid-template-rows:6px 4px 3px}
+.stripe i:nth-child(1){background:linear-gradient(180deg,#f0600d,#3c4e5a 55%,#2d3a44)}
+.stripe i:nth-child(2){background:linear-gradient(180deg,#f79963,#f36615 55%,#c8500b)}
+.stripe i:nth-child(3){background:linear-gradient(180deg,#ced4d9,#f8a676 55%,#f57e39)}
+main{max-width:760px;margin:0 auto;padding:14px 14px 24px}
+.page>*+*{margin-top:14px}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.ph h2{font-size:30px}
+.lead{color:var(--mute);margin:4px 0 0;font-size:15px}
+.card{background:linear-gradient(180deg,var(--c1),var(--c2));border:1px solid var(--line);border-radius:0;padding:14px;box-shadow:0 8px 24px #13181c80,inset 0 1px 0 #ffffff12}
+.card h3{font-size:21px}.card h4{font-size:17px;color:var(--b4)}
+.card>p,.note{color:var(--mute);font-size:15px;margin:6px 0 0}
+.note b{color:var(--ink)}
+.kick{font:700 12px Barlow,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:var(--b3)}
+.btn{min-height:46px;padding:0 16px;border-radius:0;border:1px solid #455561;background:linear-gradient(180deg,#33424d,#253038);color:#f0f2f3;font-weight:600;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 1px 0 #ffffff1a}
+.btn.pri{background:linear-gradient(180deg,#f68f54,#f36615 50%,#c8500b);border-color:#f79963;color:#fff;box-shadow:0 4px 14px #f3661555,inset 0 1px 0 #ffffff40}
+.btn.sm{min-height:38px;font-size:14px;padding:0 12px;border-radius:0}
+.btn.wide{width:100%}
+.btn.ghost{background:transparent;border-color:#455561}
+.btn.dang{border-color:#6a2232;background:linear-gradient(180deg,#3a1220,#250a14)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>.grow{flex:1}
+.seg{display:flex;background:#1d252b;border:1px solid var(--line);border-radius:0;padding:3px;gap:3px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:0;background:transparent;color:var(--mute);font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#f58240,#c8500b);color:#fff;box-shadow:inset 0 1px 0 #ffffff40}
+/* bottom nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradient(180deg,#263139,#1c242a);border-top:1px solid #3e4e59;padding-bottom:env(safe-area-inset-bottom)}
+.nav .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.nav button{border:0;background:none;color:#a3afb7;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 12px Barlow,sans-serif;position:relative}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-current=page]{color:#fff}
+.nav button[aria-current=page]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,#3c4e5a,#f36615,#f8a676)}
+/* setup */
+.types{display:grid;gap:10px}
+.type{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center;text-align:left;padding:10px;border-radius:0;border:1px solid var(--line);background:linear-gradient(180deg,#263139,#1e272e)}
+.type[aria-pressed=true]{border-color:var(--b3);background:linear-gradient(180deg,#3e505d,#2b3740);box-shadow:0 0 0 1px var(--b3) inset}
+.type svg{width:92px;height:70px;display:block}
+.type b{display:block;font:700 19px "Barlow Condensed",sans-serif}.type span{font-size:14px;color:var(--mute)}
+.uses{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.use{text-align:left;padding:10px 12px;border-radius:0;border:1px solid var(--line);background:#222b32}
+.use[aria-pressed=true]{border-color:var(--b3);background:linear-gradient(180deg,#3e505d,#2b3740)}
+.use b{display:block;font:700 18px "Barlow Condensed",sans-serif}.use span{font-size:13px;color:var(--mute);line-height:1.3;display:block}
+/* fields */
+.fields{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+.fld label{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);margin-bottom:4px}
+.fld label i{font-style:normal;color:var(--dim)}
+.stp{display:grid;grid-template-columns:48px 1fr 48px;border:1px solid #455561;border-radius:0;overflow:hidden;background:#1a2126}
+.stp button{border:0;background:linear-gradient(180deg,#33424d,#253038);font-size:24px;line-height:1;color:#e4e8ea}
+.stp input{border:0;background:transparent;text-align:center;font:700 22px "Barlow Condensed",sans-serif;min-height:48px;width:100%}
+.fld .calc{font-size:13px;color:var(--dim);margin-top:4px}
+input.txt,select.txt{width:100%;min-height:46px;border-radius:0;border:1px solid #455561;background:#1a2126;padding:0 12px;font-size:16px}
+/* measure */
+.prog{display:flex;gap:4px}.prog i{flex:1;height:5px;border-radius:3px;background:#313d46}.prog i.on{background:linear-gradient(90deg,#f36615,#f8a676)}.prog i.done{background:#dd590c}
+.diag{border-radius:0;background:radial-gradient(120% 90% at 50% 0%,#354550,#1d262c 70%);border:1px solid #35434d;overflow:hidden}
+.diag svg{display:block;width:100%;height:auto}
+.how{margin:10px 0 0;padding:10px 12px;border-radius:0;background:#1d252b;border:1px solid #323f49;font-size:15px;color:#dbe0e3}
+.how b{color:#fff}
+.steplist{display:grid;gap:6px;margin-top:8px}
+.steplist button{display:flex;justify-content:space-between;align-items:center;text-align:left;min-height:46px;padding:0 12px;border-radius:0;border:1px solid var(--line);background:#222b32;font-size:15px}
+.steplist button span{color:var(--dim);font-size:13px}
+/* stage */
+.stage{border-radius:0;overflow:hidden;border:1px solid #3e4e59;background:linear-gradient(180deg,#29343d,#1a2227);box-shadow:0 10px 30px #171e2380}
+.fig{position:relative;height:240px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ns-resize;background:repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 24px),radial-gradient(120% 90% at 50% 0%,#354550,#1d262c 70%)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ro{position:absolute;left:12px;top:10px;pointer-events:none;line-height:1.1;text-shadow:0 2px 10px #000a}
+.ro b{display:block;font:700 40px/1 "Barlow Condensed",sans-serif;color:#fff}.ro b small{font-size:.5em;margin-left:2px}
+.ro span{font-size:13px;color:#ced4d9}.ro .warn{color:#ff9a9b}
+.zoom{position:absolute;right:8px;bottom:8px}
+.zoom .seg{background:#1c242acc}.zoom .seg button{min-height:32px;font-size:13px;padding:0 10px}
+.trav{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px}
+.trav output{font:700 20px "Barlow Condensed",sans-serif;min-width:70px;text-align:right}
+input[type=range]{width:100%;accent-color:#f58240;height:28px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 12px 10px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+/* report */
+.sum{display:flex;gap:12px;align-items:center}
+.sum .big{font:700 44px/1 "Barlow Condensed",sans-serif;flex:none;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{text-align:left;padding:12px;border-radius:0;border:1px solid var(--line);background:linear-gradient(180deg,#29353e,#202930);position:relative;display:flex;flex-direction:column;gap:2px;box-shadow:inset 0 1px 0 #ffffff12}
+.kpi .k{font-size:13px;color:var(--mute);font-weight:600}
+.kpi .v{font:700 34px/1.05 "Barlow Condensed",sans-serif}.kpi .v small{font-size:.5em;margin-left:2px;color:var(--mute)}
+.kpi .t{font-size:13px;color:var(--dim)}
+.kpi.bad{border-color:#6a2232;background:linear-gradient(180deg,#3a1323,#1c0a18)}
+.kpi.wide{grid-column:1/-1}
+.pill{display:inline-flex;align-items:center;gap:5px;font:700 12px Barlow,sans-serif;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;align-self:flex-start}
+.pill.ok{background:#374752;color:#ced4d9}.pill.no{background:#5a1525;color:#ffc2c5}.pill.na{background:#2c353c;color:var(--mute)}
+.kpi .pill{position:absolute;right:10px;top:10px}
+.more{font-size:13px;color:var(--b3);margin-top:4px}
+.checks{display:grid;gap:8px;margin-top:8px}
+.chk{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;font-size:15px}
+.chk .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px}
+.chk .ic.wn{background:#4a3a10;color:#ffd166}.chk .ic.ok{background:#374752;color:#ced4d9}.chk .ic.no{background:#5a1525;color:#ffc2c5}
+.chk small{display:block;color:var(--mute);font-size:13px}
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.tbl th,.tbl td{padding:9px 6px;border-bottom:1px solid #303c45;text-align:right;vertical-align:top}
+.tbl th:first-child,.tbl td:first-child{text-align:left;color:var(--mute);font-weight:500}
+.tbl thead th{font:700 15px "Barlow Condensed",sans-serif;color:var(--b4)}
+.tbl td:not(:first-child){white-space:nowrap}.tbl td.ok{color:var(--b3);font-weight:700}.tbl td.no{color:var(--red);font-weight:700}
+/* chart */
+.chart{margin-top:8px;border-radius:0;background:#1a2126;border:1px solid #303c45;padding:8px 6px 4px}
+.chart svg{display:block;width:100%;height:auto}
+.cread{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding:0 4px 4px}
+.cread b{color:var(--ink);font-size:15px}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:50;background:#11161acc;display:flex;align-items:flex-end;justify-content:center}
+.sheet .box{width:100%;max-width:760px;height:94vh;max-height:94vh;overflow:auto;background:linear-gradient(180deg,#29353e,#1d252b);border:1px solid #455561;border-bottom:0;border-radius:0 0 0 0;padding:0 16px calc(24px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.sheet .hd{position:sticky;top:0;background:linear-gradient(180deg,#29353e,#29353eee);padding:14px 0 10px;display:flex;align-items:center;gap:10px;z-index:2}
+.sheet .hd h2{flex:1;font-size:26px}
+.x{width:40px;height:40px;border-radius:50%;border:1px solid #455561;background:#222b32;font-size:22px;line-height:1}
+.sec{margin-top:16px}.sec h4{font:700 16px "Barlow Condensed",sans-serif;color:var(--b4);letter-spacing:.3px;margin-bottom:4px}
+.sec p,.sec li{color:#dbe0e3;font-size:15px;margin:4px 0}.sec ul{margin:4px 0;padding-left:20px}
+/* tune */
+.move{display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:center;padding:12px;border-radius:0;border:1px solid var(--line);background:linear-gradient(180deg,#263139,#1e272e)}
+.move b{font-size:16px}.move .eff{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.eff span{font-size:13px;padding:3px 8px;border-radius:0;background:#1d252b;border:1px solid #323f49;color:#dbe0e3}
+.eff span.up{border-color:#dd590c;color:#ced4d9}.eff span.dn{border-color:#6a2232;color:#ffc2c5}
+.locks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lock{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid #455561;background:#222b32;font-size:14px;color:var(--mute)}
+.lock[aria-pressed=true]{background:linear-gradient(180deg,#f58240,#c8500b);border-color:#f8a676;color:#fff}
+.busy{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:15px}
+.spin{width:20px;height:20px;border-radius:50%;border:3px solid #3e4e59;border-top-color:var(--b3);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.warnbox{border:1px solid #6a2232;background:linear-gradient(180deg,#3a1323,#1c0a18);border-radius:0;padding:10px 12px;color:#ffd6d8;font-size:15px}
+.okbox{border:1px solid #dd590c;background:linear-gradient(180deg,#374752,#29353e);border-radius:0;padding:10px 12px;color:#ebedef;font-size:15px}
+details.card summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font:700 20px "Barlow Condensed",sans-serif}
+details.card summary::after{content:"+";font-size:24px;color:var(--b3)}details.card[open] summary::after{content:"−"}
+details.card summary::-webkit-details-marker{display:none}
+.tog{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #303c45}
+.tog:last-child{border-bottom:0}
+.tog span small{display:block;color:var(--mute);font-size:13px}
+.sw{width:54px;height:32px;border-radius:999px;border:1px solid #455561;background:#222b32;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#a3afb7;transition:.15s}
+.sw[aria-checked=true]{background:linear-gradient(180deg,#f58240,#c8500b);border-color:#f8a676}.sw[aria-checked=true]::after{left:25px;background:#fff}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;align-items:end}
+.tgrid .fld .stp input{font-size:19px}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#c8500b;color:#fff;padding:10px 16px;border-radius:0;font-weight:600;z-index:60;box-shadow:0 8px 24px #000a;max-width:90vw}
+@media (min-width:640px){.fields{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:repeat(3,1fr)}.types{grid-template-columns:1fr 1fr}.uses{grid-template-columns:repeat(4,1fr)}.fig{height:300px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- website additions: Hit It Autosport brand bar, export sheet, footer ---- */
+.brandbar{background:#151b1f;border-bottom:1px solid #27323a}
+.brandbar .in{max-width:760px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:12px}
+.brandbar a.logo{display:block;line-height:0}.brandbar img{height:22px;width:auto}
+.brandbar .back{margin-left:auto;color:#afb9c0;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.brandbar .back:hover{color:#fff}
+.top .in{padding-top:10px}
+.top .xbtn{min-height:38px;font-size:14px;padding:0 14px;border-radius:0;flex:none}
+.exp{display:grid;gap:10px;margin-top:12px}
+.expo{display:block;text-align:left;width:100%;border:1px solid #455561;border-radius:0;padding:14px 16px;background:linear-gradient(180deg,#33424d,#253038);color:#f0f2f3;box-shadow:inset 0 1px 0 #ffffff1a}
+.expo b{display:block;font:700 19px "Barlow Condensed",Barlow,sans-serif;letter-spacing:.2px}
+.expo span{display:block;color:#ced4d9;font-size:14px;margin-top:3px}
+.expo u{text-decoration:none;color:#fff;font-weight:700}
+.expo.pri{border-color:#f79963;background:linear-gradient(180deg,#445867,#34444f);box-shadow:0 4px 14px #f3661540,inset 0 1px 0 #ffffff30}
+.expo:disabled{opacity:.6}
+.infobox{border:1px solid #db570c;background:linear-gradient(180deg,#31404a,#242f36);border-radius:0;padding:10px 12px;color:#e9ecee;font-size:15px}
+.foot{margin-top:28px;padding-top:16px;border-top:1px solid #334049;text-align:center}
+.foot img{height:20px;width:auto;opacity:.9}
+.foot p{color:#94a0a8;font-size:13px;margin:8px auto 0;max-width:520px}
+.foot p a{color:#ced4d9}
+.top h1{font-size:20px}@media (max-width:360px){.top h1{font-size:18px}}
+.top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---- Hit It Autosport site look: steel, orange, square corners, Big Shoulders headings ---- */
+.brandbar{background:#1d2124;border-bottom:1px solid #363b3e}
+.brandbar .in{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}
+.brandbar img{height:40px}
+.brandbar .back{border:1px solid #363b3e;background:#282d30;color:#ecedee;padding:8px 12px;font-weight:700}
+.brandbar .back:hover{background:#34393d;color:#fff}
+.top{background:linear-gradient(180deg,#2a2e31,#232729)}
+.stripe{display:block;height:3px;background:#f47a33}.stripe i{display:none}
+.top h1,.ph h2,.sheet .hd h2{font-family:"Big Shoulders Display","Barlow Condensed",Barlow,sans-serif;font-weight:800;letter-spacing:.01em}
+.card h3,.card>summary,.sec h4{font-family:"Big Shoulders Display","Barlow Condensed",Barlow,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+.card{box-shadow:inset 0 3px 0 #f47a33,0 8px 24px #0007}
+.btn.pri,.seg button[aria-pressed=true],.lock[aria-pressed=true],.nav button[aria-current=page]::before{color:#1a0d04}
+.btn.pri{background:linear-gradient(180deg,#ff8c47,#f47a33 50%,#d4600f);border-color:#ff9a5c;text-shadow:none}
+.nav{background:linear-gradient(180deg,#282d30,#1d2124);border-top:1px solid #363b3e}
+.nav button[aria-current=page]{color:#ff9a5c}
+.pill.ok,.chk .ic.ok{background:#173a2a;color:#7fe0a8}
+.expo.pri{border-color:#f47a33;background:linear-gradient(180deg,#3c4144,#2f3235);box-shadow:inset 0 3px 0 #f47a33}
+.infobox{box-shadow:inset 3px 0 0 #f47a33}
+.foot{border-top-color:#363b3e}
+:focus-visible{outline-color:#f47a33}
