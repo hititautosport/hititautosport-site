@@ -465,6 +465,10 @@ function after(){if(UI.tab==='report')drawStage()}
 
 function pSetup(){const t=T(),sv=ls.get('sar.saves')||[];
  return`<div class="ph"><div><h2>Setup</h2><p class="lead">Pick the layout and what the car is for. Then measure.</p></div></div>
+ <details class="card guide" data-d="guide" ${UI.open.guide===0?'':'open'}><summary><h3>Quick guide</h3></summary>
+ <ol class="gsteps"><li><b>Setup</b> Pick your rear layout and what the car is for.</li><li><b>Measure</b> Enter your pivot points. The diagrams show where to measure.</li><li><b>Report</b> See what meets the targets. <b>Tune</b> suggests moves to fix the rest.</li><li><b>Export</b> Nothing saves on this site, so export a .txt file to pick up later.</li></ol>
+ <p class="note">Our targets are a starting point. Want different numbers? Change them in Settings.</p>
+ <button type="button" class="btn sm" data-go="settings">Change targets in Settings</button></details>
  <section class="card"><h3>Car</h3><div class="fields"><div class="fld"><label for="cname">Name</label><input id="cname" class="txt" value="${esc(S.name||'')}" maxlength="60" autocomplete="off"></div>
  </div>
  <p class="note" style="font-size:13px">${syncNote()}</p><div class="row" style="margin-top:10px"><button type="button" class="btn sm pri" data-act="exp">Export</button><button type="button" class="btn sm" data-act="openfile">Open a .txt file</button><button type="button" class="btn sm ghost" data-act="newcar">Start a new car</button></div></section>
