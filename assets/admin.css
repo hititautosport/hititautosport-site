@@ -182,3 +182,4 @@ section[role="tabpanel"] { display: grid; gap: 18px; }
 .ad-row .dc-code { font-family: var(--f-body); letter-spacing: .06em; }
 .chip-s.live { background: var(--purple); color: #fff; box-shadow: none; }
 #sale-state:empty { display: none; }
+.an-kpi small { color: var(--muted); font-size: .85rem; min-height: 1em; }

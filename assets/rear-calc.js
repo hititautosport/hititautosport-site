@@ -246,7 +246,17 @@ const op=id=>`data-d="${id}" ${UI.open[id]?'open':''}`;
 let moves=null,auto=null,hist=[],busy=false,sym=null,DL=null,BASE=Object.assign(cp(S),ls.get('sar.base')||{});
 const saveBase=()=>{ls.set('sar.base',BASE);stamp()},setBase=o=>{BASE=cp(o||S);saveBase()};
 const saveCar=()=>{ls.set('sar.car',S);stamp()},saveCfg=now=>{ls.set('sar.cfg',CFG);stamp(now)},saveUI=()=>ls.set('sar.ui',{tab:UI.tab,step:UI.step,mview:UI.mview,zoom:UI.zoom,open:UI.open,cmpCar:UI.cmpCar,cmpA:UI.cmpA,cmpB:UI.cmpB});
-function changed(){moves=null;auto=null;saveCar()}
+// Usage counts for the owner portal (Analytics). Anonymous: no names, IPs, cookies or measurements.
+const SB_URL="https://fwikgcxmdibizkconcok.supabase.co",SB_KEY="sb_publishable_6SQxrwoYjR0RLzQ6x_KpRw_8TScfGpU";
+let OWNER=false;try{OWNER=localStorage.getItem("hia_owner")==="1"}catch(e){}
+const LOG_ON=!OWNER&&(/(^|\.)hititautosport\.com$/.test(location.hostname)&&!navigator.webdriver||/[?&]bclogtest\b/.test(location.search));
+const SENT=new Set();
+function track(ev,detail,once){if(!LOG_ON)return;try{const key=once?ev+'|'+(detail||''):'';if(once&&SENT.has(key))return;if(once)SENT.add(key);
+ let sid=null;try{sid=sessionStorage.getItem("hia_sid")}catch(e){}
+ if(!sid){sid=((window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Math.random().toString(36).slice(2)+Date.now().toString(36))).slice(0,36);try{sessionStorage.setItem("hia_sid",sid)}catch(e){}}
+ const row={session_id:sid,tool:'rear_calc',event:ev,detail:detail?String(detail).slice(0,20):null,layout:ev==='used'?String(S.loc).slice(0,4):null,use_profile:ev==='used'?String(S.use).slice(0,8):null};
+ fetch(SB_URL+"/rest/v1/site_events",{method:"POST",keepalive:true,headers:{"apikey":SB_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(row)}).catch(()=>{})}catch(e){}}
+function changed(){moves=null;auto=null;saveCar();track('used',null,1)}
 
 // ----- website: nothing is stored. Export a .txt to keep your work. -----
 if(!((CFG.tgtv||0)>=2)){CFG.tgtv=2}
@@ -383,7 +393,7 @@ function diffs(a,b){const o=[];for(const k of GK){if(a[k]===b[k]||(typeof a[k]==
 function saveSetupSheet(){const c=curCar(),n=(c?c.setups.length:0)+1,d=new Date(),def=`Setup ${n} · ${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
  $('#shBox').innerHTML=`<div class="hd"><h2 id="shT">Add this setup</h2><button type="button" class="x" data-close aria-label="Close">×</button></div><p class="note" style="font-size:16px">Adds the current geometry to the setups for <b>${esc(S.name||'My car')}</b> so you can compare it. Setups stay until you leave the page, and every one goes in your exported .txt file.</p><div class="fld" style="margin-top:12px"><label for="setname">Setup name</label><input id="setname" class="txt" maxlength="60" value="${esc(def)}" autocomplete="off"></div>${hist.length&&c?'':''}<div class="row" style="margin-top:16px"><button type="button" class="btn grow" data-close>Cancel</button><button type="button" class="btn pri grow" data-act="dosavesetup">Add setup</button></div>`;
  $('#shBox').style.height='auto';$('#sheet').hidden=false;$('#sheet').dataset.id='save';setTimeout(()=>{const i=$('#setname');i&&i.select()},50)}
-function doSaveSetup(){const nm=(($('#setname')||{}).value||'').trim().slice(0,60)||'Setup',sv=ls.get('sar.saves')||[],car=(S.name||'My car').trim().slice(0,60);S.name=car;
+function doSaveSetup(){track('setup_added');const nm=(($('#setname')||{}).value||'').trim().slice(0,60)||'Setup',sv=ls.get('sar.saves')||[],car=(S.name||'My car').trim().slice(0,60);S.name=car;
  let i=sv.length?0:-1;if(i<0){sv.push({name:car,S:cp(Object.assign({},BASE,{name:car})),setups:[]});i=0}sv[0].name=car;
  const st=sv[i].setups=sv[i].setups||[],j=st.findIndex(s=>s.name===nm),rec={name:nm,at:Date.now(),S:cp(S)};if(j>=0)st[j]=rec;else st.push(rec);
  setSaves(sv);saveCar();closeSheet();toast(`Added "${nm}". Export to keep it.`);render()}
@@ -650,7 +660,7 @@ function pSettings(){const tu=USES[UI.tuse]?UI.tuse:S.use;UI.tuse=tu;const t=Obj
  <section class="card"><h3>Start over</h3><p>Clears the car, its setups and any target changes on this page.</p><button type="button" class="btn sm dang" style="margin-top:10px" data-act="wipe">Reset app</button></section>`}
 
 // ----- events -----
-function setTab(t){UI.tab=t;closeSheet();render();SCROLLTOP()}
+function setTab(t){UI.tab=t;closeSheet();render();SCROLLTOP();track('tab',t,1)}
 function loadInto(o,msg){const keep={name:S.name,use:o.use||S.use};const n=Object.assign(cp(D),cp(o));for(const k of Object.keys(D))if(!GEO.includes(k)&&!(k in o)&&k!=='loc')n[k]=S[k];S=Object.assign(n,keep);if(o.loc)S.loc=o.loc;hist=[];changed();setBase();UI.step=0;toast(msg);render()}
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-close]');if(!b)return;const d=b.dataset;
  if(d.tab)return setTab(d.tab);
@@ -723,7 +733,7 @@ let drag=null;
 document.addEventListener('pointerdown',e=>{const fig=e.target.closest('#fig');if(!fig||e.target.closest('.zoom'))return;drag={y:e.clientY,t:UI.travel,h:fig.clientHeight};fig.setPointerCapture(e.pointerId)});
 document.addEventListener('pointermove',e=>{if(!drag)return;const per=UI.zoom==='car'?drag.h/16:drag.h/12;let v=drag.t+(e.clientY-drag.y)/per;v=Math.max(-CFG.range,Math.min(CFG.range,Math.round(v*8)/8));if(v!==UI.travel){UI.travel=v;const tv=$('#tv');if(tv)tv.value=v;drawStage()}});
 document.addEventListener('pointerup',()=>{drag=null});document.addEventListener('pointercancel',()=>{drag=null});
-async function runAuto(){if(busy)return;busy=true;const box=$('#autobox');if(box)box.innerHTML=autoHTML();try{auto=await autoFix(m=>{const p=$('#prog');if(p)p.textContent=m+'…'})}finally{busy=false}if(UI.tab==='tune'){const b=$('#autobox');if(b){b.innerHTML=autoHTML();b.scrollIntoView({behavior:'smooth',block:'start'})}}}
+async function runAuto(){if(busy)return;busy=true;const box=$('#autobox');if(box)box.innerHTML=autoHTML();try{auto=await autoFix(m=>{const p=$('#prog');if(p)p.textContent=m+'…'});track('autotune')}finally{busy=false}if(UI.tab==='tune'){const b=$('#autobox');if(b){b.innerHTML=autoHTML();b.scrollIntoView({behavior:'smooth',block:'start'})}}}
 window.addEventListener('resize',()=>{if(UI.tab==='report')drawStage()});
 render();DIRTY=false;
 
@@ -810,7 +820,7 @@ function applyImport(o){const car=cleanCar(o.car),base=Object.assign(cleanCar(o.
  const sv=(Array.isArray(o.saves)?o.saves:[]).slice(0,20).filter(s=>s&&typeof s.name==='string').map(s=>({name:s.name.slice(0,60),at:numOK(s.at/1e9)?s.at:Date.now(),S:cleanCar(Object.assign({},s.S,{name:s.name})),setups:(Array.isArray(s.setups)?s.setups:[]).slice(0,100).filter(x=>x&&typeof x.name==='string').map(x=>({name:x.name.slice(0,60),at:numOK(x.at/1e9)?x.at:Date.now(),S:cleanCar(x.S)}))}));
  CFG=fixCfg(cfg);S=car;BASE=base;hist=[];moves=null;auto=null;ls.set('sar.saves',sv);ls.set('sar.cfg',CFG);ls.set('sar.base',BASE);ls.set('sar.car',S);UI.step=0;UI.travel=0;DIRTY=false}
 function importTxt(text){let o;try{o=parseTxt(text)}catch(e){toast(e.message==='nomark'||e.message==='notours'?'That isn\'t a calculator .txt export':'That file could not be read');return}
- const go=()=>{applyImport(o);toast('Opened '+(S.name||'car'));setTab('report')};
+ const go=()=>{applyImport(o);track('import');toast('Opened '+(S.name||'car'));setTab('report')};
  if(DIRTY)ask('Open this file?','It replaces the car, setups and targets on screen. Export first if you want to keep them.','Open file',go);else go()}
 
 // ----- drawing for PDF and image -----
@@ -901,11 +911,11 @@ async function deliver(blob,name,type){const file=new File([blob],name,{type});
 let EXBUSY=false;
 async function doExport(kind){if(EXBUSY)return;EXBUSY=true;const btn=$(`[data-act="do${kind}"]`);if(btn){btn.disabled=true;btn.dataset.l=btn.innerHTML;btn.querySelector('b').textContent='Working…'}
  try{flushActive();let ok;
-  if(kind==='txt'){ok=await deliver(new Blob([txtExport()],{type:'text/plain'}),fileBase()+'.txt','text/plain');if(ok){DIRTY=false;toast('Text file ready. Keep it to pick up where you left off.')}}
-  else if(kind==='pdf'){ok=await deliver(await pdfExport(),fileBase()+'.pdf','application/pdf');if(ok)toast('PDF ready')}
-  else{ok=await deliver(await jpgExport(),fileBase()+'.jpg','image/jpeg');if(ok)toast('Image ready')}
+  if(kind==='txt'){ok=await deliver(new Blob([txtExport()],{type:'text/plain'}),fileBase()+'.txt','text/plain');if(ok){DIRTY=false;track('export','txt');toast('Text file ready. Keep it to pick up where you left off.')}}
+  else if(kind==='pdf'){ok=await deliver(await pdfExport(),fileBase()+'.pdf','application/pdf');if(ok){track('export','pdf');toast('PDF ready')}}
+  else{ok=await deliver(await jpgExport(),fileBase()+'.jpg','image/jpeg');if(ok){track('export','jpg');toast('Image ready')}}
   if(ok)closeSheet()}
- catch(e){console.warn('export failed',e);toast(kind==='pdf'?'PDF could not be made. Check your connection and try again.':'Export failed. Try again.')}
+ catch(e){console.warn('export failed',e);if(kind==='pdf')track('pdf_failed');toast(kind==='pdf'?'PDF could not be made. Check your connection and try again.':'Export failed. Try again.')}
  finally{EXBUSY=false;if(btn&&document.body.contains(btn)){btn.disabled=false;btn.innerHTML=btn.dataset.l}}}
 function openExport(){flushActive();loadPdfLib().catch(()=>{});
  $('#shBox').innerHTML=`<div class="hd"><h2 id="shT">Export</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>

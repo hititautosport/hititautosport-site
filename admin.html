@@ -486,6 +486,27 @@
         <div class="an-table" id="an-recent"></div>
       </div>
 
+      <div class="ad-card" id="an-rear-card">
+        <h2>Rear suspension calculator</h2>
+        <p class="muted">"Used it" means they changed a number or setup. Each person is counted once, however many times they come back in the same visit. Exports count every file made.</p>
+        <p class="muted" id="an-rear-hint" hidden>Run supabase/2026-12-rear-calc-events.sql in Supabase once to turn this on.</p>
+        <div class="an-kpis">
+          <div class="an-kpi"><span>Visitors</span><strong id="an-r-visitors">–</strong><small id="an-r-views"></small></div>
+          <div class="an-kpi"><span>Used it</span><strong id="an-r-users">–</strong><small id="an-r-userrate"></small></div>
+          <div class="an-kpi"><span>Exports</span><strong id="an-r-exports">–</strong><small id="an-r-exprate"></small></div>
+          <div class="an-kpi"><span>Reopened a saved file</span><strong id="an-r-imports">–</strong></div>
+        </div>
+        <div class="an-grid2 flat">
+          <div><h3 class="an-h3">Export type</h3><div id="an-r-kinds"></div></div>
+          <div><h3 class="an-h3">Suspension layout</h3><div id="an-r-layouts"></div></div>
+          <div><h3 class="an-h3">What the car is for</h3><div id="an-r-uses"></div></div>
+          <div><h3 class="an-h3">Screens opened</h3><div id="an-r-tabs"></div></div>
+          <div><h3 class="an-h3">Where they came from</h3><div id="an-r-sources"></div></div>
+          <div><h3 class="an-h3">Devices</h3><div id="an-r-devices"></div></div>
+        </div>
+        <p class="muted" id="an-r-extra"></p>
+      </div>
+
       <div class="ad-card">
         <h2>Your own visits</h2>
         <label class="switch"><input type="checkbox" id="an-owner"><span>Don't count my visits on this device</span></label>

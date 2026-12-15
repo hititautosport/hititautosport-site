@@ -20,13 +20,17 @@
     s550r: "S550 13\" (45mm)", explorer20: "20+ Explorer EPB 41mm (12.6\")", explorer20hd: "20+ Explorer ST/PIU EPB 45mm (13.78\")",
     wil_cpb: "Wilwood CPB 12.88\"", baer6p_r13: "Baer Pro+ rear 6P 13\"", baer6s_r14: "Baer Extreme+ rear 6S 14\"", custom: "Custom rear"
   };
+  var LAYOUT = { f4: "Factory 4-link", ph: "5-link", p3: "3-link + panhard", wa: "Wishbone, point on axle", ta: "Torque arm + panhard", wc: "Wishbone, point on chassis" };
+  var USE = { drift: "Drift", auto: "Autocross", road: "Road course", drag: "Drag" };
+  var TAB = { setup: "Setup", measure: "Measure", tune: "Tune", report: "Report", settings: "Settings" };
+  var KIND = { txt: "Text file (can reopen)", pdf: "PDF report", jpg: "Image" };
   var ASSIST = { manual: "Manual", vac: "Vacuum booster", hydro: "Hydroboost" };
   var PAGES = {
     "/": "Home", "/blog": "Blog", "/resources": "Resources", "/brake-calculator": "Brake calculator",
     "/blog-mustang-manual-brake-conversion": "Blog: manual brake conversion",
     "/coyote-swap-guides": "Coyote Swap Guides", "/merch-tent": "Merch Tent", "/hard-parts": "Hard Parts",
     "/cad-3d-printing": "CAD & 3D Printing", "/about-us": "About Us", "/team": "Team", "/contact": "Contact",
-    "/builds": "Builds", "/part": "Part page"
+    "/builds": "Builds", "/part": "Part page", "/rear-suspension-calculator": "Rear suspension calculator"
   };
 
   function bore(b) {
@@ -137,6 +141,7 @@
         table($("#an-pairs"), ["Front", "Rear", "People", "Runs", "Avg bias", "Avg pedal"], (c.pairs || []).map(function (r) {
           return [FRONT[r.front] || r.front, REAR[r.rear] || r.rear, nf(r.people), nf(r.runs), r.bias == null ? "–" : r.bias + "%", r.pedal == null ? "–" : r.pedal + " lb"];
         }));
+        loadRear(n);
         bars($("#an-assist"), c.assist || [], function (r) { return ASSIST[r.assist] || r.assist; }, function (r) { return r.people; });
         bars($("#an-bores"), c.bores || [], function (r) { return bore(r.bore); }, function (r) { return r.people; });
         table($("#an-recent"), ["When", "Front", "Rear", "Setup", "Bias", "Pedal", "Page"], (c.recent || []).map(function (r) {
@@ -145,6 +150,36 @@
             r.bias == null ? "–" : r.bias + "%", r.pedal == null ? "–" : r.pedal + " lb", r.page === "blog" ? "Blog post" : "Calculator page"];
         }));
       }).catch(function (e) { busy = false; A.setMsg(msg, A.friendly(e), true); });
+    }
+
+    function pct(a, b) { return b ? Math.round(a / b * 100) + "% of visitors" : ""; }
+    function loadRear(n) {
+      sb.rpc("hq_rear_stats", { p_days: n }).then(function (r) {
+        var hint = $("#an-rear-hint");
+        if (r.error) { hint.hidden = false; return; }
+        hint.hidden = true;
+        var d = r.data || {};
+        $("#an-r-visitors").textContent = nf(d.visitors);
+        $("#an-r-views").textContent = nf(d.views) + " page views";
+        $("#an-r-users").textContent = nf(d.users);
+        $("#an-r-userrate").textContent = pct(d.users, d.visitors);
+        $("#an-r-exports").textContent = nf(d.exports);
+        $("#an-r-exprate").textContent = d.exporters ? nf(d.exporters) + " people" + (d.users ? " (" + Math.round(d.exporters / d.users * 100) + "% of users)" : "") : "";
+        $("#an-r-imports").textContent = nf(d.imports);
+        bars($("#an-r-kinds"), d.export_kinds || [], function (x) { return KIND[x.kind] || x.kind; }, function (x) { return x.exports; });
+        bars($("#an-r-layouts"), d.layouts || [], function (x) { return LAYOUT[x.layout] || x.layout; }, function (x) { return x.people; });
+        bars($("#an-r-uses"), d.uses || [], function (x) { return USE[x.use] || x.use; }, function (x) { return x.people; });
+        bars($("#an-r-tabs"), d.tabs || [], function (x) { return TAB[x.tab] || x.tab; }, function (x) { return x.people; });
+        var src = {};
+        (d.sources || []).forEach(function (x) { var k = source(x.source); src[k] = (src[k] || 0) + x.visitors; });
+        bars($("#an-r-sources"), Object.keys(src).map(function (k) { return { k: k, v: src[k] }; }).sort(function (a, b) { return b.v - a.v; }), function (x) { return x.k; }, function (x) { return x.v; });
+        bars($("#an-r-devices"), d.devices || [], function (x) { return x.device.charAt(0).toUpperCase() + x.device.slice(1); }, function (x) { return x.visitors; });
+        var extra = [];
+        if (d.setups) extra.push(nf(d.setups) + " setups added to compare");
+        if (d.autotuners) extra.push(nf(d.autotuners) + " " + (d.autotuners === 1 ? "person" : "people") + " ran auto-tune");
+        if (d.pdf_failed) extra.push(nf(d.pdf_failed) + " PDF export" + (d.pdf_failed === 1 ? "" : "s") + " failed");
+        $("#an-r-extra").textContent = extra.join(" · ");
+      });
     }
 
     $("#tab-analytics").addEventListener("click", function () { if (!loaded) load(); });
