@@ -213,12 +213,31 @@
     });
   }
 
+  /* ---------- sponsors strip (edit the list in assets/data.js) ---------- */
+  function sponsorsHTML() {
+    var list = (D.sponsors || []).filter(function (x) { return x && x.name; });
+    if (!list.length) return "";
+    return '<h2 id="sponsors-h">Thanks to our sponsors</h2><ul class="sponsor-row">' + list.map(function (x) {
+      var inner = x.logo ? '<img src="' + esc(x.logo) + '" alt="' + esc(x.name) + '" loading="lazy" decoding="async">' : '<span class="sponsor-name">' + esc(x.name) + "</span>";
+      return "<li>" + (/^https?:\/\//i.test(x.url || "") ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener sponsored" aria-label="' + esc(x.name) + '">' + inner + "</a>" : inner) + "</li>";
+    }).join("") + "</ul>";
+  }
+
   /* ---------- footer ---------- */
   function renderFooter() {
     var main = $(".main-inner");
     if (!main) return;
     var f = $(".site-foot", main);
     if (!f) { f = document.createElement("footer"); f.className = "site-foot"; main.appendChild(f); }
+    var sp = $(".sponsors", main);
+    if (sp) sp.remove();
+    var spHTML = sponsorsHTML();
+    if (spHTML) {
+      sp = document.createElement("section");
+      sp.className = "sponsors"; sp.setAttribute("aria-labelledby", "sponsors-h");
+      sp.innerHTML = spHTML;
+      main.insertBefore(sp, f);
+    }
     f.innerHTML =
       '<div><img class="foot-wordmark" src="images/logo-wordmark.png" alt="Hit It Autosport" width="600" height="97" loading="lazy"><p>' + esc(S.city) + '</p><p><a href="tel:' + esc(S.phone) + '">' + esc(S.phoneDisplay) + '</a></p><p><a href="mailto:' + esc(S.email) + '">' + esc(S.email) + "</a></p></div>" +
       "<div><h3>Shop hours</h3>" + hoursHTML() + "</div>" +
@@ -528,5 +547,39 @@
         body: JSON.stringify({ session_id: sid, path: path.slice(0, 200), ref_host: (ref || fb).slice(0, 100) || null, utm_source: decodeURIComponent(utm).slice(0, 50) || null, device: device })
       }).catch(function () {});
     } catch (e) {}
+  })();
+
+  /* ---------- tap feedback: a ring that pulses out of buttons, plus a small buzz on phones ---------- */
+  (function () {
+    var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var ringSel = ".btn, .chip, .size, .cart-top, .store-btn, .pp-3d-btn, .nav-toggle";
+    var sw = null;
+    function buzz() {
+      try { if (navigator.vibrate) { navigator.vibrate(12); return; } } catch (e) {}
+      // iPhone Safari has no vibrate(); toggling a hidden "switch" checkbox gives a light haptic tap instead
+      try {
+        if (!sw) {
+          sw = document.createElement("label");
+          sw.setAttribute("aria-hidden", "true");
+          sw.style.cssText = "position:fixed;left:-99px;top:0;opacity:0;pointer-events:none";
+          sw.innerHTML = '<input type="checkbox" switch tabindex="-1">';
+          document.body.appendChild(sw);
+        }
+        sw.click();
+      } catch (e2) {}
+    }
+    document.addEventListener("click", function (e) {
+      var t = e.target.closest && e.target.closest(ringSel + ", [data-buzz]");
+      if (!t || t.disabled || t.getAttribute("aria-disabled") === "true") return;
+      if (t.matches("[data-buzz], .btn.orange")) buzz();
+      if (calm || !t.matches(ringSel)) return;
+      var r = t.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var ring = document.createElement("span");
+      ring.className = "pulse-ring";
+      ring.style.cssText = "left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;--sx:" + ((r.width + 28) / r.width).toFixed(3) + ";--sy:" + ((r.height + 28) / r.height).toFixed(3);
+      ring.addEventListener("animationend", function () { ring.remove(); });
+      document.body.appendChild(ring);
+    }, { passive: true });
   })();
 })();

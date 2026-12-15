@@ -71,6 +71,12 @@ window.HIA = {
   /* ---------- BLOG ----------
      Newest first. Each post is its own page named blog-<slug>.html.
      To add one: copy the newest blog-*.html file, change the words, then add a line here. */
+  // Sponsors strip at the bottom of every page. Add { name, url, logo } for each one;
+  // drop the logo file in /images/sponsors/ and use "images/sponsors/name.png". No logo? The name shows as text.
+  sponsors: [
+    { name: "Ron Sutton Race Technology", url: "", logo: "" }
+  ],
+
   blog: [
     {
       slug: "fleet-mechanic-toolbox",

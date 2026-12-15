@@ -456,9 +456,18 @@
     else if (saleTag(p)) ph.insertAdjacentHTML("afterbegin", '<span class="tag">' + saleTag(p) + "</span>");
     link.appendChild(ph);
     if (imgs.length > 1) link.insertAdjacentHTML("beforeend", '<span class="photo-count">' + imgs.length + " photos</span>");
-    row.appendChild(link);
+    if (p.modelUrl) link.insertAdjacentHTML("beforeend", '<span class="badge-3d">3D</span>');
     var canBuy = !p.soldOut && shopOpen();
     var many = multi(p);
+    // Photo + a quick bar that slides up on hover (always showing on touch screens)
+    var media = document.createElement("div");
+    media.className = "part-media";
+    media.appendChild(link);
+    media.insertAdjacentHTML("beforeend", '<div class="quick">' +
+      (canBuy ? (many ? '<a class="btn orange" href="' + partHref(p) + '">Choose version</a>'
+                      : '<button type="button" class="btn orange" data-add-part="' + esc(p.id) + '" data-buzz>Add to cart</button>') : "") +
+      '<a class="btn ghost" href="' + partHref(p) + '">More info</a></div>');
+    row.appendChild(media);
     row.insertAdjacentHTML("beforeend",
       '<div><h3><a href="' + partHref(p) + '">' + esc(p.name) + '</a></h3><p class="fit">' + esc(summary(p)) + "</p>" + photoAsk(p.name) +
       '<a class="ask" href="' + partHref(p) + '">Details, fitment &amp; install</a></div>' +
@@ -554,6 +563,46 @@
     });
   }
 
+  /* ---------- 3D viewer (loads only on parts that have a model) ---------- */
+  var mvLoad = null;
+  function loadViewer() {
+    if (window.customElements && customElements.get("model-viewer")) return Promise.resolve();
+    if (!mvLoad) mvLoad = new Promise(function (ok, bad) {
+      var s = document.createElement("script");
+      s.type = "module"; s.src = "assets/vendor/model-viewer.min.js";
+      s.onload = function () { customElements.whenDefined("model-viewer").then(ok); };
+      s.onerror = bad;
+      document.head.appendChild(s);
+    });
+    return mvLoad;
+  }
+  function setup3D(root, p, imgs) {
+    var media = $(".pp-media", root), thumbs = $(".pp-thumbs", root), main = $(".pp-main", root);
+    if (!media || !main) return;
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "pp-3d-btn"; btn.setAttribute("aria-pressed", "false");
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M12 12l9-5M12 12v10M12 12L3 7"/></svg><span>View in 3D</span>';
+    media.insertBefore(btn, thumbs);
+    var stage = document.createElement("div");
+    stage.className = "pp-3d"; stage.hidden = true;
+    main.parentNode.insertBefore(stage, main.nextSibling);
+    var made = false;
+    btn.addEventListener("click", function () {
+      var on = stage.hidden;
+      stage.hidden = !on; main.hidden = on;
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.querySelector("span").textContent = on ? "Back to photos" : "View in 3D";
+      if (on && !made) {
+        made = true;
+        stage.innerHTML = '<p class="pp-3d-load">Loading 3D model…</p>';
+        loadViewer().then(function () {
+          stage.innerHTML = '<model-viewer src="' + esc(p.modelUrl) + '" alt="3D model of ' + esc(p.name) + '" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1500" interaction-prompt="auto" shadow-intensity="1" exposure="1.05" environment-image="neutral" loading="eager"></model-viewer>' +
+            '<p class="pp-3d-tip">Drag to spin, pinch or scroll to zoom.</p>';
+        }).catch(function () { stage.innerHTML = '<p class="pp-3d-load">The 3D viewer couldn\'t load. Try again in a minute.</p>'; made = false; });
+      }
+    });
+  }
+
   /* ---------- one part's page ---------- */
   function setMeta(sel, attr, val) { var m = document.querySelector(sel); if (m && val) m.setAttribute(attr, val); }
   function guideInfo(url) {
@@ -601,7 +650,7 @@
             (o && o.length > 1 ? '<fieldset class="opt"><legend>Version: <strong id="pp-vname"></strong></legend><div class="opt-row pp-versions">' +
               o.map(function (x, i) { return '<button type="button" class="size" data-ver="' + i + '" aria-pressed="' + (i === 0) + '">' + esc(x.label) + "</button>"; }).join("") + "</div></fieldset>" : "") +
             (canBuy ? '<div class="qty big" role="group" aria-label="Quantity"><button type="button" data-pq="-1" aria-label="One fewer">−</button><span id="pp-qty">1</span><button type="button" data-pq="1" aria-label="One more">+</button></div>' : "") +
-            '<button type="button" class="btn orange block" id="pp-add"' + (canBuy ? "" : " disabled") + ">" + (p.soldOut ? "Sold out" : canBuy ? "Add to cart" : "Shop closed") + "</button>" +
+            '<button type="button" class="btn orange block" id="pp-add" data-buzz' + (canBuy ? "" : " disabled") + ">" + (p.soldOut ? "Sold out" : canBuy ? "Add to cart" : "Shop closed") + "</button>" +
             '<p class="cart-note" id="pp-ship"></p>' +
             (p.soldOut ? '<div class="note"><p><strong>Sold out for now.</strong> <a href="contact.html?topic=parts&amp;item=' + encodeURIComponent(p.name) + '">Message us</a> and we\'ll tell you when the next batch is ready.</p></div>' : "") +
             '<div class="pp-links">' +
@@ -639,6 +688,7 @@
       });
       show(0);
       main.addEventListener("click", function () { if (imgs.length && window.HIAlightbox) window.HIAlightbox(lb, shown); });
+      if (p.modelUrl && /^(https:\/\/|[a-z0-9\/._-]+\.glb)/i.test(p.modelUrl)) setup3D(root, p, imgs);
       if (!imgs.length) { main.disabled = true; root.querySelector(".pp-buy").insertAdjacentHTML("beforeend", photoAsk(p.name).replace("ph-contact", "ph-contact show")); }
       if (post && post.image) $(".gc-img", root).appendChild(photo(post.image, null, post.title));
       else { var gi = $(".gc-img", root); if (gi) gi.remove(); }

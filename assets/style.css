@@ -590,3 +590,50 @@ body.cart-open { overflow: hidden; }
 .pp-details { align-items: start; }
 .pp-details > .section { align-content: start; }
 .pp-details > section:first-child { grid-row: span 3; }
+
+/* ---------- Quick add bar on the Hard Parts list ---------- */
+.part-media { position: relative; overflow: hidden; }
+.part-media .quick { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; gap: 6px; padding: 26px 8px 8px;
+  background: linear-gradient(180deg, rgba(10,14,17,0) 0%, rgba(10,14,17,.55) 40%, rgba(10,14,17,.9) 100%);
+  transform: translateY(101%); transition: transform .16s ease-out; }
+.part-media:hover .quick, .part-media:focus-within .quick { transform: none; }
+.part-media .quick .btn { width: 100%; padding: 8px 10px; font-size: .84rem; }
+.part-media .quick .btn.ghost { background: rgba(255,255,255,.1); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.75); }
+.part-media .quick .btn.ghost:hover { background: #fff; color: #111; }
+@media (hover: none), (max-width: 720px) { .part-media .quick { display: none; } }
+@media (min-width: 721px) { .part { grid-template-columns: 180px minmax(0, 1fr) auto; } }
+.badge-3d { position: absolute; left: 6px; bottom: 6px; z-index: 1; background: var(--orange); color: var(--on-orange); font: 800 .78rem var(--f-display); letter-spacing: .08em; padding: 2px 8px; }
+.part.sold .part-media .quick .btn.orange { display: none; }
+
+/* ---------- Tap pulse ---------- */
+.pulse-ring { position: fixed; z-index: 300; pointer-events: none; border: 2px solid var(--orange); border-radius: 3px; opacity: .8;
+  transform-origin: center; animation: pulse-out .42s ease-out forwards; will-change: transform, opacity; }
+@keyframes pulse-out { to { transform: scale(var(--sx, 1.2), var(--sy, 1.4)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pulse-ring { display: none; } }
+
+/* ---------- Sponsors ---------- */
+.sponsors { margin-top: 64px; display: grid; gap: 16px; justify-items: center; text-align: center; }
+.sponsors h2 { font: 800 1rem var(--f-display); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+.sponsor-row { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px 36px; }
+.sponsor-row a { display: block; text-decoration: none; opacity: .85; transition: opacity .15s, transform .15s; }
+.sponsor-row a:hover, .sponsor-row a:focus-visible { opacity: 1; transform: translateY(-2px); }
+.sponsor-row img { display: block; height: 52px; width: auto; max-width: 200px; object-fit: contain; }
+.sponsor-name { font: 800 1.35rem var(--f-display); text-transform: uppercase; letter-spacing: .05em; color: var(--ink); }
+.sponsors + .site-foot { margin-top: 36px; }
+:root[data-theme="dark"] .sponsor-row img { background: #e9eef1; padding: 6px 10px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sponsor-row img { background: #e9eef1; padding: 6px 10px; } }
+
+/* ---------- 3D part viewer ---------- */
+.pp-main[hidden] { display: none; }
+.pp-3d-btn { display: inline-flex; align-items: center; gap: 8px; justify-self: start; border: 0; cursor: pointer; font: 700 1rem var(--f-body); padding: 10px 16px;
+  background: linear-gradient(180deg, #2b3b47, var(--steel)); color: var(--steel-ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+.pp-3d-btn[aria-pressed="true"] { background: linear-gradient(180deg, #ff8a45, var(--orange)); color: var(--on-orange); }
+.pp-3d { position: relative; aspect-ratio: 4 / 3; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 30%, #fbfcfd 0%, #d3dce2 60%, #aebbc4 100%);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+:root[data-theme="dark"] .pp-3d { background: radial-gradient(ellipse at 50% 30%, #3a4d5b 0%, #1f2c36 60%, #121a20 100%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pp-3d { background: radial-gradient(ellipse at 50% 30%, #3a4d5b 0%, #1f2c36 60%, #121a20 100%); } }
+.pp-3d model-viewer { width: 100%; height: 100%; --poster-color: transparent; background: transparent; }
+.pp-3d-load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-weight: 600; }
+.pp-3d-tip { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: .82rem; color: var(--muted); pointer-events: none; }

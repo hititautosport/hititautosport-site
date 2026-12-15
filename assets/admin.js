@@ -29,7 +29,7 @@
     if (/row-level security|permission denied/i.test(m)) return "This login isn't allowed to make changes.";
     if (/site_parts_options_valid/.test(m)) return "Every version needs a name and a price above $0, and version names can't repeat.";
     if (/site_parts_has_price/.test(m)) return "Add a price, or at least one version with a price.";
-    if (/column .*(categories|fitment|in_box|guide_url)|(categories|fitment|in_box|guide_url).*column/i.test(m)) return "Run the one-time database update at the top of the Parts tab first.";
+    if (/column .*(categories|fitment|in_box|guide_url|model_url)|(categories|fitment|in_box|guide_url|model_url).*column/i.test(m)) return "Run the one-time database update at the top of the Parts tab first.";
     if (/duplicate key/i.test(m)) return "A part with that name already exists. Change the name a little.";
     if (/Invalid login credentials/i.test(m)) return "That email and password don't match. Try again or use a sign-in link.";
     if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return "Couldn't reach the server. Check your connection and try again.";
@@ -295,6 +295,7 @@
     $("#pf-fit").value = p ? p.fitment || "" : "";
     $("#pf-box").value = p ? p.in_box || "" : "";
     fillGuide(p ? p.guide_url || "" : "");
+    $("#pf-model").value = p ? p.model_url || "" : "";
     $("#pf-active").checked = p ? !!p.active : true;
     $("#pf-sold").checked = p ? !!p.sold_out : false;
     $("#pf-delete").hidden = !p;
@@ -340,6 +341,9 @@
       row.fitment = $("#pf-fit").value.trim();
       row.in_box = $("#pf-box").value.trim();
       row.guide_url = guide;
+      var model = $("#pf-model").value.trim();
+      if (model && !/^(https:\/\/\S+|[a-z0-9\/._-]+\.glb)$/i.test(model)) { setMsg(msg, "The 3D model should be a .glb file, like models/lift-plate.glb.", true); $("#pf-model").focus(); return; }
+      if (hasModelCol) row.model_url = model;
     }
     if (modeIs("one")) {
       var price = dollars($("#pf-price").value), was = dollars($("#pf-was").value), ship = dollars($("#pf-ship").value);
@@ -418,6 +422,7 @@
     { id: "shop-tools", name: "Shop & Tools", blurb: "Lift plates, tool organizers and shop gear we use every day.", image: "", active: true }
   ];
   var cats = [], catEditing = null, catPhoto = "", catRemoved = [];
+  var hasModelCol = true; // false until supabase/2026-12-part-3d-model.sql has been run
   var hasPageCols = true; // false until supabase/2026-12-part-pages.sql has been run
 
   function loadCats() {
@@ -567,6 +572,12 @@
       hasPageCols = !r.error;
       $("#db-update").hidden = hasPageCols;
       drawCats();
+    }).then(function () {
+      return sb.from("site_parts").select("model_url").limit(1).then(function (r) {
+        hasModelCol = !r.error;
+        $("#pf-model").disabled = !hasModelCol;
+        $("#pf-model-hint").hidden = hasModelCol;
+      });
     });
   }
   $("#db-copy").addEventListener("click", function () {

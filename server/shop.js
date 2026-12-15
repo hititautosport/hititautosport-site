@@ -173,7 +173,8 @@ export function partFromRow(r) {
     categories: Array.isArray(r.categories) ? r.categories.filter(Boolean) : [],
     fitment: r.fitment || "",
     inBox: r.in_box || "",
-    guideUrl: r.guide_url || ""
+    guideUrl: r.guide_url || "",
+    modelUrl: r.model_url || ""
   };
 }
 
