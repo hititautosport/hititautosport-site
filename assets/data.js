@@ -75,7 +75,7 @@ window.HIA = {
   // drop the logo file in /images/sponsors/ and use "images/sponsors/name.png". No logo? The name shows as text.
   sponsors: [
     { name: "Ron Sutton Race Technology", url: "https://ronsutton-racetechnology.com", logo: "images/sponsors/ron-sutton-race-technology.png" },
-    { name: "Sweet Manufacturing", url: "", logo: "images/sponsors/sweet-mfg.png" }
+    { name: "Sweet Manufacturing", url: "https://sweetmanufacturing.com", logo: "images/sponsors/sweet-mfg.png" }
   ],
 
   blog: [
