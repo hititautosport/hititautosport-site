@@ -245,7 +245,7 @@
   function renderMerchGrid(target, limit) {
     var el = $(target);
     if (!el) return;
-    el.innerHTML = '<p class="loading">Loading designs…</p>';
+    el.innerHTML = [0,1,2,3].map(function () { return '<div class="sk-card" aria-hidden="true"><div class="sk sk-img"></div><div class="sk sk-h"></div><div class="sk sk-l short"></div></div>'; }).join('') + '<span class="sr-only">Loading designs</span>';
     Promise.all([loadProducts(), (window.HIA && window.HIA.liveReady) || null]).then(function (r) {
       var list = r[0];
       el.innerHTML = "";
@@ -518,7 +518,7 @@
   function renderParts() {
     var el = $("#parts");
     if (!el) return;
-    el.innerHTML = '<p class="loading">Loading parts…</p>';
+    el.innerHTML = '<div class="sk-list" aria-hidden="true">' + [0,1,2].map(function () { return '<div class="part sk-part"><div class="sk sk-img"></div><div class="sk-lines"><div class="sk sk-h"></div><div class="sk sk-l"></div><div class="sk sk-l short"></div></div><div class="sk sk-btn"></div></div>'; }).join('') + '</div><span class="sr-only">Loading parts</span>';
     H.liveReady.then(function (d) {
       partsList = (d && d.parts) || [];
       el.innerHTML = "";
@@ -538,7 +538,7 @@
         if (loose.length) grid.appendChild(catTile({ id: "other", name: "Other parts", blurb: "Everything else we make." }, loose));
         grid.appendChild(catTile({ id: "all", name: "All parts", blurb: "Every part we sell, in one list." }, partsList));
         el.appendChild(grid);
-        document.title = "Hard Parts — Hit It Autosport";
+        document.title = "Hard Parts | Hit It Autosport";
         return;
       }
 
@@ -546,7 +546,7 @@
       var list = cat ? partsList.filter(function (p) { return inCat(p, cat.id); }) : partsList;
       if (cat) {
         setHead(cat.name, cat.blurb || "Parts we design, fabricate, test and fit on our own cars before we sell them.", '<a href="hard-parts.html">Hard Parts</a> / <span>' + esc(cat.name) + "</span>");
-        document.title = cat.name + " — Hard Parts — Hit It Autosport";
+        document.title = cat.name + " | Hard Parts | Hit It Autosport";
         el.insertAdjacentHTML("beforeend", catChips(cat.id));
       }
       var box = document.createElement("div");
@@ -621,7 +621,7 @@
         root.innerHTML = '<header class="page-head"><p class="crumb"><a href="hard-parts.html">Hard Parts</a></p><h1>That part isn\'t listed right now</h1>' +
           '<p class="lede">It may have been renamed or taken down. Have a look at what we have, or ask us about it.</p></header>' +
           '<div class="btn-row"><a class="btn orange" href="hard-parts.html">See all hard parts</a><a class="btn ghost" href="contact.html?topic=parts">Contact us</a></div>';
-        document.title = "Part not found — Hit It Autosport";
+        document.title = "Part not found | Hit It Autosport";
         return;
       }
       var cid = qs("cat") && (p.categories || []).indexOf(qs("cat")) >= 0 ? qs("cat") : partCats(p)[0];
@@ -632,9 +632,9 @@
       var fit = lines(p.fitment), box = lines(p.inBox);
       var sum = summary(p) || ("Fabricated in-house by Hit It Autosport: " + p.name + ".");
 
-      document.title = p.name + " — Hit It Autosport";
+      document.title = p.name + " | Hit It Autosport";
       setMeta('meta[name="description"]', "content", sum);
-      setMeta('meta[property="og:title"]', "content", p.name + " — Hit It Autosport");
+      setMeta('meta[property="og:title"]', "content", p.name + " | Hit It Autosport");
       setMeta('meta[property="og:description"]', "content", sum);
       setMeta('meta[property="og:url"]', "content", "https://hititautosport.com/part?id=" + encodeURIComponent(p.id));
       setMeta('link[rel="canonical"]', "href", "https://hititautosport.com/part?id=" + encodeURIComponent(p.id));

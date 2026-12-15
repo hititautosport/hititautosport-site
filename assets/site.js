@@ -141,7 +141,7 @@
     if (!main) return;
     main.innerHTML = '<header class="page-head"><h1>This page is taking a break</h1><p class="lede">It\'s turned off for now. Check back soon.</p></header>' +
       '<div class="btn-row"><a class="btn orange" href="index.html">Go to the home page</a><a class="btn ghost" href="contact.html">Contact us</a></div>';
-    document.title = "Back soon — Hit It Autosport";
+    document.title = "Back soon | Hit It Autosport";
   }
 
   /* ---------- sidebar + topbar ---------- */
@@ -374,7 +374,7 @@
     }
     setText("#build-name", b.name);
     setText("#build-crumb-name", b.name);
-    document.title = b.name + " — Hit It Autosport";
+    document.title = b.name + " | Hit It Autosport";
     var lede = $("#build-lede"); if (lede) lede.textContent = b.blurb || "";
     var specs = $("#specs");
     if (specs) {

@@ -18,7 +18,7 @@
 .bc .toggle { display: flex; align-items: center; gap: 10px; font-size: 1rem; color: var(--ink); font-weight: 600; }
 .bc #bc-results { grid-column: 1 / -1; }
 .bc .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-.bc .kpi { background: var(--plate); padding: 12px 14px; box-shadow: inset 3px 0 0 var(--orange); }
+.bc .kpi { background: var(--plate); padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); }
 .bc .kpi .t { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .bc .kpi .v { font: 900 2rem/1.1 var(--f-display); margin-top: 2px; }
 .bc .kpi .s { font-size: .85rem; color: var(--muted); }
