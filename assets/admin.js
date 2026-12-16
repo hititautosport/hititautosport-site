@@ -267,6 +267,62 @@
     });
   });
 
+  /* ---------- 3D model: upload an STL or STEP, the browser converts it to .glb ---------- */
+  var last3D = null, mvReady = null;
+  function viewer() {
+    if (!mvReady) mvReady = new Promise(function (ok, bad) {
+      if (window.customElements && customElements.get("model-viewer")) return ok();
+      var sc = document.createElement("script"); sc.type = "module"; sc.src = "assets/vendor/model-viewer.min.js";
+      sc.onload = function () { customElements.whenDefined("model-viewer").then(ok); }; sc.onerror = bad;
+      document.head.appendChild(sc);
+    });
+    return mvReady;
+  }
+  function draw3D() {
+    var url = $("#pf-model").value.trim(), box = $("#pf-3dprev");
+    $("#pf-3dremove").hidden = !url;
+    if (!url) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    viewer().then(function () {
+      box.innerHTML = '<model-viewer src="' + esc(url) + '" alt="3D model preview" loading="eager" reveal="auto" camera-controls auto-rotate shadow-intensity="1" exposure="1.05" environment-image="neutral"></model-viewer>';
+    });
+  }
+  function make3D(file) {
+    var msg = $("#pf-3dmsg");
+    setMsg(msg, /\.(step|stp)$/i.test(file.name) ? "Converting the STEP file… the first one takes a few extra seconds to load the reader." : "Converting…");
+    import("./admin-3d.js?v=2").then(function (m) {
+      return m.convert(file, { units: $("#pf-3dunits").value, finish: $("#pf-3dfinish").value });
+    }).then(function (r) {
+      if (r.blob.size > 10 * 1024 * 1024) throw new Error("That model is over 10 MB after converting. Export it with a lower refinement and try again.");
+      setMsg(msg, "Uploading…");
+      var path = "parts/" + draftFolder + "/model-" + Date.now() + ".glb";
+      return sb.storage.from(BUCKET).upload(path, r.blob, { contentType: "model/gltf-binary", cacheControl: "604800", upsert: false }).then(function (u) {
+        if (u.error) throw new Error("Upload failed: " + u.error.message);
+        var old = $("#pf-model").value.trim();
+        if (old && storagePath(old)) removed.push(old);
+        $("#pf-model").value = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+        draw3D();
+        var inch = r.inches.map(function (v) { return v.toFixed(v < 10 ? 2 : 1); }).join(" × ");
+        setMsg(msg, "3D model ready: " + inch + " in" + (r.unit === "in" ? " (read the STL as inches)" : "") + ". Check the size and look, then save the part to keep it.");
+      });
+    }).catch(function (e) { setMsg(msg, (e && e.message) || "That file couldn't be converted.", true); });
+  }
+  $("#pf-3dfile").addEventListener("change", function (e) {
+    var f = (e.target.files || [])[0]; e.target.value = "";
+    if (!f) return;
+    if (!/\.(stl|step|stp)$/i.test(f.name)) { setMsg($("#pf-3dmsg"), "Use an STL or STEP file.", true); return; }
+    last3D = f; make3D(f);
+  });
+  ["#pf-3dfinish", "#pf-3dunits"].forEach(function (sel) {
+    $(sel).addEventListener("change", function () { if (last3D) make3D(last3D); });
+  });
+  $("#pf-3dremove").addEventListener("click", function () {
+    var old = $("#pf-model").value.trim();
+    if (old && storagePath(old)) removed.push(old);
+    $("#pf-model").value = ""; last3D = null; draw3D();
+    setMsg($("#pf-3dmsg"), "3D model removed. Save the part to keep the change.");
+  });
+
   function openEditor(p) {
     editing = p || null;
     photos = p ? (p.images || []).slice() : [];
@@ -296,6 +352,7 @@
     $("#pf-box").value = p ? p.in_box || "" : "";
     fillGuide(p ? p.guide_url || "" : "");
     $("#pf-model").value = p ? p.model_url || "" : "";
+    last3D = null; setMsg($("#pf-3dmsg"), ""); draw3D();
     $("#pf-active").checked = p ? !!p.active : true;
     $("#pf-sold").checked = p ? !!p.sold_out : false;
     $("#pf-delete").hidden = !p;
@@ -576,6 +633,7 @@
       return sb.from("site_parts").select("model_url").limit(1).then(function (r) {
         hasModelCol = !r.error;
         $("#pf-model").disabled = !hasModelCol;
+        $("#pf-3dfile").disabled = !hasModelCol;
         $("#pf-model-hint").hidden = hasModelCol;
       });
     });

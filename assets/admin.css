@@ -208,3 +208,12 @@ section[role="tabpanel"] { display: grid; gap: 18px; }
 .an-txt { font: 800 1.05rem/1 var(--f-display); text-transform: uppercase; letter-spacing: .07em; text-shadow: 0 1px 1px rgba(0,0,0,.25); }
 .an-chev { color: #fff; flex: none; width: 20px; height: 20px; }
 #an-back { margin-bottom: 4px; }
+
+/* 3D model upload in the part editor */
+.m3d .lbl { font-weight: 700; display: block; margin-bottom: 6px; }
+.m3d-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.m3d-row select { min-height: 40px; padding: 6px 10px; font: inherit; background: var(--paper); color: var(--ink); border: 0; box-shadow: inset 0 0 0 1px var(--line); }
+.m3d-prev { margin-top: 10px; aspect-ratio: 4 / 3; max-width: 420px; background: radial-gradient(ellipse at 50% 30%, #3a4d5b 0%, #1f2c36 60%, #121a20 100%); }
+.m3d-prev[hidden] { display: none; }
+.m3d-prev model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
+.m3d-row select { width: auto; flex: 0 1 auto; }

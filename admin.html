@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800;900&display=swap">
 <link rel="stylesheet" href="assets/style.css?v=20261215j">
-<link rel="stylesheet" href="assets/admin.css?v=20261215c">
+<link rel="stylesheet" href="assets/admin.css?v=20261215n">
 </head>
 <body class="admin">
 <header class="ad-top">
@@ -136,7 +136,19 @@
           <div class="field"><label for="pf-guide-sel">Install guide</label>
             <select id="pf-guide-sel"></select>
           </div>
-          <div class="field"><label for="pf-model">3D model <span class="muted">optional: a .glb file, like models/lift-plate.glb</span></label><input id="pf-model" maxlength="300" placeholder="models/lift-plate.glb"><p class="muted" id="pf-model-hint" hidden>Run supabase/2026-12-part-3d-model.sql in Supabase once to turn this on.</p></div>
+          <div class="field m3d">
+            <span class="lbl">3D model <span class="muted">optional: shows as the second photo on the part page</span></span>
+            <div class="m3d-row">
+              <label class="btn ghost small file-btn">Upload STL or STEP<input id="pf-3dfile" type="file" accept=".stl,.step,.stp"></label>
+              <select id="pf-3dfinish" aria-label="Finish"><option value="steel">Bare steel</option><option value="aluminum">Aluminum</option><option value="black">Black powder coat</option><option value="print">Black 3D print</option></select>
+              <select id="pf-3dunits" aria-label="STL units"><option value="auto">STL units: auto</option><option value="mm">STL in millimeters</option><option value="in">STL in inches</option></select>
+              <button type="button" class="btn ghost small" id="pf-3dremove" hidden>Remove 3D model</button>
+            </div>
+            <p class="form-msg" id="pf-3dmsg" role="status" aria-live="polite"></p>
+            <div class="m3d-prev" id="pf-3dprev" hidden></div>
+            <input id="pf-model" type="hidden">
+            <p class="muted" id="pf-model-hint" hidden>Run supabase/2026-12-part-3d-model.sql in Supabase once to turn this on.</p>
+          </div>
           <div class="field" id="pf-guide-other" hidden><label for="pf-guide-url">Link to the guide</label><input id="pf-guide-url" maxlength="400" inputmode="url" placeholder="https://… or blog-my-post.html"></div>
         </div>
 
@@ -555,7 +567,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="assets/data.js?v=20261215g"></script>
-<script src="assets/admin.js?v=20261215l"></script>
+<script src="assets/admin.js?v=20261215n"></script>
 <script src="assets/admin-content.js?v=20261215c"></script>
 <script src="assets/admin-analytics.js?v=20261215c"></script>
 <script src="assets/admin-discounts.js?v=20261215c"></script>
