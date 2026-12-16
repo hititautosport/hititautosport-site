@@ -502,7 +502,9 @@
     var el = $(target);
     if (!el) return;
     var bp = C("blogPosts") || {};
-    var posts = (D.blog || []).filter(function (p) { return !(bp[p.slug] && bp[p.slug].on === false); }).map(function (p) {
+    var written = Object.keys(bp).filter(function (k) { var o = bp[k]; return o && o.custom && !o.deleted && o.title && o.date; })
+      .map(function (k) { var o = bp[k]; return { slug: k, title: o.title, date: o.date, summary: o.summary || "", tags: o.tags || [], image: o.image || "", on: o.on }; });
+    var posts = (D.blog || []).concat(written).filter(function (p) { return !(bp[p.slug] && bp[p.slug].on === false); }).map(function (p) {
       var o = bp[p.slug] || {};
       return Object.assign({}, p, o.title ? { title: o.title } : {}, o.summary ? { summary: o.summary } : {});
     }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }).slice(0, limit || 999);

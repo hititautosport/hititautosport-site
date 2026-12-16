@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800;900&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=20261215o">
-<link rel="stylesheet" href="assets/admin.css?v=20261215o">
+<link rel="stylesheet" href="assets/style.css?v=20261215p">
+<link rel="stylesheet" href="assets/admin.css?v=20261215p">
 </head>
 <body class="admin">
 <header class="ad-top">
@@ -553,10 +553,10 @@
     <!-- Links -->
     <section role="tabpanel" id="panel-blog" aria-labelledby="tab-blog" hidden>
       <div id="bl-list-view">
-        <div class="ad-head"><div><h1>Blog</h1><p class="muted">Switch a post off to hide it from the site and Google. Edit fixes the title, summary or the post itself.</p></div></div>
+        <div class="ad-head"><div><h1>Blog</h1><p class="muted">Switch a post off to hide it from the site and Google. Edit fixes the title, summary or the post itself.</p></div><button class="btn orange" type="button" id="bl-new">New post</button></div>
         <p class="form-msg" id="bl-msg" role="status" aria-live="polite"></p>
         <div class="bl-list" id="bl-list"></div>
-        <p class="muted bl-note">New posts are still added by Claude. Ask in chat with the text and photos.</p>
+        
       </div>
       <div id="bl-edit-view" hidden>
         <div class="ad-head"><div><button class="linkish" type="button" id="bl-back">Back to all posts</button><h1 id="bl-etitle">Edit post</h1></div>
@@ -564,10 +564,22 @@
         <div class="ad-card">
           <div class="field"><label for="bl-title">Title</label><input id="bl-title" maxlength="140"></div>
           <div class="field"><label for="bl-summary">Summary <span class="muted">shows on the post cards, in Google and in link previews</span></label><textarea id="bl-summary" maxlength="320" rows="3"></textarea></div>
+          <div class="bl-new-only" hidden>
+            <div class="bl-two">
+              <div class="field"><label for="bl-date">Date</label><input id="bl-date" type="date"></div>
+              <div class="field"><label for="bl-tags">Tags <span class="muted">separate with commas; the first shows above the title</span></label><input id="bl-tags" maxlength="200" placeholder="Brakes, SN95, How-to"></div>
+            </div>
+            <div class="field"><span class="lbl">Cover photo <span class="muted">top of the post and on the post card</span></span>
+              <div class="bl-cover"><div id="bl-cover-img" class="bl-cover-img"></div>
+                <label class="btn ghost small file-btn">Choose cover photo<input id="bl-cover-file" type="file" accept="image/*"></label>
+                <button type="button" class="btn ghost small" id="bl-cover-remove" hidden>Remove cover</button></div>
+            </div>
+            <label class="switch"><input type="checkbox" id="bl-live" checked><span>Live on the site</span></label>
+          </div>
         </div>
         <div class="ad-card">
           <h2>Post</h2>
-          <p class="muted">Click into the text to edit it. Photos, charts and the calculator are locked (gray boxes) and stay where they are.</p>
+          <p class="muted" id="bl-help">Click into the text to edit it. Photos, charts and the calculator are locked (gray boxes) and stay where they are.</p>
           <div class="bl-tools" role="toolbar" aria-label="Formatting">
             <button type="button" data-cmd="bold" aria-label="Bold"><b>B</b></button>
             <button type="button" data-cmd="italic" aria-label="Italic"><i>I</i></button>
@@ -578,6 +590,7 @@
             <button type="button" data-cmd="insertOrderedList">1. List</button>
             <button type="button" data-link="1">Link</button>
             <button type="button" data-cmd="unlink">Remove link</button>
+            <button type="button" id="bl-addimg">Add photo</button><input id="bl-imgfile" type="file" accept="image/*" hidden>
             <button type="button" data-cmd="undo">Undo</button>
             <button type="button" data-cmd="redo">Redo</button>
           </div>
@@ -587,6 +600,7 @@
         <div class="bl-save">
           <button class="btn orange" type="button" id="bl-save">Save post</button>
           <button class="btn ghost" type="button" id="bl-restore">Restore original</button>
+          <button class="btn ghost" type="button" id="bl-delete" hidden>Delete post</button>
         </div>
       </div>
     </section>
@@ -611,7 +625,7 @@
 <script src="assets/admin.js?v=20261215n"></script>
 <script src="assets/admin-content.js?v=20261215c"></script>
 <script src="assets/admin-analytics.js?v=20261215c"></script>
-<script src="assets/admin-blog.js?v=1"></script>
+<script src="assets/admin-blog.js?v=2"></script>
 <script src="assets/admin-discounts.js?v=20261215c"></script>
 </body>
 </html>

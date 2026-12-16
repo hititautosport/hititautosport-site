@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /_post-template
 Sitemap: https://hititautosport.com/sitemap.xml

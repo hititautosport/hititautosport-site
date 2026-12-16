@@ -18,6 +18,10 @@ export async function onRequestGet(context) {
     if (extra) xml = xml.replace("</urlset>", extra + "\n</urlset>");
     // leave out blog posts switched off in /admin > Blog
     const off = Object.keys((d.content && d.content.blogPosts) || {}).filter((k) => d.content.blogPosts[k] && d.content.blogPosts[k].on === false);
+    // posts written in /admin > Blog
+    const bp = (d.content && d.content.blogPosts) || {};
+    const written = Object.keys(bp).filter((k) => bp[k] && bp[k].custom && !bp[k].deleted && bp[k].on !== false && /^[a-z0-9-]+$/.test(k));
+    if (written.length) xml = xml.replace("</urlset>", written.map((k) => "  <url><loc>" + SITE + "/blog-" + k + "</loc></url>").join("\n") + "\n</urlset>");
     off.forEach((slug) => { xml = xml.replace(new RegExp("\\s*<url><loc>" + SITE.replace(/\./g, "\\.") + "/blog-" + slug + "</loc></url>"), ""); });
   } catch (e) {
     // keep the fixed list if the parts can't be loaded

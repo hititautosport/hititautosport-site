@@ -31,6 +31,47 @@ class Html {
   element(el) { el.setInnerContent(this.html, { html: true }); }
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function fmtDate(iso) { const p = String(iso || "").split("-"); return p.length === 3 ? MONTHS[+p[1] - 1] + " " + (+p[2]) + ", " + p[0] : ""; }
+class Remove { element(el) { el.remove(); } }
+
+// Builds the page for a post written in /admin > Blog from _post-template.html
+async function writtenPost(context, url, slug, d) {
+  const meta = d.meta;
+  if (!meta || !meta.custom || meta.deleted || meta.on === false || !d.body) return null;
+  const tpl = await (context.env.ASSETS ? context.env.ASSETS.fetch(new URL("/_post-template", url)) : fetch(new URL("/_post-template", url)));
+  if (!tpl.ok) return null;
+  const pageUrl = SITE + "/blog-" + slug;
+  const title = (meta.title || "Blog post") + " | Hit It Autosport";
+  const desc = meta.summary || "";
+  const img = meta.image ? (/^https:\/\//.test(meta.image) ? meta.image : SITE + "/" + meta.image.replace(/^\//, "")) : SITE + "/images/og.jpg";
+  const tag = (meta.tags || [])[0];
+  const ld = (o) => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, "\\u003c") + "</script>";
+  const article = { "@context": "https://schema.org", "@type": "BlogPosting", headline: meta.title, description: desc, image: img,
+    datePublished: meta.date, author: { "@type": "Person", name: "Jordan Welch" }, publisher: { "@type": "Organization", name: "Hit It Autosport" }, mainEntityOfPage: pageUrl };
+  const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: SITE + "/" }, { "@type": "ListItem", position: 2, name: "Blog", item: SITE + "/blog" },
+    { "@type": "ListItem", position: 3, name: meta.title, item: pageUrl }] };
+  let rw = new HTMLRewriter()
+    .on("#tpl-robots", new Remove())
+    .on("title", new SetText(null, title))
+    .on('meta[name="description"]', new SetText("content", desc))
+    .on('meta[property="og:title"]', new SetText("content", title))
+    .on('meta[property="og:description"]', new SetText("content", desc))
+    .on('meta[property="og:url"]', new SetText("content", pageUrl))
+    .on('meta[property="og:image"]', new SetText("content", img))
+    .on('link[rel="canonical"]', new SetText("href", pageUrl))
+    .on("head", { element(el) { el.append(ld(article) + ld(crumbs), { html: true }); } })
+    .on("#tpl-h1", new SetText(null, meta.title || ""))
+    .on("#tpl-date", { element(el) { el.setAttribute("datetime", meta.date || ""); el.setInnerContent(fmtDate(meta.date)); } })
+    .on("#tpl-tag", { element(el) { if (tag) el.setInnerContent(" / " + tag); else el.remove(); } })
+    .on("article .post-body", new Html(d.body));
+  rw = meta.image ? rw.on("#tpl-hero", { element(el) { el.setAttribute("data-photo", meta.image); el.setAttribute("data-alt", meta.title || ""); el.removeAttribute("id"); } })
+                  : rw.on("#tpl-hero", new Remove());
+  const out = rw.transform(tpl);
+  return new Response(out.body, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=0, must-revalidate" } });
+}
+
 export async function onRequestGet(context) {
   const page = String(context.params.page || "").replace(/\.html$/, "");
   const url = new URL(context.request.url);
@@ -38,7 +79,15 @@ export async function onRequestGet(context) {
   if (!m || url.searchParams.has("raw")) return context.next();
 
   const res = await context.next();
-  if (!res.ok || !/text\/html/.test(res.headers.get("content-type") || "")) return res;
+  const isHtml = /text\/html/.test(res.headers.get("content-type") || "");
+  if (res.status === 404) {
+    // Not a file: maybe a post written in /admin > Blog
+    let d;
+    try { d = await postData(context, m[1]); } catch (e) { return res; }
+    const page = await writtenPost(context, url, m[1], d);
+    return page || res;
+  }
+  if (!res.ok || !isHtml) return res;
 
   let d;
   try { d = await postData(context, m[1]); } catch (e) { return res; }

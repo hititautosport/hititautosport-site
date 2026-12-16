@@ -759,3 +759,8 @@ body::after {
 .pp-thumb-3d b { font: 800 .85rem/1 var(--f-display); letter-spacing: .08em; }
 .pp-3d[hidden] { display: none; }
 .post-body { display: contents; }
+
+/* Photos added to posts from /admin > Blog */
+.post-img { margin: 0; }
+.post-img img { width: 100%; height: auto; display: block; }
+.post-img figcaption { margin-top: 8px; color: var(--muted); font-size: .95rem; }
