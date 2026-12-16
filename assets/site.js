@@ -518,7 +518,7 @@
 
   /* ---------- draw everything that depends on /admin content ---------- */
   function renderPage() {
-    if (page === "home") { renderHome(); renderBuildCards("#home-builds"); renderBlog("#home-blog", 2); }
+    if (page === "home") { renderHome(); renderBuildCards("#home-builds"); renderBlog("#home-blog", 3); }
     if (page === "blog") renderBlog("#blog-list");
     if (page === "about") renderAbout();
     if (page === "team") renderTeam();
