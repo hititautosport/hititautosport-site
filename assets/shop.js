@@ -705,6 +705,11 @@
         thumbs.appendChild(b);
       });
       show(0);
+      // Load the 3D model in the background, after everything else on the page has finished
+      if (has3D) {
+        var later = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 300); })(function () { open3D(); }, { timeout: 4000 }); };
+        if (document.readyState === "complete") later(); else window.addEventListener("load", later, { once: true });
+      }
       main.addEventListener("click", function () { var s = slides[shown]; if (imgs.length && !s.is3D && window.HIAlightbox) window.HIAlightbox(lb, s.img); });
       if (!imgs.length) { main.disabled = true; root.querySelector(".pp-buy").insertAdjacentHTML("beforeend", photoAsk(p.name).replace("ph-contact", "ph-contact show")); }
       if (post && post.image) $(".gc-img", root).appendChild(photo(post.image, null, post.title));
