@@ -47,6 +47,12 @@ How an order flows:
 2. `/api/checkout` looks up real prices (Printify for merch, catalog.json for parts) and opens a Stripe checkout page.
 3. After they pay, Stripe calls `/api/stripe-webhook`. Merch becomes a Printify order. Hard parts are yours: Stripe emails you the order and address.
 
+## Fox 2 Edge beta (hidden page)
+
+The Fox 2 Edge app lives at `/f2e-cm3z9ju248/` (for example https://hititautosport.com/f2e-cm3z9ju248/). It isn't linked from any menu or the sitemap, and `_headers` tells search engines not to list it, so only people you send the link to will find it. Anyone with the link can open it, so treat the link like a spare key.
+
+`f2e-cm3z9ju248/index.html` is one self-contained file built from the Fox 2 Edge project. Replace the whole file to update the app. Suggestions go by email in this beta.
+
 ---
 
 ## 1. Put the site on Cloudflare through GitHub

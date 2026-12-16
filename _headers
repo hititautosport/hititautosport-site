@@ -8,3 +8,8 @@
 
 /images/*
   Cache-Control: public, max-age=604800
+
+# Fox 2 Edge beta: hidden link, kept out of search engines
+/f2e-cm3z9ju248/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache
