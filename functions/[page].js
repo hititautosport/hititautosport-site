@@ -2,6 +2,7 @@
 // - A post switched off returns the 404 page, so Google drops it.
 // - An edited title, summary or body replaces the original, so link previews and Google see the edit.
 // Add ?raw=1 to get the original file (the portal uses this for "Restore original").
+// /policies: the text saved in /admin > Business > Policies replaces the built-in copy.
 // Every other top-level page passes straight through.
 import { supa } from "../server/shop.js";
 
@@ -72,9 +73,38 @@ async function writtenPost(context, url, slug, d) {
   return new Response(out.body, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=0, must-revalidate" } });
 }
 
+const escH = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function policiesHtml(p) {
+  return (p.sections || []).map((s) => (s.title ? "<h2>" + escH(s.title) + "</h2>" : "") +
+    String(s.body || "").split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)
+      .map((x) => "<p>" + escH(x).replace(/\n/g, "<br>").replace(/\*\*([^*]+?)\*\*/g, "<strong>$1</strong>") + "</p>").join("")).join("");
+}
+async function policies(context) {
+  const res = await context.next();
+  if (!res.ok || !/text\/html/.test(res.headers.get("content-type") || "")) return res;
+  let p = null;
+  try {
+    const cache = caches.default;
+    const key = new Request(new URL("/__policies-data?v=1", context.request.url).toString());
+    const hit = await cache.match(key);
+    if (hit) p = await hit.json();
+    else {
+      const rows = await supa(context.env || {}, "site_content?select=value&key=eq.policies");
+      p = (rows[0] && rows[0].value) || {};
+      context.waitUntil(cache.put(key, new Response(JSON.stringify(p), { headers: { "Cache-Control": "public, max-age=30" } })));
+    }
+  } catch (e) { return res; }
+  if (!p || !(p.sections || []).length) return res;
+  const out = new HTMLRewriter().on("#policies-body", new Html(policiesHtml(p))).transform(res);
+  const headers = new Headers(out.headers);
+  headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  return new Response(out.body, { status: out.status, headers });
+}
+
 export async function onRequestGet(context) {
   const page = String(context.params.page || "").replace(/\.html$/, "");
   const url = new URL(context.request.url);
+  if (page === "policies" && !url.searchParams.has("raw")) return policies(context);
   const m = /^blog-([a-z0-9-]+)$/.exec(page);
   if (!m || url.searchParams.has("raw")) return context.next();
 

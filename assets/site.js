@@ -213,9 +213,10 @@
     });
   }
 
-  /* ---------- sponsors strip (edit the list in assets/data.js) ---------- */
+  /* ---------- sponsors strip (owner portal > Business > Sponsors; assets/data.js is the backup) ---------- */
   function sponsorsHTML() {
-    var list = (D.sponsors || []).filter(function (x) { return x && x.name; });
+    var saved = C("sponsors");
+    var list = (Array.isArray(saved) ? saved : (D.sponsors || [])).filter(function (x) { return x && x.name; });
     if (!list.length) return "";
     return '<h2 id="sponsors-h">Thanks to our sponsors</h2><ul class="sponsor-row">' + list.map(function (x) {
       var inner = x.logo ? '<img src="' + esc(x.logo) + '" alt="' + esc(x.name) + '" loading="lazy" decoding="async">' : '<span class="sponsor-name">' + esc(x.name) + "</span>";
@@ -346,6 +347,14 @@
   function renderAbout() {
     var a = C("about") || {}, el = $("#about-body");
     if (el && a.body) el.innerHTML = paras(a.body);
+  }
+  // Shipping, returns & privacy page (owner portal > Business > Policies). **word** = bold.
+  function renderPolicies() {
+    var p = C("policies"), el = $("#policies-body");
+    if (!el || !p || !(p.sections || []).length) return;
+    el.innerHTML = p.sections.map(function (s) {
+      return (s.title ? "<h2>" + esc(s.title) + "</h2>" : "") + paras(s.body).replace(/\*\*([^*]+?)\*\*/g, "<strong>$1</strong>");
+    }).join("");
   }
   function renderTeam() {
     var el = $("#team-list");
@@ -533,6 +542,7 @@
     if (page.indexOf("build:") === 0) renderBuildPage();
     if (page === "guides") renderGuides();
     if (page === "contact") renderContactInfo();
+    if (page === "policies") renderPolicies();
   }
 
   /* ---------- go ---------- */

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800;900&display=swap">
 <link rel="stylesheet" href="assets/style.css?v=20261215p">
-<link rel="stylesheet" href="assets/admin.css?v=20261215p">
+<link rel="stylesheet" href="assets/admin.css?v=20261215x">
 </head>
 <body class="admin">
 <header class="ad-top">
@@ -332,8 +332,17 @@
 
     <!-- Business -->
     <section role="tabpanel" id="panel-business" aria-labelledby="tab-business" hidden>
-      <div class="ad-head"><div><h1>Business info</h1><p class="muted">Shows in the menu, the footer of every page and the Contact page.</p></div></div>
-      <form class="ad-card ad-form" id="biz-form" novalidate>
+      <div class="ad-head"><div><button class="linkish" type="button" id="bz-back" hidden>Back to Business</button><h1 id="bz-title">Business</h1><p class="muted" id="bz-sub">Contact details, socials, policies and sponsors.</p></div></div>
+
+      <nav class="an-menu" id="bz-menu" aria-label="Business sections">
+        <button type="button" class="an-row" data-bview="info"><span class="an-txt">Business info</span><svg class="an-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="an-row" data-bview="socials"><span class="an-txt">Social links</span><svg class="an-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="an-row" data-bview="policies"><span class="an-txt">Policies</span><svg class="an-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="an-row" data-bview="sponsors"><span class="an-txt">Sponsors</span><svg class="an-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </nav>
+
+      <form class="ad-card ad-form bz-view" data-bz="info" id="biz-form" novalidate hidden>
+        <p class="muted">Shows in the menu, the footer of every page and the Contact page.</p>
         <div class="ad-grid2">
           <div class="field"><label for="bz-phone">Phone</label><input id="bz-phone" type="tel" maxlength="30" placeholder="(704) 326-1245"></div>
           <div class="field"><label for="bz-email">Email</label><input id="bz-email" type="email" maxlength="120"></div>
@@ -342,14 +351,41 @@
         <h2>Shop hours</h2>
         <p class="muted">Leave a day blank to show it as Closed.</p>
         <div id="bz-hours" class="hours-edit"></div>
-        <h2>Social links</h2>
-        <div class="field"><label for="bz-ig">Instagram</label><input id="bz-ig" type="url" maxlength="300" placeholder="https://instagram.com/…"></div>
-        <div class="field"><label for="bz-tt">TikTok</label><input id="bz-tt" type="url" maxlength="300" placeholder="https://www.tiktok.com/@…"></div>
-        <div class="field"><label for="bz-fb">Facebook</label><input id="bz-fb" type="url" maxlength="300" placeholder="https://www.facebook.com/…"></div>
         <h2>Contact form</h2>
         <div class="field"><label for="bz-form">Web3Forms access key <span class="muted">free at web3forms.com; blank opens the visitor's email app instead</span></label><input id="bz-form" maxlength="80" autocomplete="off"></div>
         <button class="btn orange" type="submit">Save business info</button>
         <p class="form-msg" id="bz-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <form class="ad-card ad-form bz-view" data-bz="socials" id="soc-form" novalidate hidden>
+        <p class="muted">Shows in the menu and the footer. Leave one blank to hide it.</p>
+        <div class="field"><label for="bz-ig">Instagram</label><input id="bz-ig" type="url" maxlength="300" placeholder="https://instagram.com/…"></div>
+        <div class="field"><label for="bz-tt">TikTok</label><input id="bz-tt" type="url" maxlength="300" placeholder="https://www.tiktok.com/@…"></div>
+        <div class="field"><label for="bz-fb">Facebook</label><input id="bz-fb" type="url" maxlength="300" placeholder="https://www.facebook.com/…"></div>
+        <button class="btn orange" type="submit">Save social links</button>
+        <p class="form-msg" id="soc-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <form class="ad-card ad-form bz-view" data-bz="policies" id="pol-form" novalidate hidden>
+        <p class="muted">The Shipping, returns &amp; privacy page. Leave a blank line between paragraphs. Put **two stars** around words to make them bold.</p>
+        <div id="pol-list" class="pol-list"></div>
+        <div class="row-btns"><button class="btn ghost small" type="button" id="pol-add">Add a section</button><a class="btn ghost small" href="/policies" target="_blank" rel="noopener">View the page</a></div>
+        <button class="btn orange" type="submit">Save policies</button>
+        <p class="form-msg" id="pol-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <form class="ad-card ad-form bz-view" data-bz="sponsors" id="sp-form" novalidate hidden>
+        <p class="muted">The logo strip above the footer on every page. Logos show in this order. PNG logos with a see-through background look best.</p>
+        <div id="sp-list" class="sp-list"></div>
+        <div class="sp-add">
+          <h2>Add a sponsor</h2>
+          <div class="field"><label for="sp-url">Website</label><input id="sp-url" type="url" maxlength="300" placeholder="https://…"></div>
+          <div class="field"><label for="sp-name">Name <span class="muted">used when the logo can't load and for screen readers; blank uses the website name</span></label><input id="sp-name" maxlength="80"></div>
+          <label class="switch"><input type="checkbox" id="sp-clear" checked><span>Remove a plain background color from the logo</span></label>
+          <label class="btn ghost small file-btn">Choose logo<input type="file" id="sp-file" accept="image/png,image/jpeg,image/webp"></label>
+        </div>
+        <button class="btn orange" type="submit">Save sponsors</button>
+        <p class="form-msg" id="sp-status" role="status" aria-live="polite"></p>
       </form>
     </section>
 
@@ -623,7 +659,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="assets/data.js?v=20261215r"></script>
 <script src="assets/admin.js?v=20261215n"></script>
-<script src="assets/admin-content.js?v=20261215c"></script>
+<script src="assets/admin-content.js?v=20261215d"></script>
 <script src="assets/admin-analytics.js?v=20261215c"></script>
 <script src="assets/admin-blog.js?v=2"></script>
 <script src="assets/admin-discounts.js?v=20261215c"></script>

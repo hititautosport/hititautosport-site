@@ -244,3 +244,24 @@ section[role="tabpanel"] { display: grid; gap: 18px; }
 .bl-body .post-img figcaption { outline: none; min-height: 1.2em; }
 .bl-body .post-img figcaption:empty::before { content: "Add a caption (optional)"; color: var(--muted); }
 .bl-x { position: absolute; top: 8px; right: 8px; z-index: 2; border: 0; cursor: pointer; padding: 6px 10px; font: 700 .85rem var(--f-body); background: rgba(10,14,17,.8); color: #fff; }
+
+/* ---------- Business tab: section menu, policies, sponsors ---------- */
+.bz-view[hidden], #bz-menu[hidden], #bz-back[hidden], #bz-sub[hidden] { display: none; }
+.row-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.pol-list, .sp-list { display: grid; gap: 12px; }
+.pol-sec { display: grid; gap: 10px; padding: 14px; background: var(--paper-2, rgba(127,127,127,.08)); border: 1px solid var(--line); }
+.pol-sec textarea { min-height: 140px; }
+.pol-acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.sp-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px; background: var(--paper-2, rgba(127,127,127,.08)); border: 1px solid var(--line); }
+.sp-logo { height: 72px; display: grid; place-items: center; padding: 8px; background: #1d2a34; overflow: hidden; }
+.sp-logo img { width: 100%; height: 100%; min-height: 0; object-fit: contain; display: block; }
+.sp-logo span { color: #fff; font-weight: 700; font-size: .85rem; text-align: center; }
+.sp-fields { display: grid; gap: 8px; min-width: 0; }
+.sp-fields input { width: 100%; }
+.sp-acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.sp-add { display: grid; gap: 12px; padding-top: 6px; border-top: 1px solid var(--line); }
+@media (max-width: 620px) {
+  .sp-row { grid-template-columns: 1fr; }
+  .sp-logo { height: 80px; }
+  .sp-acts { justify-content: flex-start; }
+}
