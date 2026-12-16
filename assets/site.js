@@ -501,7 +501,11 @@
   function renderBlog(target, limit) {
     var el = $(target);
     if (!el) return;
-    var posts = (D.blog || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }).slice(0, limit || 999);
+    var bp = C("blogPosts") || {};
+    var posts = (D.blog || []).filter(function (p) { return !(bp[p.slug] && bp[p.slug].on === false); }).map(function (p) {
+      var o = bp[p.slug] || {};
+      return Object.assign({}, p, o.title ? { title: o.title } : {}, o.summary ? { summary: o.summary } : {});
+    }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }).slice(0, limit || 999);
     if (!posts.length) { el.innerHTML = '<div class="empty"><h3>First post coming soon</h3><p>Build notes, install write-ups and test results will show up here.</p></div>'; return; }
     el.innerHTML = "";
     posts.forEach(function (p) {

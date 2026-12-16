@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800;900&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=20261215j">
-<link rel="stylesheet" href="assets/admin.css?v=20261215n">
+<link rel="stylesheet" href="assets/style.css?v=20261215o">
+<link rel="stylesheet" href="assets/admin.css?v=20261215o">
 </head>
 <body class="admin">
 <header class="ad-top">
@@ -54,6 +54,7 @@
     <nav class="ad-tabs" role="tablist" aria-label="Owner sections">
       <button role="tab" type="button" id="tab-parts" aria-controls="panel-parts" aria-selected="true">Parts</button>
       <button role="tab" type="button" id="tab-builds" aria-controls="panel-builds" aria-selected="false">Builds</button>
+      <button role="tab" type="button" id="tab-blog" aria-controls="panel-blog" aria-selected="false">Blog</button>
       <button role="tab" type="button" id="tab-team" aria-controls="panel-team" aria-selected="false">Team</button>
       <button role="tab" type="button" id="tab-pages" aria-controls="panel-pages" aria-selected="false">Pages</button>
       <button role="tab" type="button" id="tab-business" aria-controls="panel-business" aria-selected="false">Business</button>
@@ -550,6 +551,46 @@
     </section>
 
     <!-- Links -->
+    <section role="tabpanel" id="panel-blog" aria-labelledby="tab-blog" hidden>
+      <div id="bl-list-view">
+        <div class="ad-head"><div><h1>Blog</h1><p class="muted">Switch a post off to hide it from the site and Google. Edit fixes the title, summary or the post itself.</p></div></div>
+        <p class="form-msg" id="bl-msg" role="status" aria-live="polite"></p>
+        <div class="bl-list" id="bl-list"></div>
+        <p class="muted bl-note">New posts are still added by Claude. Ask in chat with the text and photos.</p>
+      </div>
+      <div id="bl-edit-view" hidden>
+        <div class="ad-head"><div><button class="linkish" type="button" id="bl-back">Back to all posts</button><h1 id="bl-etitle">Edit post</h1></div>
+          <div class="bl-actions"><a class="btn ghost small" id="bl-view" target="_blank" rel="noopener">View on site</a></div></div>
+        <div class="ad-card">
+          <div class="field"><label for="bl-title">Title</label><input id="bl-title" maxlength="140"></div>
+          <div class="field"><label for="bl-summary">Summary <span class="muted">shows on the post cards, in Google and in link previews</span></label><textarea id="bl-summary" maxlength="320" rows="3"></textarea></div>
+        </div>
+        <div class="ad-card">
+          <h2>Post</h2>
+          <p class="muted">Click into the text to edit it. Photos, charts and the calculator are locked (gray boxes) and stay where they are.</p>
+          <div class="bl-tools" role="toolbar" aria-label="Formatting">
+            <button type="button" data-cmd="bold" aria-label="Bold"><b>B</b></button>
+            <button type="button" data-cmd="italic" aria-label="Italic"><i>I</i></button>
+            <button type="button" data-block="h2">Heading</button>
+            <button type="button" data-block="h3">Subheading</button>
+            <button type="button" data-block="p">Normal text</button>
+            <button type="button" data-cmd="insertUnorderedList">• List</button>
+            <button type="button" data-cmd="insertOrderedList">1. List</button>
+            <button type="button" data-link="1">Link</button>
+            <button type="button" data-cmd="unlink">Remove link</button>
+            <button type="button" data-cmd="undo">Undo</button>
+            <button type="button" data-cmd="redo">Redo</button>
+          </div>
+          <div class="article bl-body" id="bl-body" contenteditable="true" spellcheck="true"></div>
+        </div>
+        <p class="form-msg" id="bl-emsg" role="status" aria-live="polite"></p>
+        <div class="bl-save">
+          <button class="btn orange" type="button" id="bl-save">Save post</button>
+          <button class="btn ghost" type="button" id="bl-restore">Restore original</button>
+        </div>
+      </div>
+    </section>
+
     <section role="tabpanel" id="panel-links" aria-labelledby="tab-links" hidden>
       <div class="ad-head"><div><h1>Orders &amp; links</h1><p class="muted">Where everything else lives.</p></div></div>
       <div class="ad-card ad-links">
@@ -570,6 +611,7 @@
 <script src="assets/admin.js?v=20261215n"></script>
 <script src="assets/admin-content.js?v=20261215c"></script>
 <script src="assets/admin-analytics.js?v=20261215c"></script>
+<script src="assets/admin-blog.js?v=1"></script>
 <script src="assets/admin-discounts.js?v=20261215c"></script>
 </body>
 </html>

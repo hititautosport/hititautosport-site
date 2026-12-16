@@ -16,6 +16,9 @@ export async function onRequestGet(context) {
       .concat((d.parts || []).map((p) => SITE + "/part?id=" + encodeURIComponent(p.id)));
     const extra = urls.map((u) => "  <url><loc>" + xmlEsc(u) + "</loc></url>").join("\n");
     if (extra) xml = xml.replace("</urlset>", extra + "\n</urlset>");
+    // leave out blog posts switched off in /admin > Blog
+    const off = Object.keys((d.content && d.content.blogPosts) || {}).filter((k) => d.content.blogPosts[k] && d.content.blogPosts[k].on === false);
+    off.forEach((slug) => { xml = xml.replace(new RegExp("\\s*<url><loc>" + SITE.replace(/\./g, "\\.") + "/blog-" + slug + "</loc></url>"), ""); });
   } catch (e) {
     // keep the fixed list if the parts can't be loaded
   }

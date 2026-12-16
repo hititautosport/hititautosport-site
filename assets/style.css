@@ -758,3 +758,4 @@ body::after {
 .pp-thumb-3d svg { width: 26px; height: 26px; color: var(--orange); }
 .pp-thumb-3d b { font: 800 .85rem/1 var(--f-display); letter-spacing: .08em; }
 .pp-3d[hidden] { display: none; }
+.post-body { display: contents; }

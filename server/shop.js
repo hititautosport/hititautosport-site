@@ -178,7 +178,7 @@ export function partFromRow(r) {
   };
 }
 
-async function supa(env, path) {
+export async function supa(env, path) {
   const base = env.SUPABASE_URL || SUPABASE_URL;
   const key = env.SUPABASE_KEY || SUPABASE_KEY;
   const res = await fetch(base + "/rest/v1/" + path, { headers: { apikey: key, Accept: "application/json" } });
@@ -194,7 +194,7 @@ export async function loadCatalog(context) {
       const [rows, settingsRows, contentRows] = await Promise.all([
         supa(env, "site_parts?select=*&active=eq.true&order=sort.asc,name.asc"),
         supa(env, "site_settings?select=key,value"),
-        supa(env, "site_content?select=key,value").catch(() => [])
+        supa(env, "site_content?select=key,value&key=not.like.post:*").catch(() => []) // post bodies load only on their own page
       ]);
       const settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
       for (const r of settingsRows) settings[r.key] = { ...(settings[r.key] || {}), ...(r.value || {}) };
