@@ -342,7 +342,7 @@
       row.in_box = $("#pf-box").value.trim();
       row.guide_url = guide;
       var model = $("#pf-model").value.trim();
-      if (model && !/^(https:\/\/\S+|[a-z0-9\/._-]+\.glb)$/i.test(model)) { setMsg(msg, "The 3D model should be a .glb file, like models/lift-plate.glb.", true); $("#pf-model").focus(); return; }
+      if (model && !/^(https:\/\/\S+|[a-z0-9\/._-]+\.glb(\?v=\w+)?)$/i.test(model)) { setMsg(msg, "The 3D model should be a .glb file, like models/lift-plate.glb.", true); $("#pf-model").focus(); return; }
       if (hasModelCol) row.model_url = model;
     }
     if (modeIs("one")) {
