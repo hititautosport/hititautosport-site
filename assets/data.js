@@ -93,7 +93,7 @@ window.HIA = {
       date: "2026-12-11",
       summary: "Going manual on an SN95 changes every brake number. Which calipers work, the 70–75% front bias to aim for, how to set a proportioning valve knee, and a free calculator to run your own combo.",
       tags: ["Brakes", "Manual brakes", "SN95", "Autocross", "Calculator"],
-      image: "images/blog/manual-brakes-hero.jpg"
+      image: "images/blog/manual-brakes-card.jpg"
     },
     {
       slug: "promaster-pentastar-engine-removal",
