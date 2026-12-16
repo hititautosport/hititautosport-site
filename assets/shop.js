@@ -577,31 +577,21 @@
     });
     return mvLoad;
   }
-  function setup3D(root, p, imgs) {
-    var media = $(".pp-media", root), thumbs = $(".pp-thumbs", root), main = $(".pp-main", root);
-    if (!media || !main) return;
-    var btn = document.createElement("button");
-    btn.type = "button"; btn.className = "pp-3d-btn"; btn.setAttribute("aria-pressed", "false");
-    btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M12 12l9-5M12 12v10M12 12L3 7"/></svg><span>View in 3D</span>';
-    media.insertBefore(btn, thumbs);
+  // The 3D stage that sits in the photo spot; the viewer loads the first time it's shown
+  function make3D(main, p) {
     var stage = document.createElement("div");
     stage.className = "pp-3d"; stage.hidden = true;
     main.parentNode.insertBefore(stage, main.nextSibling);
     var made = false;
-    btn.addEventListener("click", function () {
-      var on = stage.hidden;
-      stage.hidden = !on; main.hidden = on;
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-      btn.querySelector("span").textContent = on ? "Back to photos" : "View in 3D";
-      if (on && !made) {
-        made = true;
-        stage.innerHTML = '<p class="pp-3d-load">Loading 3D model…</p>';
-        loadViewer().then(function () {
-          stage.innerHTML = '<model-viewer src="' + esc(p.modelUrl) + '" alt="3D model of ' + esc(p.name) + '" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1500" interaction-prompt="auto" shadow-intensity="1" exposure="1.05" environment-image="neutral" loading="eager"></model-viewer>' +
-            '<p class="pp-3d-tip">Drag to spin, pinch or scroll to zoom.</p>';
-        }).catch(function () { stage.innerHTML = '<p class="pp-3d-load">The 3D viewer couldn\'t load. Try again in a minute.</p>'; made = false; });
-      }
-    });
+    return function open() {
+      if (made) return;
+      made = true;
+      stage.innerHTML = '<p class="pp-3d-load">Loading 3D model…</p>';
+      loadViewer().then(function () {
+        stage.innerHTML = '<model-viewer src="' + esc(p.modelUrl) + '" alt="3D model of ' + esc(p.name) + '" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1500" interaction-prompt="auto" shadow-intensity="1" exposure="1.05" environment-image="neutral" loading="eager"></model-viewer>' +
+          '<p class="pp-3d-tip">Drag to spin, pinch or scroll to zoom.</p>';
+      }).catch(function () { stage.innerHTML = '<p class="pp-3d-load">The 3D viewer couldn\'t load. Try again in a minute.</p>'; made = false; });
+    };
   }
 
   // Breadcrumb trail for Google (Home › Hard Parts › category)
@@ -680,27 +670,42 @@
         "</div>" +
         '<section class="section pp-more" id="pp-more" hidden aria-labelledby="pp-m"><div class="section-head"><h2 id="pp-m"></h2><a id="pp-more-all" href="hard-parts.html">See all</a></div><div class="grid" id="pp-more-grid"></div></section>';
 
-      // photos
+      // photos, with the 3D view always in the second spot
       var main = $(".pp-main", root), thumbs = $(".pp-thumbs", root), shown = 0;
+      var has3D = !!(p.modelUrl && /^(https:\/\/|[a-z0-9\/._-]+\.glb)/i.test(p.modelUrl));
+      var slides = (imgs.length ? imgs : [""]).map(function (src, i) { return { src: src, img: i }; });
+      if (has3D) slides.splice(1, 0, { is3D: true });
+      var open3D = has3D ? make3D(main, p) : null, stage = has3D ? $(".pp-3d", root) : null;
       var lb = imgs.map(function (src, i) { return [src, null, p.name + " photo " + (i + 1)]; });
       function show(i) {
-        shown = i; main.innerHTML = "";
-        var ph = photo(imgs[i] || "", null, p.name, "", PART_PH);
-        if (p.soldOut) ph.insertAdjacentHTML("afterbegin", '<span class="tag dark">Sold out</span>');
-        else if (saleTag(p)) ph.insertAdjacentHTML("afterbegin", '<span class="tag">' + saleTag(p) + "</span>");
-        main.appendChild(ph);
+        var s = slides[i]; shown = i;
+        main.hidden = !!s.is3D;
+        if (stage) stage.hidden = !s.is3D;
+        if (s.is3D) open3D();
+        else {
+          main.innerHTML = "";
+          var ph = photo(s.src || "", null, p.name, "", PART_PH);
+          if (p.soldOut) ph.insertAdjacentHTML("afterbegin", '<span class="tag dark">Sold out</span>');
+          else if (saleTag(p)) ph.insertAdjacentHTML("afterbegin", '<span class="tag">' + saleTag(p) + "</span>");
+          main.appendChild(ph);
+        }
         thumbs.querySelectorAll("button").forEach(function (b, k) { b.setAttribute("aria-pressed", k === i ? "true" : "false"); });
       }
-      if (imgs.length > 1) imgs.forEach(function (src, i) {
+      if (slides.length > 1) slides.forEach(function (s, i) {
         var b = document.createElement("button");
-        b.type = "button"; b.setAttribute("aria-label", "Show photo " + (i + 1));
-        b.appendChild(photo(src, null, p.name));
+        b.type = "button";
+        if (s.is3D) {
+          b.className = "pp-thumb-3d"; b.setAttribute("aria-label", "View in 3D");
+          b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M12 12l9-5M12 12v10M12 12L3 7"/></svg><b>3D</b>';
+        } else {
+          b.setAttribute("aria-label", "Show photo " + (s.img + 1));
+          b.appendChild(photo(s.src, null, p.name, "", PART_PH));
+        }
         b.onclick = function () { show(i); };
         thumbs.appendChild(b);
       });
       show(0);
-      main.addEventListener("click", function () { if (imgs.length && window.HIAlightbox) window.HIAlightbox(lb, shown); });
-      if (p.modelUrl && /^(https:\/\/|[a-z0-9\/._-]+\.glb)/i.test(p.modelUrl)) setup3D(root, p, imgs);
+      main.addEventListener("click", function () { var s = slides[shown]; if (imgs.length && !s.is3D && window.HIAlightbox) window.HIAlightbox(lb, s.img); });
       if (!imgs.length) { main.disabled = true; root.querySelector(".pp-buy").insertAdjacentHTML("beforeend", photoAsk(p.name).replace("ph-contact", "ph-contact show")); }
       if (post && post.image) $(".gc-img", root).appendChild(photo(post.image, null, post.title));
       else { var gi = $(".gc-img", root); if (gi) gi.remove(); }
