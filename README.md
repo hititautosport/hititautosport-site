@@ -20,6 +20,7 @@ Sign in with your Hit It HQ login (hititautosport@gmail.com). From your phone or
 - **Business:** phone, email, town, shop hours, social links and the contact form key.
 - **Shop:** pause all orders with a message, show a banner on every page, set merch shipping.
 - **Discounts:** a timed sale (percent off everything, hard parts or merch, with start/end times and an automatic banner) and as many discount codes as you want (percent off and/or free shipping, minimum order, start/expiry, a private note). Customers type codes in the cart. Sale and code don't stack; each item gets the bigger one. Checkout re-checks both on the server. Needs `supabase/2026-12-discounts.sql` run once.
+- **Fox 2 Edge:** how many people open the beta page, how long they spend (only while they're actually tapping, scrolling or using a calculator), how far down they scroll, which screens and drop-downs they open, devices and where they came from. Needs `supabase/2026-12-f2e-analytics.sql` run once (already done on Hit It HQ).
 - **Links:** Stripe orders, Printify, Cloudflare and Supabase in one place.
 
 Changes show on the site within about a minute. Everything saves to your Hit It HQ Supabase project
@@ -51,7 +52,7 @@ How an order flows:
 
 The Fox 2 Edge app lives at `/f2e-cm3z9ju248/` (for example https://hititautosport.com/f2e-cm3z9ju248/). It isn't linked from any menu or the sitemap, and `_headers` tells search engines not to list it, so only people you send the link to will find it. Anyone with the link can open it, so treat the link like a spare key.
 
-`f2e-cm3z9ju248/index.html` is one self-contained file built from the Fox 2 Edge project. Replace the whole file to update the app. Suggestions go by email in this beta.
+`f2e-cm3z9ju248/index.html` is one self-contained file built from the Fox 2 Edge project. Replace the whole file to update the app. Suggestions go by email in this beta. Usage counts (visits, time, scrolling, screens opened) are anonymous and show in the owner portal's Fox 2 Edge tab; visits from devices where "Don't count my visits" is on aren't counted.
 
 ---
 
