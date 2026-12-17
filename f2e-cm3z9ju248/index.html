@@ -677,6 +677,7 @@ document.addEventListener("click", e => {
   const open = b.getAttribute("aria-expanded") !== "true";
   b.setAttribute("aria-expanded", open); b.nextElementSibling.hidden = !open;
   open ? OPEN.add(b.dataset.bar) : OPEN.delete(b.dataset.bar);
+  if (open && typeof TRK !== "undefined") TRK.action("bar:" + b.dataset.bar);
 });
 const match = (r, q, f) => !q || f.map(x => r[x] || "").join(" ").toLowerCase().includes(q);
 const levelCount = rows => [1,2,3].map(l => `${rows.filter(r => r.l === l).length} at level ${l}`).join(", ");
@@ -1213,6 +1214,51 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tour
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("tour").hidden) tourEnd(); });
 $("tourCard").hidden = !!store.get("mm7904tour");
 
+/* ---------- beta usage counter (website build only, anonymous) ---------- */
+const TRK = (() => {
+  const SB = "https://fwikgcxmdibizkconcok.supabase.co", KEY = "sb_publishable_6SQxrwoYjR0RLzQ6x_KpRw_8TScfGpU";
+  let owner = false; try { owner = localStorage.getItem("hia_owner") === "1"; } catch(e) {}
+  const on = HOSTED && !owner && (/(^|\.)hititautosport\.com$/.test(location.hostname) && !navigator.webdriver || /[?&]f2elogtest\b/.test(location.search));
+  if (!on) return { screen(){}, action(){} };
+  const rid = () => ((window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).slice(0, 36);
+  const keep = (st, k) => { let v = null; try { v = st.getItem(k); } catch(e) {} if (!v) { v = rid(); try { st.setItem(k, v); } catch(e) {} } return v; };
+  const vid = keep(localStorage, "f2e_vid"), sid = keep(sessionStorage, "f2e_sid");
+  const w = window.innerWidth, device = w < 600 ? "phone" : w < 1024 ? "tablet" : "desktop";
+  const send = (event, detail, extra) => { try {
+    fetch(SB + "/rest/v1/f2e_events", { method: "POST", keepalive: true, headers: { apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify(Object.assign({ visitor_id: vid, session_id: sid, event, detail: detail == null ? null : String(detail).slice(0, 60), device }, extra || {})) }).catch(() => {});
+  } catch(e) {} };
+  // one "view" per browser-tab visit
+  let seen = false; try { seen = sessionStorage.getItem("f2e_seen") === "1"; sessionStorage.setItem("f2e_seen", "1"); } catch(e) {}
+  if (!seen) {
+    let ref = ""; try { ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : ""; } catch(e) {}
+    if (ref === location.hostname) ref = "";
+    let utm = ""; try { utm = (new URLSearchParams(location.search).get("utm_source") || "").slice(0, 50); } catch(e) {}
+    send("view", null, { ref_host: ref.slice(0, 100) || null, utm_source: utm || null });
+  }
+  // real use: page showing AND a tap, key or scroll in the last 30 s (or working inside a calculator)
+  let last = Date.now(); const touch = () => { last = Date.now(); };
+  ["pointerdown", "keydown", "wheel", "touchstart", "scroll"].forEach(t => window.addEventListener(t, touch, { passive: true, capture: true }));
+  setInterval(() => {
+    const inCalc = document.activeElement && document.activeElement.tagName === "IFRAME";
+    if (document.visibilityState === "visible" && (Date.now() - last < 30000 || inCalc)) send("beat");
+  }, 20000);
+  // how far down each screen they scroll (25, 50, 75, 100 percent)
+  let cur = "", marks = new Set(), tick = 0;
+  window.addEventListener("scroll", () => { if (tick) return; tick = setTimeout(() => { tick = 0;
+    const de = document.documentElement, room = de.scrollHeight - window.innerHeight; if (room < 80) return;
+    const p = (window.scrollY || de.scrollTop) / room * 100, m = p >= 97 ? 100 : p >= 75 ? 75 : p >= 50 ? 50 : p >= 25 ? 25 : 0;
+    for (const x of [25, 50, 75, 100]) if (m >= x && !marks.has(x)) { marks.add(x); send("scroll", x); }
+  }, 400); }, { passive: true });
+  document.addEventListener("click", e => {
+    if (e.target.closest("button[data-fix]")) send("action", "suggest_fix");
+    const s = e.target.closest("[data-set]"); if (s) send("action", "setting:" + s.dataset.set);
+  }, true);
+  return {
+    screen(v) { if (v === cur) return; cur = v; marks = new Set(); send("screen", v); },
+    action(a) { send("action", a); }
+  };
+})();
 /* ---------- navigation ---------- */
 const VIEWS = {settings: renderSettings, pick: fillPicker, home:null, garage:renderGarage, specs:renderSpecs, calc(){ if (OPEN.has("c4") && !$("bkBox").firstChild) embedCalc("bkBox", "embBrake", "auto"); if (OPEN.has("c5") && !$("rsBox").firstChild) embedCalc("rsBox", "embRear", "fixed"); const w = OPEN.has("c:wif"); $("wfBar").setAttribute("aria-expanded", w); $("wfBar").nextElementSibling.hidden = !w; if (w) renderWheels("wBox2"); fillTrans(); profileTire(); calcTire(); calcRpm(); calcOff(); units("uF"); }, profile:renderProfile};
 function go(v, push = true){
@@ -1224,6 +1270,7 @@ function go(v, push = true){
   document.querySelectorAll(".tabbar button").forEach(b => b.dataset.tab === tabOf ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
   if (VIEWS[v]) VIEWS[v]();
+  TRK.screen(v);
   if (push && location.hash !== "#" + v) { try { history.pushState(null, "", "#" + v); } catch(e) {} }
   window.scrollTo(0, 0);
 }

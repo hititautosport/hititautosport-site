@@ -61,6 +61,7 @@
       <button role="tab" type="button" id="tab-shop" aria-controls="panel-shop" aria-selected="false">Shop</button>
       <button role="tab" type="button" id="tab-discounts" aria-controls="panel-discounts" aria-selected="false">Discounts</button>
       <button role="tab" type="button" id="tab-analytics" aria-controls="panel-analytics" aria-selected="false">Analytics</button>
+      <button role="tab" type="button" id="tab-f2e" aria-controls="panel-f2e" aria-selected="false">Fox 2 Edge</button>
       <button role="tab" type="button" id="tab-links" aria-controls="panel-links" aria-selected="false">Links</button>
     </nav>
 
@@ -586,6 +587,58 @@
 
     </section>
 
+    <!-- Fox 2 Edge beta -->
+    <section role="tabpanel" id="panel-f2e" aria-labelledby="tab-f2e" hidden>
+      <div class="ad-head">
+        <div><h1>Fox 2 Edge</h1><p class="muted">Who opens the beta page and what they do in it. Anonymous: no names, IP addresses or cookies.</p></div>
+        <div class="an-controls">
+          <div class="seg" role="radiogroup" aria-label="Time range">
+            <label><input type="radio" name="f2-range" value="7"> 7 days</label>
+            <label><input type="radio" name="f2-range" value="30" checked> 30 days</label>
+            <label><input type="radio" name="f2-range" value="90"> 90 days</label>
+          </div>
+          <button class="btn ghost small" type="button" id="f2-refresh">Refresh</button>
+        </div>
+      </div>
+      <p class="form-msg" id="f2-msg" role="status" aria-live="polite"></p>
+      <div class="ad-card" id="f2-hint" hidden>
+        <h2>One-time database update needed</h2>
+        <p class="muted">Run <strong>supabase/2026-12-f2e-analytics.sql</strong> once in Supabase (SQL Editor, New query, paste, Run) to turn this on.</p>
+      </div>
+
+      <div class="ad-card">
+        <h2>Beta page</h2>
+        <p class="muted">Hidden link: <a href="/f2e-cm3z9ju248/" target="_blank" rel="noopener">hititautosport.com/f2e-cm3z9ju248/</a>. A visit is one open of the page. Time counts only while the page is showing and they're tapping, scrolling or using a calculator, so a tab left open doesn't add up.</p>
+      </div>
+
+      <div class="an-kpis">
+        <div class="an-kpi"><span>People</span><strong id="f2-visitors">–</strong><small id="f2-returning"></small></div>
+        <div class="an-kpi"><span>Visits</span><strong id="f2-visits">–</strong><small id="f2-bounced"></small></div>
+        <div class="an-kpi"><span>Avg time per visit</span><strong id="f2-avg">–</strong><small id="f2-median"></small></div>
+        <div class="an-kpi"><span>Total time</span><strong id="f2-total">–</strong><small id="f2-longest"></small></div>
+      </div>
+
+      <div class="ad-card">
+        <h2>People per day</h2>
+        <div class="an-days" id="f2-days" role="img" aria-label="People per day"></div>
+        <div class="an-days-lbl"><span id="f2-day0"></span><span id="f2-day1"></span></div>
+      </div>
+
+      <div class="an-grid2">
+        <div class="ad-card"><h2>How long visits last</h2><div id="f2-time"></div></div>
+        <div class="ad-card"><h2>How far down they scroll</h2><p class="muted">Deepest point reached on any screen, per visit.</p><div id="f2-scroll"></div></div>
+        <div class="ad-card"><h2>Screens opened</h2><div id="f2-screens"></div></div>
+        <div class="ad-card"><h2>Drop-downs and buttons used</h2><p class="muted">Counts each person once.</p><div id="f2-actions"></div></div>
+        <div class="ad-card"><h2>Where they came from</h2><div id="f2-sources"></div><h2>Devices</h2><div id="f2-devices"></div></div>
+      </div>
+
+      <div class="ad-card">
+        <h2>Latest visits</h2>
+        <div class="an-table" id="f2-recent"></div>
+        <p class="muted">Your own visits aren't counted on devices where "Don't count my visits" is on (Analytics tab).</p>
+      </div>
+    </section>
+
     <!-- Links -->
     <section role="tabpanel" id="panel-blog" aria-labelledby="tab-blog" hidden>
       <div id="bl-list-view">
@@ -661,6 +714,7 @@
 <script src="assets/admin.js?v=20261215n"></script>
 <script src="assets/admin-content.js?v=20261215d"></script>
 <script src="assets/admin-analytics.js?v=20261215c"></script>
+<script src="assets/admin-f2e.js?v=20261217a"></script>
 <script src="assets/admin-blog.js?v=2"></script>
 <script src="assets/admin-discounts.js?v=20261215c"></script>
 </body>
