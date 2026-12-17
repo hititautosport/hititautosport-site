@@ -265,3 +265,11 @@ section[role="tabpanel"] { display: grid; gap: 18px; }
   .sp-logo { height: 80px; }
   .sp-acts { justify-content: flex-start; }
 }
+
+/* Pull down to refresh */
+body.admin { overscroll-behavior-y: contain; }
+.ptr { position: fixed; top: env(safe-area-inset-top, 0px); left: 50%; margin-left: -90px; width: 180px; z-index: 60; text-align: center;
+  padding: 10px 14px; background: var(--ink, #1d2a34); color: #fff; font-weight: 700; font-size: .95rem; border-bottom: 3px solid var(--orange, #f26a1b);
+  box-shadow: 0 6px 18px rgba(0,0,0,.25); pointer-events: none; }
+.ptr.ready { border-bottom-color: #fff; }
+.ptr[hidden] { display: none; }
