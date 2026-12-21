@@ -36,7 +36,7 @@ const TGT0={
 // Earlier defaults: a stored profile still equal to these was never edited, so it takes the new ones.
 const TGT_OLD={drift:{asLo:70,asHi:85,bandLo:55,bandHi:100,pin:5,rcLo:14,rcHi:16,rsLo:0,rsHi:.08},auto:{asLo:60,asHi:90,bandLo:45,bandHi:105,pin:5,rcLo:11,rcHi:13,rsLo:0,rsHi:.08},road:{asLo:50,asHi:65,bandLo:35,bandHi:80,pin:5,rcLo:10,rcHi:12,rsLo:0,rsHi:.08},drag:{asLo:100,asHi:130,bandLo:85,bandHi:145,pin:4,rcLo:11,rcHi:13,rsLo:0,rsHi:.08}};
 function migTgt(tg){tg=tg||{};for(const u of Object.keys(TGT_OLD)){const s=tg[u];if(!s)continue;const o=TGT_OLD[u],nw=TGT0[u];if(Object.keys(o).every(k=>s[k]===o[k])&&Object.keys(s).every(k=>k in o||s[k]===nw[k]))delete tg[u];else if(Object.keys(s).every(k=>s[k]===nw[k]))delete tg[u]}return tg}
-const CFG0={range:4,band:2,mv:2,mods:{bal:false,guide:true},tgt:{},fact:{},lock:{lsp:1,lspc:1,uya:1,uyc:1,wsp:1,lax:1,uax:1}};
+const CFG0={range:4,band:2,mv:2,mods:{bal:false,guide:true},traits:{},tgt:{},fact:{},lock:{lsp:1,lspc:1,uya:1,uyc:1,wsp:1,lax:1,uax:1}};
 let S=JSON.parse(JSON.stringify(D)),CFG=JSON.parse(JSON.stringify(CFG0));
 const FACT=()=>Object.assign({},FACT0,CFG.fact||{});
 const T=()=>Object.assign({},TGT0[S.use]||TGT0.drift,(CFG.tgt||{})[S.use]||{});
@@ -117,6 +117,27 @@ function evalCar(){
   lslope:k0.la.z-k0.lc.z,ratio:ll>0?lu/ll:NaN};
  const pq=good.reduce((a,b)=>Math.abs(b.pin)>Math.abs(a.pin)?b:a,good[0]||{s:0});M.pinAt=pq.s;
  return M}
+// ----- traits: optional wishes picked on Tune. Each one adds a check on top of the targets. One per group. -----
+const TRAITS=[
+ ['Anti-squat as it compresses',{rise:['Builds','Bite grows as the rear squats: at least 3% more for every inch, through droop and bump.'],drop:['Fades','Hits hard at first, then eases off as the rear squats: at least 3% less for every inch.'],steady:['Stays steady','Changes 15% or less across the travel the car really uses.']}],
+ ['Amount of anti-squat',{more:['More','Aims for the top half of your anti-squat target.'],less:['Less','Aims for the bottom half of your anti-squat target.']}],
+ ['Rear roll center',{rchi:['Higher','Top half of your target. Rotates quicker, less body roll.'],rclo:['Lower','Bottom half of your target. More rear grip, more body roll.']}],
+ ['Rear steer in roll',{under:['A little understeer','Rear follows the front as the body leans. More stable.'],neutral:['Neutral','As close to no rear steer as it can get.']}],
+ ['Driveline',{pinlo:['Less pinion change','Holds pinion change to 60% of your limit.']}]];
+const noRCt=t=>t.rcLo<=0&&t.rcHi>=30;
+function traitChecks(M,t){const on=CFG.traits||{},b=M.bandR,as=x=>{const q=M.rows.find(r=>Math.abs(r.s-x)<1e-6);return q&&q.ok?q.as:NaN},L=[],mid=(a,c)=>(a+c)/2;
+ const up=(as(b)-as(0))/b,dn=(as(0)-as(-b))/b,add=(id,lab,v,lo,hi,u,d,sc,na)=>{if(on[id])L.push({id:'t_'+id,trait:1,lab,v,lo,hi,u,d,sc,na0:na})};
+ add('rise','Trait: anti-squat builds per inch of compression',Math.min(up,dn),3,1e9,'%',1,2);
+ add('drop','Trait: anti-squat fades per inch of compression',Math.min(-up,-dn),3,1e9,'%',1,2);
+ add('steady',`Trait: anti-squat swing within ±${b}″`,M.asMax-M.asMin,-1e9,15,'%',0,4);
+ add('more','Trait: more anti-squat at ride height',M.asRide,mid(t.asLo,t.asHi),t.asHi,'%',0,5);
+ add('less','Trait: less anti-squat at ride height',M.asRide,t.asLo,mid(t.asLo,t.asHi),'%',0,5);
+ add('rchi','Trait: higher roll center',M.rc,mid(t.rcLo,t.rcHi),t.rcHi,'″',1,.5,noRCt(t));
+ add('rclo','Trait: lower roll center',M.rc,t.rcLo,mid(t.rcLo,t.rcHi),'″',1,.5,noRCt(t));
+ add('under','Trait: a little roll understeer',M.rs,Math.max(.02,t.rsLo),Math.max(.06,t.rsHi),'',3,.02);
+ add('neutral','Trait: neutral roll steer',M.rs,-.01,.015,'',3,.01);
+ add('pinlo','Trait: less pinion change',M.pinMax,-1e9,t.pin*.6,'°',1,.5);
+ return L}
 // One list of checks every page reads. req = must pass; info = shown, never scored or counted.
 function checks(M,t){t=t||T();const out=(x,lo,hi)=>!isFinite(x)?99:x<lo?lo-x:x>hi?x-hi:0,noRC=t.rcLo<=0&&t.rcHi>=30;
  const L=[
@@ -132,11 +153,12 @@ function checks(M,t){t=t||T();const out=(x,lo,hi)=>!isFinite(x)?99:x<lo?lo-x:x>h
   {id:'ich',lab:'Arm lines meet, height',v:M.icH,lo:t.ichLo,hi:t.ichHi,u:'″',d:1,sc:1,info:1},
   {id:'ahead',lab:'Arm lines meet ahead of the axle',v:M.gapMin,lo:.1,hi:1e9,u:'°',d:1,sc:.25,yn:1,at:M.behindAt,info:1,warn:1},
   {id:'par',lab:'Arms not within 2° of parallel',v:M.parAt===null?1:0,lo:1,hi:1e9,u:'',d:0,sc:1,yn:1,at:M.parAt,info:1,warn:1},
-  {id:'ratio',lab:'Upper at least 60% of lower length',v:M.ratio*100,lo:60,hi:1e9,u:'%',d:0,sc:5,info:1}];
+  {id:'ratio',lab:'Upper at least 60% of lower length',v:M.ratio*100,lo:60,hi:1e9,u:'%',d:0,sc:5,info:1},...traitChecks(M,t)];
  for(const c of L){if(c.id==='band'){const a=out(c.v[0],c.lo,c.hi),b=out(c.v[1],c.lo,c.hi);c.out=Math.max(a,b);c.ok=c.out===0}else{c.out=out(c.v,c.lo,c.hi);c.ok=c.out===0}
   if((c.id==='rc'&&(!isFinite(M.rc)||noRC))||((c.id==='ahead'||c.id==='par')&&!isFinite(M.gapRide))){c.ok=true;c.out=0;c.na=1}
   // meeting-point distance is meaningless when the arms are near parallel
   if(c.id==='icl'&&(M.par||!isFinite(M.icL))){c.ok=true;c.out=0;c.na=1}
+  if(c.na0){c.ok=true;c.out=0;c.na=1}
   if(c.id==='ratio'&&S.loc==='ta'){c.ok=true;c.na=1}
   if(M.bindAt!==null&&c.id==='pos'){c.ok=false;c.out=Math.max(c.out,5*c.sc)}}
  return L}
@@ -157,7 +179,7 @@ const LOWK=['lax','laz','lcx','lcz','lsp','lspc'];
 function score(M,base,keys){const t=T();let e=0;
  for(const c of checks(M,t)){if(c.info)continue;const mg=c.req?(c.id==='pin'?.25:2*c.sc):c.lo>-1e8&&c.hi<1e8?Math.min(.06*(c.hi-c.lo),.2*c.sc):.2*c.sc;
   const vs=Array.isArray(c.v)?c.v:[c.v];let d=0;for(const x of vs){if(c.na)continue;const lo=c.lo>-1e8?c.lo+mg:c.lo,hi=c.hi<1e8?c.hi-mg:c.hi;d=Math.max(d,!isFinite(x)?25*c.sc:x<lo?lo-x:x>hi?x-hi:0)}
-  e+=(c.req?30:1)*(d/c.sc)**2+(c.ok?0:c.req?3:.3)}
+  e+=(c.req?REQW:c.trait?6:1)*(d/c.sc)**2+(c.ok?0:c.req?3:c.trait?2:.3)}
  if(isFinite(M.asRide))e+=.02*((M.asRide-(t.asLo+t.asHi)/2)/5)**2;
  if(base&&keys)for(const k of keys)e+=(LOWK.includes(k)?.2:.05)*((S[k]-base[k])/CFG.mv)**2;
  if(S.loc!=='ta'&&S.uaz-S.laz<5)e+=40*(5-(S.uaz-S.laz))**2;for(const k of['laz','lcz','uaz','ucz','phCz','phAz'])if(S[k]<3)e+=40*(3-S[k])**2;
@@ -179,8 +201,15 @@ function psearch(keys,start,base,iters){return withS(cp(start),()=>{const mv=CFG
   if(!imp&&keys.length>1)pair:for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++)for(const di of[1,-1])for(const dj of[1,-1]){const ki=keys[i],kj=keys[j],[li,hi_]=lim(ki),[lj,hj]=lim(kj),oi=S[ki],oj=S[kj];S[ki]=Math.min(hi_,Math.max(li,oi+di*st[i]));S[kj]=Math.min(hj,Math.max(lj,oj+dj*st[j]));const s2=scoreNow(base,keys);if(s2<best-1e-9){best=s2;imp=true;break pair}S[ki]=oi;S[kj]=oj}
   if(!imp){let done=true;for(let i=0;i<st.length;i++){st[i]/=2;if(st[i]>.03)done=false}if(done)break}}
  return{S:cp(S),score:best}})}
-let AUTO_STARTS=12;
-async function autoFix(prog){prog=prog||(()=>{});const tick=()=>new Promise(r=>setTimeout(r,0));
+let AUTO_STARTS=12,REQW=30;
+// Traits never cost a required check: if a trait search ends with one failing, search again with required
+// checks weighted harder, then without the traits, and keep the first result that passes.
+async function autoFix(prog){const safe=r=>r.c1.every(c=>!c.req||c.ok),r=await autoSearch(prog);
+ if(!Object.keys(CFG.traits||{}).length||safe(r))return r;
+ REQW=600;let r2;try{r2=await autoSearch(prog)}finally{REQW=30}if(safe(r2))return r2;
+ const tr=CFG.traits;let r3;CFG.traits={};try{r3=await autoSearch(prog)}finally{CFG.traits=tr}
+ r3.c0=checks(r3.M0);r3.c1=checks(r3.M1);if(!safe(r3))return r;r3.dropped=true;return r3}
+async function autoSearch(prog){prog=prog||(()=>{});const tick=()=>new Promise(r=>setTimeout(r,0));
  const base=cp(S),free=VARS().map(v=>v[0]).filter(k=>!CFG.lock[k]),ev=o=>withS(cp(o),()=>evalCar()),met=o=>allOk(checks(ev(o)));
  const bad=o=>withS(cp(o),()=>scoreNow()),moved=o=>free.filter(k=>Math.abs(o[k]-base[k])>1e-6);
  let cur={S:base,score:bad(base)},chosen=[];
@@ -212,13 +241,14 @@ async function autoFix(prog){prog=prog||(()=>{});const tick=()=>new Promise(r=>s
  const M0=ev(base),M1=ev(cur.S);return{base,S:cur.S,keys:chosen,M0,M1,c0:checks(M0),c1:checks(M1)}}
 
 // ----- why targets can't all be met -----
-function conflicts(c){const bad=c.filter(x=>!x.ok).map(x=>x.id),o=[],has=k=>bad.includes(k);
+function conflicts(c){const tr=c.filter(x=>x.trait&&!x.ok).map(x=>x.lab.replace('Trait: ',''));const bad=c.filter(x=>!x.ok).map(x=>x.id),o=[],has=k=>bad.includes(k);
  if(has('pin'))o.push('Pinion change is about 57 × travel ÷ how far ahead the arm lines meet. To cut it, the lines need to meet farther ahead, which takes arms closer to parallel or longer arms.');
  if(has('icl'))o.push('Where the arm lines meet is set by the arm angles. Moving it changes anti-squat too unless the height moves with it: height needed ≈ target anti-squat × CG height ÷ wheelbase × distance ahead.');
  if(has('ll'))o.push('Lower arm angle sets most of the roll steer. Getting anti-squat from the lowers buys roll oversteer; set the lowers level to about 1″ uphill toward the axle, then tune anti-squat with the upper.');
  if(has('band'))o.push('Anti-squat changes a lot through travel because the meeting point moves as the arms swing. Longer arms move it less.');
  if(has('rc'))o.push(S.loc==='ph'||S.loc==='p3'?'Roll center is set by the panhard bar height. Move both of its bolts.':S.loc==='f4'?'On the factory 4-link, roll center comes from where the upper arms point. Their height and angle also move anti-squat, so the two trade off.':'Roll center follows the wishbone point height. Moving it also changes anti-squat, so the two trade off.');
  if(has('rs'))o.push('Roll steer comes from the lower arm angle (and the upper/wishbone on some setups). Front bolt lower than the rear gives roll understeer.');
+ if(tr.length)o.push(`Couldn't get this trait along with everything else: ${tr.join(', ')}. Unlock more bolts, raise how far a bolt can move, or drop a trait.`);
  return o}
 if(typeof module!=='undefined')module.exports={get S(){return S},set S(v){S=v},get CFG(){return CFG},set CFG(v){CFG=v},D,FACT0,EX,calc,evalCar,checks,bestMoves,autoFix,withS,cp,len3,setV,getV,score,conflicts,T};
 // ===== UI =====
@@ -235,7 +265,7 @@ let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;
 // ----- load + migrate -----
 function fixCfg(c){c.mods=Object.assign({},c.mods||{},{bal:false});c.tgt=migTgt(c.tgt||{});if(!(c.tgtv>=2)){delete c.tgt.drift;c.tgtv=2}return c}
 (function load(){
- const c=ls.get('sar.cfg');if(c){fixCfg(c);CFG=Object.assign(cp(CFG0),c);CFG.mods=Object.assign({},CFG0.mods,c.mods||{});CFG.tgt=c.tgt||{};CFG.lock=c.lock||cp(CFG0.lock)}
+ const c=ls.get('sar.cfg');if(c){fixCfg(c);CFG=Object.assign(cp(CFG0),c);CFG.mods=Object.assign({},CFG0.mods,c.mods||{});CFG.tgt=c.tgt||{};CFG.traits=c.traits||{};CFG.lock=c.lock||cp(CFG0.lock)}
  let car=ls.get('sar.car');
  if(!car){const old=ls.get('fl5.cur');if(old&&typeof old==='object'){car={};for(const k in D)if(k in old)car[k]=old[k];car.name='My car'}
   const os=ls.get('fl5.saves');if(Array.isArray(os)&&!ls.get('sar.saves'))ls.set('sar.saves',os.filter(s=>s&&s.name&&s.S).map(s=>({name:s.name,S:Object.assign({},D,s.S)})))}
@@ -525,7 +555,7 @@ function buildHTML(){const B=Object.assign(cp(D),BASE),rows=[];
  <p class="note" style="font-size:13px">Heights are floor to bolt center at ride height. Fore-aft is from the axle center, ahead is plus. After moving bolts, reset pinion angle and check clearance at full bump, droop and roll.</p>
  <div class="row" style="margin-top:10px"><button type="button" class="btn sm pri grow" data-act="savesetup">Add this setup</button><button type="button" class="btn sm ghost grow" data-act="tobase">Back to measured</button></div></section>${posHTML()}`}
 function posHTML(){const B=Object.assign(cp(D),BASE),keys=[...VARS().map(v=>v[0]),...(S.loc==='ph'||S.loc==='p3'||S.loc==='ta'?['phLen','phY']:[]),'R','wb','hcg'];
- return`<details class="card" ${op('pos')}><summary>Where every mount sits now</summary><p class="note">The full setup. Blue = changed from the measured car.</p><table class="tbl"><tbody>${keys.map(k=>{const ch=Math.abs((+B[k])-(+S[k]))>1e-6;return`<tr><td>${XN[k]||vname(k)}</td><td class="${ch?'ok':''}">${frac(S[k])}</td></tr>`}).join('')}<tr><td>Lower arm, bolt to bolt</td><td>${frac(len3('l'))}</td></tr><tr><td>${S.loc==='ta'?'Torque arm, axle center to mount':NM().w?'Wishbone leg, joint to joint':LOCS[S.loc].up.replace(/s$/,'')+', bolt to bolt'}</td><td>${frac(len3('u'))}</td></tr></tbody></table></details>`}
+ return`<details class="card" ${op('pos')}><summary>Where every mount sits now</summary><p class="note">The full setup. Orange = changed from the measured car.</p><table class="tbl"><tbody>${keys.map(k=>{const ch=Math.abs((+B[k])-(+S[k]))>1e-6;return`<tr><td>${XN[k]||vname(k)}</td><td class="${ch?'ok':''}">${frac(S[k])}</td></tr>`}).join('')}<tr><td>Lower arm, bolt to bolt</td><td>${frac(len3('l'))}</td></tr><tr><td>${S.loc==='ta'?'Torque arm, axle center to mount':NM().w?'Wishbone leg, joint to joint':LOCS[S.loc].up.replace(/s$/,'')+', bolt to bolt'}</td><td>${frac(len3('u'))}</td></tr></tbody></table></details>`}
 function pReport(){const M=evalCar(),ch=checks(M),soft=ch.filter(c=>!c.info&&!c.na&&(!c.req||c.id==='pin')),met=soft.filter(c=>c.ok).length,safe=ch.filter(c=>c.id==='pos'||c.id==='bind').every(c=>c.ok),rat=ch.find(c=>c.id==='ratio');
  return`<div class="stage">${v3d()?'<div class="r3d-host" data-where="report"></div>':''}<div class="fig" id="fig"${v3d()?' hidden':''}><svg id="sv" role="img" aria-label="Side view of the rear suspension"></svg><div class="ro" id="ro"></div></div>
  <div class="trav"><label for="tv" style="font-size:14px;color:#ced4d9">Travel</label><input type="range" id="tv" min="${-CFG.range}" max="${CFG.range}" step=".125" value="${UI.travel}"><output id="tvo"></output></div>
@@ -580,7 +610,7 @@ function sensHTML(id){const L=SENS[id];if(!L)return'';const base=cp(S),M0=evalCa
  return L.map(([lab,get,dd,u,bad])=>{const b0=get(M0),bd0=bad(M0,t);
   const rr=rows.map(r=>({...r,e:r.v.map(x=>({d:x.d,dv:get(x.M)-b0,better:bad(x.M,t)<bd0-1e-9,worse:bad(x.M,t)>bd0+1e-9,ok:isFinite(get(x.M))}))})).filter(r=>r.e.some(x=>x.ok&&Math.abs(x.dv)>=Math.pow(10,-dd)/2)).sort((a,b)=>Math.max(...b.e.map(x=>Math.abs(x.dv)||0))-Math.max(...a.e.map(x=>Math.abs(x.dv)||0))).slice(0,8);
   if(!rr.length)return`<div class="sec"><h4>${lab}: what moves it on this car</h4><p>None of the bolts move it noticeably.</p></div>`;
-  return`<div class="sec"><h4>${lab}: what moves it on this car</h4><p class="note" style="margin:0">Each bolt moved ½″ by itself, from your current numbers (${f(b0,dd)}${u}). Blue = toward the target, red = away.</p>
+  return`<div class="sec"><h4>${lab}: what moves it on this car</h4><p class="note" style="margin:0">Each bolt moved ½″ by itself, from your current numbers (${f(b0,dd)}${u}). Orange = toward the target, red = away.</p>
   <table class="tbl"><tbody>${rr.map(r=>`<tr><td>${r.l}${CFG.lock[r.k]?' <small style="color:#838f97">(locked in Tune)</small>':''}</td>${r.e.map(x=>`<td class="${x.better?'ok':x.worse?'no':''}" style="white-space:nowrap">${x.ok?fs(x.dv,dd)+u:'binds'}<br><small style="color:#afb9c0;font-weight:500">${dirW(r.k,x.d)} ½″</small></td>`).join('')}</tr>`).join('')}</tbody></table></div>`}).join('')}
 function sheetHTML(id){const M=evalCar(),t=T(),ch=checks(M),g=k=>ch.find(c=>c.id===k),X=TXT[id],r=CFG.range,u=v=>X.use&&X.use[S.use]?`<div class="sec"><h4>For ${USES[S.use][0].toLowerCase()}</h4><p>${X.use[S.use]}</p></div>`:'';
  const tblR=(key,d,unit)=>`<table class="tbl"><thead><tr><th>Travel</th><th>Value</th></tr></thead><tbody>${[...new Set([-r,-2,-1,0,1,2,r])].filter(s=>Math.abs(s)<=r).sort((a,b)=>a-b).map(s=>{const q=M.rows.find(x=>Math.abs(x.s-s)<1e-6);return`<tr><td>${s<0?frac(-s)+' droop':s>0?frac(s)+' bump':'Ride height'}</td><td>${q&&q.ok?f(q[key],d)+unit:'binds'}</td></tr>`}).join('')}</tbody></table>`;
@@ -614,6 +644,8 @@ function effChips(M0,M1){const o=[],add=(lab,a,b,d,u,better)=>{if(Math.abs(a-b)<
  add('Roll steer',M0.rs,M1.rs,3,'',dist(M1.rs,t.rsLo,t.rsHi)<dist(M0.rs,t.rsLo,t.rsHi)?true:dist(M1.rs,t.rsLo,t.rsHi)>dist(M0.rs,t.rsLo,t.rsHi)?false:null);
  return o.join('')}
 function moveText(k,d){const z=/z$/.test(k),x=/x$/.test(k)||/^(lsp|lspc|uya|uyc|wsp)$/.test(k);const dir=/^(lsp|lspc|uya|uyc|wsp)$/.test(k)?(d>0?'Wider by ':'Narrower by '):z?(d>0?'Raise ':'Lower '):(d>0?'Forward ':'Back ');return dir+frac(Math.abs(d))}
+function traitHTML(){const on=CFG.traits;
+ return`<section class="card" id="traits"><h3>Traits you want</h3><p>Optional. Tap any you'd like and Auto fix aims for them on top of your targets. A trait can cost you one of the softer targets, never a required safety check. Tap again to clear.</p>${TRAITS.filter(([n])=>n!=='Rear roll center'||!noRCt(T())).map(([n,g])=>`<div class="sec"><h4>${n}</h4><div class="locks">${Object.entries(g).map(([k,v])=>`<button type="button" class="lock" data-trait="${k}" aria-pressed="${!!on[k]}">${v[0]}</button>`).join('')}</div>${Object.entries(g).filter(([k])=>on[k]).map(([,v])=>`<p class="note" style="font-size:14px">${v[1]}</p>`).join('')}</div>`).join('')}</section>`}
 function pTune(){const M=evalCar(),ch=checks(M),bad=ch.filter(c=>!c.ok&&!c.info),free=VARS();
  if(!moves&&!busy)moves=bestMoves();
  const groups=[['Lower arms',free.filter(v=>v[0][0]==='l')],[NM().up,free.filter(v=>v[0][0]==='u'||v[0]==='wsp')],['Panhard bar',free.filter(v=>v[0].startsWith('ph'))]].filter(g=>g[1].length);
@@ -622,8 +654,9 @@ function pTune(){const M=evalCar(),ch=checks(M),bad=ch.filter(c=>!c.ok&&!c.info)
  <div class="fields">${rangeSeg()}<div class="fld"><label>How far a bolt can move</label><div class="seg">${[1,2,3,4].map(v=>`<button type="button" data-mv="${v}" aria-pressed="${CFG.mv===v}">${v}″</button>`).join('')}</div></div></div></section>
  ${(()=>{const B=Object.assign(cp(D),BASE),n=GK.filter(k=>k!=='loc'&&k!=='phSide'&&isFinite(+B[k])&&Math.abs(+B[k]-(+S[k]))>1e-6).length;return n?`<div class="row" style="justify-content:space-between"><span class="note" style="margin:0"><b>${n}</b> mount${n>1?'s':''} changed from the measured car.</span><button type="button" class="btn sm" data-go="report">See build list →</button></div>`:''})()}
  ${hist.length?`<div class="okbox"><b>${hist.length} change${hist.length>1?'s':''} made.</b> Save it as a setup on ${esc(S.name||'this car')} so you can come back to it.<button type="button" class="btn pri wide" style="margin-top:10px" data-act="savesetup">Save this setup</button></div>`:''}
- <details class="card" ${op('locks')}><summary>What can you move?</summary><p class="note">Blue = free to move. Tap to lock anything you can't change.</p>${groups.map(([n,vs])=>`<div class="sec"><h4>${n}</h4><div class="locks">${vs.map(([k,l])=>`<button type="button" class="lock" data-lock="${k}" aria-pressed="${!CFG.lock[k]}">${l.replace(/^(Lower arm|Lower arms|Upper arms|Third link|Wishbone|Panhard) /,'').replace(/^./,c=>c.toUpperCase())}</button>`).join('')}</div></div>`).join('')}</details>
- <section class="card"><h3>Auto fix</h3><p>Searches for the fewest bolt moves that meet every target, within the move limit.</p><div id="autobox">${autoHTML()}</div></section>
+ <details class="card" ${op('locks')}><summary>What can you move?</summary><p class="note">Orange = free to move. Tap to lock anything you can't change.</p>${groups.map(([n,vs])=>`<div class="sec"><h4>${n}</h4><div class="locks">${vs.map(([k,l])=>`<button type="button" class="lock" data-lock="${k}" aria-pressed="${!CFG.lock[k]}">${l.replace(/^(Lower arm|Lower arms|Upper arms|Third link|Wishbone|Panhard) /,'').replace(/^./,c=>c.toUpperCase())}</button>`).join('')}</div></div>`).join('')}</details>
+ ${traitHTML()}
+ <section class="card"><h3>Auto fix</h3><p>Searches for the fewest bolt moves that meet every target${Object.keys(CFG.traits).length?' and the traits you picked':''}, within the move limit.</p><div id="autobox">${autoHTML()}</div></section>
  <section class="card"><h3>Best single moves</h3><p>Ranked by how much closer they get you. Apply one, and the list updates.</p>
  <div class="fields" id="moves">${busy?'':moves.length?moves.slice(0,6).map((m,i)=>{const M1=withS(m.S,()=>evalCar()),c1=checks(M1),fx=ch.filter((c,j)=>!c.ok&&c1[j].ok).map(c=>c.lab),br=ch.filter((c,j)=>c.ok&&!c1[j].ok).map(c=>c.lab);return`<div class="move"><div><b>${vname(m.k)}</b><div class="note" style="margin:2px 0 0">${moveText(m.k,m.d)} (${frac(S[m.k])} → ${frac(m.S[m.k])})</div>${fx.length?`<div style="font-size:14px;color:#a8d4ff;margin-top:4px">✓ Fixes: ${fx.join(', ')}</div>`:''}${br.length?`<div style="font-size:14px;color:#ffb3b5;margin-top:2px">✕ New problem: ${br.join(', ')}</div>`:''}${!fx.length&&!br.length?'<div style="font-size:14px;color:#afb9c0;margin-top:4px">Gets closer, doesn\'t fully fix anything yet</div>':''}</div><button type="button" class="btn sm pri" data-apply="${i}">Apply</button><div class="eff">${effChips(M,M1)}</div></div>`}).join(''):'<p class="note">No single move helps with what\'s free to move. Unlock more, raise the move limit, or try Auto fix.</p>'}</div>
  ${hist.length?`<div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-act="undo">Undo last</button><button type="button" class="btn sm ghost" data-act="undoall">Undo all ${hist.length}</button></div>`:''}</section>
@@ -632,7 +665,7 @@ function pTune(){const M=evalCar(),ch=checks(M),bad=ch.filter(c=>!c.ok&&!c.info)
 function autoHTML(){if(busy)return`<div class="busy"><span class="spin"></span><span id="prog">Searching…</span></div>`;if(!auto)return`<button type="button" class="btn pri wide" data-act="auto" style="margin-top:10px">Run auto fix</button>`;
  const a=auto,ok=allOk(a.c1),rows=a.c0.map((c,i)=>{const d=a.c1[i];if(c.info)return'';fv=x=>x.na?'n/a':x.yn?(x.ok?'Yes':'No'):Array.isArray(x.v)?f(x.v[0],x.d)+'–'+f(x.v[1],x.d)+x.u:f(x.v,x.d)+x.u;return`<tr><td>${c.lab}</td><td class="${c.ok?'ok':'no'}">${fv(c)}</td><td class="${d.ok?'ok':'no'}">${fv(d)}</td></tr>`}).join('');
  const cf=ok?[]:conflicts(a.c1);
- return`<div class="${ok?'okbox':'warnbox'}" style="margin-top:10px">${!a.keys.length?(allOk(a.c0)?'Already on target. Nothing to change.':'No change helped. Unlock more, raise the move limit, or loosen the targets in Settings.'):ok?`Every target met with ${a.keys.length} change${a.keys.length>1?'s':''}.`:`Closest it can get with ${a.keys.length} change${a.keys.length>1?'s':''}.${a.c1.some(c=>c.req&&!c.ok)?' <b>A required check still fails. Don\'t build this.</b>':''}`}</div>
+ return`<div class="${ok?'okbox':'warnbox'}" style="margin-top:10px">${!a.keys.length?(allOk(a.c0)?'Already on target. Nothing to change.':'No change helped. Unlock more, raise the move limit, or loosen the targets in Settings.'):ok?`Every target${a.c1.some(c=>c.trait)?' and trait':''} met with ${a.keys.length} change${a.keys.length>1?'s':''}.`:`Closest it can get with ${a.keys.length} change${a.keys.length>1?'s':''}.${a.c1.some(c=>c.req&&!c.ok)?' <b>A required check still fails. Don\'t build this.</b>':''}${a.dropped?' Chasing the traits you picked would have failed a required check, so these moves go for your targets only.':''}`}</div>
  ${a.keys.length?`<table class="tbl"><thead><tr><th>Move</th><th>Now</th><th>New</th></tr></thead><tbody>${a.keys.map(k=>`<tr><td>${vname(k)}<br><small style="color:#ff9a5c">${moveText(k,a.S[k]-a.base[k])}</small></td><td>${frac(a.base[k])}</td><td><b>${frac(a.S[k])}</b></td></tr>`).join('')}</tbody></table>`:''}
  <table class="tbl"><thead><tr><th>Check</th><th>Now</th><th>After</th></tr></thead><tbody>${rows}</tbody></table>
  ${cf.length?`<div class="sec"><h4>Why it can't hit everything</h4><ul>${cf.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
@@ -681,6 +714,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-clo
  if(d.band){CFG.band=+d.band;saveCfg();moves=null;auto=null;render();return}
  if(d.range){CFG.range=+d.range;UI.travel=Math.max(-CFG.range,Math.min(CFG.range,UI.travel));saveCfg();moves=null;auto=null;render();return}
  if(d.mv){CFG.mv=+d.mv;saveCfg();moves=null;auto=null;render();return}
+ if(d.trait){if(busy)return toast("Auto fix is still searching");const g=TRAITS.find(x=>d.trait in x[1])[1],was=CFG.traits[d.trait];for(const k in g)delete CFG.traits[k];if(!was)CFG.traits[d.trait]=1;saveCfg();moves=null;auto=null;render();return}
  if(d.lock){if(CFG.lock[d.lock])delete CFG.lock[d.lock];else CFG.lock[d.lock]=1;saveCfg();moves=null;auto=null;render();return}
  if(d.mod){CFG.mods[d.mod]=!CFG.mods[d.mod];saveCfg();render();return}
  if(d.sym!==undefined){sym=sym===+d.sym?null:+d.sym;render();return}
@@ -807,7 +841,7 @@ function txtExport(){const R=repData(),L=[],pad=(s,n)=>{s=asc(s);return s.length
  L.push('',`SAVED SETUPS (${R.setups.length})`);if(R.setups.length)for(const[a,b,c]of R.setups)L.push('  - '+asc(a)+' ('+b+'): '+asc(c));else L.push('  None.');
  L.push('',`TARGETS (${R.use} profile)`);for(const[a,b]of R.tg)L.push('  '+pad(a,38)+asc(b));
  L.push('','Estimates only. Check clearance at full bump, droop and roll, and test before you race.','Free tool from Hit It Autosport - hititautosport.com','',DATA_MARK,DATA_TAG);
- const data={app:'hia-rear-calc',v:1,at:Date.now(),car:S,base:BASE,cfg:{range:CFG.range,band:CFG.band,mv:CFG.mv,mods:{guide:!!CFG.mods.guide},tgt:CFG.tgt||{},fact:CFG.fact||{},lock:CFG.lock||{},tgtv:CFG.tgtv||2},saves:ls.get('sar.saves')||[]};
+ const data={app:'hia-rear-calc',v:1,at:Date.now(),car:S,base:BASE,cfg:{range:CFG.range,band:CFG.band,mv:CFG.mv,mods:{guide:!!CFG.mods.guide},traits:CFG.traits||{},tgt:CFG.tgt||{},fact:CFG.fact||{},lock:CFG.lock||{},tgtv:CFG.tgtv||2},saves:ls.get('sar.saves')||[]};
  L.push(JSON.stringify(data));return L.join('\r\n')+'\r\n'}
 
 // ----- import: read the DATA block, keep only numbers and names we know -----
@@ -821,6 +855,7 @@ function applyImport(o){const car=cleanCar(o.car),base=Object.assign(cleanCar(o.
  const c=o.cfg||{},cfg=cp(CFG0);if([2,3,4,5].includes(c.range))cfg.range=c.range;if([1,1.5,2,2.5,3].includes(c.band))cfg.band=c.band;if([1,2,3,4].includes(c.mv))cfg.mv=c.mv;
  cfg.mods={bal:false,guide:c.mods?c.mods.guide!==false:true};cfg.tgtv=2;
  cfg.tgt={};for(const u of Object.keys(USES)){const x=(c.tgt||{})[u];if(!x||typeof x!=='object')continue;const y={};for(const[k]of TF)if(numOK(x[k]))y[k]=x[k];if(Object.keys(y).length)cfg.tgt[u]=y}
+ cfg.traits={};for(const[,g]of TRAITS){const k=Object.keys(g).find(k=>(c.traits||{})[k]);if(k)cfg.traits[k]=1}
  cfg.fact={};for(const[k]of FF)if(numOK((c.fact||{})[k]))cfg.fact[k]=c.fact[k];
  if(c.lock&&typeof c.lock==='object'){cfg.lock={};for(const v of VARS().map(x=>x[0]).concat(Object.keys(CFG0.lock)))if(c.lock[v])cfg.lock[v]=1}
  const sv=(Array.isArray(o.saves)?o.saves:[]).slice(0,20).filter(s=>s&&typeof s.name==='string').map(s=>({name:s.name.slice(0,60),at:numOK(s.at/1e9)?s.at:Date.now(),S:cleanCar(Object.assign({},s.S,{name:s.name})),setups:(Array.isArray(s.setups)?s.setups:[]).slice(0,100).filter(x=>x&&typeof x.name==='string').map(x=>({name:x.name.slice(0,60),at:numOK(x.at/1e9)?x.at:Date.now(),S:cleanCar(x.S)}))}));
