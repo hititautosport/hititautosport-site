@@ -11,7 +11,7 @@ let renderer=null;
 try{if(!H)throw 0;renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){renderer=null}
 if(!renderer){window.HIA3D=false;if(H)H.render()}else{
 const R2D=180/Math.PI,frac=v=>H.frac(v),LOCS=H.LOCS;
-let S=Object.assign({},H.preview||H.S);
+let S=Object.assign({},H.S);
 const calc=s=>H.withS(S,()=>H.calc(s)),phb=s=>H.withS(S,()=>H.phb(s));
 const TG=(()=>{const t=H.withS(S,()=>H.T());return{asLo:t.asLo,asHi:t.asHi,rcLo:t.rcLo,rcHi:t.rcHi,pin:t.pin}})();
 const st={sL:0,sR:0,look:'real',view:'iso',edges:true,wheels:true,lines:true,floor:true,sel:null,anchor:1};
@@ -61,7 +61,6 @@ const wrap=document.createElement('div');wrap.className='r3d';
 wrap.innerHTML=`<div class="r3d-stage" aria-label="3D view of the rear suspension">
  <div class="bar views" role="group" aria-label="View"><button type="button" data-view="iso" aria-pressed="true">Iso</button><button type="button" data-view="side" aria-pressed="false">Side</button><button type="button" data-view="rear" aria-pressed="false">Rear</button><button type="button" data-view="top" aria-pressed="false">Top</button></div>
  <div class="bar look" role="group" aria-label="Look"><button type="button" data-look="real" aria-pressed="true">Materials</button><button type="button" data-look="part" aria-pressed="false">Part colors</button></div>
- <div class="badge" id="r3badge" hidden>Auto fix preview · tap Apply to keep it</div>
  <div class="as" id="r3as"></div>
  <div class="tip" id="r3tip" hidden></div><div id="r3tags"></div>
  <div class="hint" id="r3hint">Drag a yellow hand · double-tap one to lock it · slide the arc knob to roll</div>
@@ -414,16 +413,14 @@ const sigOf=o=>GEOK.map(k=>o[k]).join('|');
 function toCalc(){if(syncing||!attached||attached.dataset.where!=='report')return;syncing=true;try{H.setTravel((st.sL+st.sR)/2)}finally{syncing=false}}
 function sync(){const host=document.querySelector('.r3d-host');
  if(!host){if(wrap.parentNode)wrap.remove();attached=null;return}
- const pv=host.dataset.where==='tune'?H.preview:null,src=pv||H.S,sg=sigOf(src)+(pv?'|preview':'');
+ const src=H.S,sg=sigOf(src);
  if(wrap.parentNode!==host){host.appendChild(wrap);attached=host}
- $('badge').hidden=!pv;
  const w=host.dataset.where,moveTab=w!==where;where=w;
  if(sg!==sig){sig=sg;S=Object.assign({},src);const t=H.withS(S,()=>H.T());Object.assign(TG,{asLo:t.asLo,asHi:t.asHi,rcLo:t.rcLo,rcHi:t.rcHi,pin:t.pin});
   if(moveTab){clearLocks();st.sL=st.sR=w==='report'?H.travel:0}st.anchor=1;anchorT=1;ride=null;K=null;build()}
  else if(moveTab){clearLocks();st.sL=st.sR=w==='report'?H.travel:0;st.anchor=1;update()}
  resize();if(!moved)goView(st.view,true);dirty=true}
 document.addEventListener('rearcalc:render',sync);
-let editT=0;document.addEventListener('rearcalc:edit',()=>{clearTimeout(editT);editT=setTimeout(sync,150)});
 document.addEventListener('rearcalc:travel',e=>{if(syncing||!K||!attached)return;const h=+e.detail,c=(st.sL+st.sR)/2;if(Math.abs(h-c)<1e-6)return;
  syncing=true;try{st.anchor=1;moveAxle(h-c,{sL:st.sL,sR:st.sR})}finally{syncing=false}});
 requestAnimationFrame(loop);sync();window.HIA3D=true;
