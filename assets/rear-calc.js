@@ -488,14 +488,17 @@ const SPK={lsp:'l',lspc:'l',uya:'u',uyc:'u',wsp:'u'};
 function lenNote(k){if(SPK[k]){const p=SPK[k];return`${p==='l'?'Lower arm':NM().w?'Wishbone leg':'Upper arm'} length now ${frac(len3(p))} bolt to bolt (side view stays ${frac(arm(p).len)})`}const p=k[0].toLowerCase(),a=arm(p),dy=dyA(p);return`Side view ${f(a.len,2)}″ at ${fs(a.ang,1)}° ${Math.abs(dy)>.05?`· ${f(Math.abs(dy),2)}″ sideways`:''}`}
 function measDiag(st){if(!st.d)return'';const W=360,H=st.d.v==='top'?260:230;
  const svg=st.d.v==='top'?topSVG(W,H,null,{hl:st.d.hl}):st.d.v==='rear'?rearSVG(W,H,0):sideSVG(W,H,0,{dims:st.d.hl,lines:false}).svg;return`<div class="diag"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Where to measure">${svg}</svg></div>`}
+// live 3D on every Measure screen: cycle it and read anti-squat from the numbers typed so far
+const m3d=()=>window.HIA3D!==false?`<details class="card" data-d="m3d" ${UI.open.m3d===0?'':'open'}><summary>Cycle it in 3D</summary><p class="note">Uses the numbers entered so far. Drag the hand on the diff to run the axle through its travel and watch anti-squat change.</p><div class="r3d-host" data-where="measure"></div></details>`:'';
 function pMeasure(){const st=STEPS();UI.step=Math.min(UI.step,st.length);
  const head=`<div class="ph"><div><h2>Measure</h2><p class="lead">One spot at a time. The yellow ring is what to measure.</p></div></div><div class="seg" role="group" aria-label="View"><button type="button" data-mview="steps" aria-pressed="${UI.mview==='steps'}">Step by step</button><button type="button" data-mview="list" aria-pressed="${UI.mview==='list'}">All numbers</button></div>`;
- if(UI.mview==='list')return head+st.map(s=>`<section class="card"><h3>${s.t}</h3>${s.side?sideSel():''}<div class="fields">${s.f.map(fieldHTML).join('')}</div></section>`).join('')+`<button type="button" class="btn pri wide" data-go="tune">Next: tune →</button>`;
- if(UI.step>=st.length)return head+`<section class="card"><h3>All measured</h3><p>Check the report. Anything that looks off usually comes from a height or a fore-aft number with the wrong sign.</p><div class="steplist">${st.map((s,i)=>`<button type="button" data-step="${i}">${s.t}<span>Edit</span></button>`).join('')}</div></section><button type="button" class="btn pri wide" data-go="tune">Next: tune →</button>`;
+ if(UI.mview==='list')return head+st.map(s=>`<section class="card"><h3>${s.t}</h3>${s.side?sideSel():''}<div class="fields">${s.f.map(fieldHTML).join('')}</div></section>`).join('')+m3d()+`<button type="button" class="btn pri wide" data-go="tune">Next: tune →</button>`;
+ if(UI.step>=st.length)return head+`<section class="card"><h3>All measured</h3><p>Check the report. Anything that looks off usually comes from a height or a fore-aft number with the wrong sign.</p><div class="steplist">${st.map((s,i)=>`<button type="button" data-step="${i}">${s.t}<span>Edit</span></button>`).join('')}</div></section>${m3d()}<button type="button" class="btn pri wide" data-go="tune">Next: tune →</button>`;
  const s=st[UI.step];
  return head+`<div class="prog" aria-hidden="true">${st.map((_,i)=>`<i class="${i<UI.step?'done':i===UI.step?'on':''}"></i>`).join('')}</div>
  <section class="card"><div class="kick">Step ${UI.step+1} of ${st.length}</div><h3 style="margin-top:2px">${s.t}</h3><div style="margin-top:10px" id="mdiag">${measDiag(s)}</div><div class="how">${s.how}</div>${s.side?sideSel():''}<div class="fields">${s.f.map(fieldHTML).join('')}</div></section>
  <div class="row"><button type="button" class="btn grow" data-step="${UI.step-1}" ${UI.step?'':'disabled'}>← Back</button><button type="button" class="btn pri grow" data-step="${UI.step+1}">${UI.step===st.length-1?'Finish':'Next →'}</button></div>
+ ${m3d()}
  <details class="card" ${op('jump')}><summary>Jump to a step</summary><div class="steplist">${st.map((x,i)=>`<button type="button" data-step="${i}">${i+1}. ${x.t}<span>${i===UI.step?'Here':''}</span></button>`).join('')}</div></details>`}
 const sideSel=()=>`<div class="fld" style="margin-top:10px"><label>Body bolt is on the</label><div class="seg"><button type="button" data-side="drv" aria-pressed="${S.phSide==='drv'}">Driver side</button><button type="button" data-side="pass" aria-pressed="${S.phSide==='pass'}">Passenger side</button></div></div>`;
 
@@ -728,7 +731,8 @@ function commit(inp){const d=inp.dataset,v=parseNum(inp.value);if(!isFinite(v))r
   // update dependent fields on the same screen without re-rendering (keeps the keyboard up)
   for(const el of $$('input[data-k]'))if(el!==inp){const nv=getV(el.dataset.k);if(isFinite(nv))el.value=+(+nv).toFixed(3)}
   for(const el of $$('[id^=calc-]'))el.textContent=lenNote(el.id.slice(5));
-  const st=STEPS()[UI.step];if(UI.mview==='steps'&&st&&$('#mdiag'))$('#mdiag').innerHTML=measDiag(st)}
+  const st=STEPS()[UI.step];if(UI.mview==='steps'&&st&&$('#mdiag'))$('#mdiag').innerHTML=measDiag(st);
+  document.dispatchEvent(new Event('rearcalc:edit'))}
  else if(d.tgt){const u=UI.tuse||S.use;CFG.tgt[u]=Object.assign({},TGT0[u],CFG.tgt[u]||{},{[d.tgt]:v});saveCfg();moves=null;auto=null;const n=$('#tgtsaved');if(n)n.textContent=`Saved to the ${USES[u][0]} profile.`}
  else if(d.fact){CFG.fact[d.fact]=v;saveCfg()}}
 document.addEventListener('change',e=>{const t=e.target;if(t.matches('input[data-k],input[data-tgt],input[data-fact]')){commit(t)}

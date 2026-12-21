@@ -62,6 +62,7 @@ wrap.innerHTML=`<div class="r3d-stage" aria-label="3D view of the rear suspensio
  <div class="bar views" role="group" aria-label="View"><button type="button" data-view="iso" aria-pressed="true">Iso</button><button type="button" data-view="side" aria-pressed="false">Side</button><button type="button" data-view="rear" aria-pressed="false">Rear</button><button type="button" data-view="top" aria-pressed="false">Top</button></div>
  <div class="bar look" role="group" aria-label="Look"><button type="button" data-look="real" aria-pressed="true">Materials</button><button type="button" data-look="part" aria-pressed="false">Part colors</button></div>
  <div class="badge" id="r3badge" hidden>Auto fix preview · tap Apply to keep it</div>
+ <div class="as" id="r3as"></div>
  <div class="tip" id="r3tip" hidden></div><div id="r3tags"></div>
  <div class="hint" id="r3hint">Drag a yellow hand · double-tap one to lock it · slide the arc knob to roll</div>
  <div class="ctl3d"><svg class="arc" id="r3arc" aria-hidden="true"><path class="o" id="r3arcO"/><path class="y" id="r3arcY"/><path class="t" id="r3arcT"/></svg>
@@ -287,7 +288,10 @@ function update(){const prev=K,r=kin(st.sL,st.sR,LAY,lastQ);
 
 // ---------- readouts ----------
 function readouts(){const c=cur,pin=c.pin-ride.pin,steer=K.q[4]*R2D,ratio=Math.abs(rollDeg)>.05?steer/rollDeg:c.rs,us=ratio>.005?'understeer':ratio<-.005?'oversteer':'neutral',lat=K.q[2];
- squatLine=`${Math.round(c.as)}% anti-squat · pinion ${pin>0?'+':''}${pin.toFixed(1)}°${isFinite(c.p.rc)?` · roll center ${frac(c.p.rc)}`:''}`;
+ squatLine=`Pinion ${pin>0?'+':''}${pin.toFixed(1)}°${isFinite(c.p.rc)?` · roll center ${frac(c.p.rc)}`:''}`;
+ const t=H.withS(S,()=>H.T()),hv=(st.sL+st.sR)/2,ride0=Math.abs(hv)<.03,lo=ride0?t.asLo:t.bandLo,hi=ride0?t.asHi:t.bandHi,good=isFinite(c.as)&&c.as>=lo&&c.as<=hi;
+ $('as').className='as '+(good?'ok':'out');
+ $('as').innerHTML=`<span>Anti-squat</span><b>${isFinite(c.as)?Math.round(c.as):'—'}<small>%</small></b><i>${ride0?'at ride height':`${frac(Math.abs(hv))} ${hv>0?'bump':'droop'}`}</i><i>${good?'in target':c.as<lo?'low':'high'} · ${lo}–${hi}%</i>`;
  $('info').innerHTML=`<span>Rear steer <b>${Math.abs(steer).toFixed(2)}°</b> <i>${ratio.toFixed(3)}/deg ${us}</i></span><span class="${K.bind>.03?'bad':''}">Link bind <b>${K.bind.toFixed(3)}″</b></span><span>Axle shift <b>${frac(Math.abs(lat))}</b> <i>${Math.abs(lat)<.02?'centered':lat>0?'to passenger':'to driver'}</i></span>`+
   (S.loc==='ph'?'<p>Four arms plus a panhard hold the axle one way too many, so in roll the rod ends and bushings have to give. Rear steer here splits that fight evenly.</p>':S.loc==='f4'?'<p>Stock rubber bushings also twist in roll, which adds stiffness the link math doesn\'t count.</p>':'');
  sides()}
@@ -404,7 +408,7 @@ for(const b of wrap.querySelectorAll('[data-look]'))b.onclick=()=>{st.look=b.dat
 for(const b of wrap.querySelectorAll('[data-tg]'))b.onclick=()=>{const k=b.dataset.tg;st[k]=!st[k];b.setAttribute('aria-pressed',st[k]);applyToggles();placeCtl();keep()};
 
 // ---------- talk to the calculator ----------
-let attached=null,sig='',syncing=false;
+let attached=null,sig='',where='',syncing=false;
 const GEOK=['loc','R','tr','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','wsp','phSide','phY','phLen','phCz','phAz','wb','hcg','use'];
 const sigOf=o=>GEOK.map(k=>o[k]).join('|');
 function toCalc(){if(syncing||!attached||attached.dataset.where!=='report')return;syncing=true;try{H.setTravel((st.sL+st.sR)/2)}finally{syncing=false}}
@@ -413,10 +417,13 @@ function sync(){const host=document.querySelector('.r3d-host');
  const pv=host.dataset.where==='tune'?H.preview:null,src=pv||H.S,sg=sigOf(src)+(pv?'|preview':'');
  if(wrap.parentNode!==host){host.appendChild(wrap);attached=host}
  $('badge').hidden=!pv;
+ const w=host.dataset.where,moveTab=w!==where;where=w;
  if(sg!==sig){sig=sg;S=Object.assign({},src);const t=H.withS(S,()=>H.T());Object.assign(TG,{asLo:t.asLo,asHi:t.asHi,rcLo:t.rcLo,rcHi:t.rcHi,pin:t.pin});
-  clearLocks();const h=host.dataset.where==='report'?H.travel:0;st.sL=st.sR=h;st.anchor=1;anchorT=1;ride=null;K=null;build()}
+  if(moveTab){clearLocks();st.sL=st.sR=w==='report'?H.travel:0}st.anchor=1;anchorT=1;ride=null;K=null;build()}
+ else if(moveTab){clearLocks();st.sL=st.sR=w==='report'?H.travel:0;st.anchor=1;update()}
  resize();if(!moved)goView(st.view,true);dirty=true}
 document.addEventListener('rearcalc:render',sync);
+let editT=0;document.addEventListener('rearcalc:edit',()=>{clearTimeout(editT);editT=setTimeout(sync,150)});
 document.addEventListener('rearcalc:travel',e=>{if(syncing||!K||!attached)return;const h=+e.detail,c=(st.sL+st.sR)/2;if(Math.abs(h-c)<1e-6)return;
  syncing=true;try{st.anchor=1;moveAxle(h-c,{sL:st.sL,sR:st.sR})}finally{syncing=false}});
 requestAnimationFrame(loop);sync();window.HIA3D=true;
