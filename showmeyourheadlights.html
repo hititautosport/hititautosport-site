@@ -178,16 +178,10 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--cherry);box
 .days span{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;border:2px solid #cdbba3;background:#fff;cursor:pointer;user-select:none;transition:all .15s}
 .days input:checked + span{background:linear-gradient(180deg,var(--cherry-hi),var(--cherry-lo));border-color:var(--cherry-lo);color:#fff}
 .days input:focus-visible + span{box-shadow:0 0 0 4px rgba(196,30,42,.25)}
-.drop{display:flex;align-items:center;gap:14px;padding:16px;border:2px dashed #cdbba3;border-radius:12px;background:#fff;cursor:pointer;font-weight:400}
-.drop:hover{border-color:var(--cherry)}
-.drop .ic{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffe7a6,var(--gold) 60%,var(--gold-lo))}
-.drop .ic svg{width:24px;height:24px}
-.drop small{display:block;color:var(--muted);font-size:14px}
-#photos{position:absolute;width:1px;height:1px;opacity:0}
-.thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.thumbs div{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;border:2px solid #1c1414}
-.thumbs img{width:100%;height:100%;object-fit:cover}
-.thumbs button{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(28,20,20,.85);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.photo-note{display:flex;align-items:flex-start;gap:14px;padding:14px 16px;margin-bottom:18px;border:2px dashed #cdbba3;border-radius:12px;background:#fff;font-size:15px;color:#3d302c}
+.photo-note .ic{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffe7a6,var(--gold) 60%,var(--gold-lo))}
+.photo-note .ic svg{width:22px;height:22px}
+.photo-note b{color:var(--ink)}
 .hp{position:absolute;left:-9999px}
 .send{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:6px}
 .send .btn{min-width:200px}
@@ -379,7 +373,7 @@ footer a{color:#f4e8d8}
       <h2 id="how-h">How it works</h2>
     </div>
     <div class="steps">
-      <div class="step"><div class="n">1</div><h3>Show me</h3><p>Send a photo of your headlights by text or with the form below.</p></div>
+      <div class="step"><div class="n">1</div><h3>Show me</h3><p>Send a photo of your headlights by text or email.</p></div>
       <div class="step"><div class="n">2</div><h3>Pick a day</h3><p>I'll text you back with a price and the days I'm open.</p></div>
       <div class="step"><div class="n">3</div><h3>I come to you</h3><p>At home or at work, within about 20 miles of Trinity. Greensboro, High Point, Lexington and everywhere in between.</p></div>
     </div>
@@ -394,12 +388,8 @@ footer a{color:#f4e8d8}
       <p>Send this and I'll text you back with a price and my open days.</p>
     </div>
     <div class="card" id="book-card">
-      <form id="book-form" method="POST" enctype="multipart/form-data" novalidate>
-        <input type="hidden" name="_subject" value="Headlight booking">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_next" value="https://hititautosport.com/showmeyourheadlights?booked=1#book">
-        <div class="hp" aria-hidden="true"><label for="b-hp">Leave blank</label><input type="text" id="b-hp" name="_honey" tabindex="-1" autocomplete="off"></div>
+      <form id="book-form" novalidate>
+        <div class="hp" aria-hidden="true"><label for="b-hp">Leave blank</label><input type="text" id="b-hp" tabindex="-1" autocomplete="off"></div>
 
         <div class="row">
           <div class="field"><label for="b-name">Name</label><input type="text" id="b-name" name="Name" autocomplete="name" required></div>
@@ -409,16 +399,13 @@ footer a{color:#f4e8d8}
           <div class="field"><label for="b-car">Year, make and model</label><input type="text" id="b-car" name="Vehicle" placeholder="2014 Honda Accord" required></div>
           <div class="field"><label for="b-where">Where's the car?</label><input type="text" id="b-where" name="Location" placeholder="Town or address" autocomplete="street-address" required></div>
         </div>
-        <div class="row">
-          <div class="field"><label for="b-email">Email <span class="opt">(optional)</span></label><input type="email" id="b-email" name="email" autocomplete="email"></div>
-          <div class="field"><label for="b-pack">Package</label>
+        <div class="field"><label for="b-pack">Package</label>
             <select id="b-pack" name="Package">
               <option>Not sure, help me pick</option>
               <option>Quick Flash ($130)</option>
               <option>Full Reveal ($170)</option>
               <option>Bare It All ($230)</option>
             </select>
-          </div>
         </div>
         <div class="field">
           <span class="lbl" id="days-l">Days that work for you</span>
@@ -432,37 +419,30 @@ footer a{color:#f4e8d8}
             <label><input type="checkbox" value="Sun"><span>Sun</span></label>
             <label><input type="checkbox" value="Any day"><span>Any day</span></label>
           </div>
-          <input type="hidden" name="Days" id="b-days">
         </div>
         <div class="field">
           <span class="lbl" id="extra-l">Extras <span class="opt">(extra cost)</span></span>
           <div class="days" role="group" aria-labelledby="extra-l">
             <label><input type="checkbox" id="b-fog"><span>Do my fog lights too</span></label>
           </div>
-          <input type="hidden" name="Fog lights" id="b-fog-v">
         </div>
-        <div class="field">
-          <span class="lbl">Photos of your headlights <span class="opt">(up to 4)</span></span>
-          <label class="drop" for="photos">
-            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1c1414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
-            <span><b>Add photos</b><small>Straight on, in daylight if you can</small></span>
-          </label>
-          <input type="file" id="photos" accept="image/*" multiple>
-          <div class="thumbs" id="thumbs"></div>
-          <div id="file-slots" hidden></div>
+        <div class="photo-note">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1c1414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+          <span><b>Photos help me price it.</b> Tapping Send opens your email with all of this filled in. Attach a couple of shots of your headlights there, straight on and in daylight if you can.</span>
         </div>
         <div class="field"><label for="b-notes">Anything else? <span class="opt">(optional)</span></label><textarea id="b-notes" name="Notes" placeholder="Cracks, moisture inside, best time to reach you..."></textarea></div>
 
         <div class="send">
-          <button class="btn red" type="submit" id="b-send">Send it</button>
+          <button class="btn red" type="submit" id="b-send">Send it by email</button>
           <p>Rather text? <a class="sms-link" href="sms:+17043261245"><b>(704) 326-1245</b></a></p>
         </div>
         <p class="msg" id="b-msg" role="status" aria-live="polite"></p>
       </form>
       <div class="done" id="b-done">
-        <p class="script">Got 'em!</p>
-        <h3>Your request is in</h3>
-        <p>I'll text you soon with a price and the days I'm open. If you think of anything else, just text me.</p>
+        <p class="script">Almost there!</p>
+        <h3>Check your email app</h3>
+        <p>It should be open with everything filled in. Attach your headlight photos and hit send. I'll text you back with a price and the days I'm open.</p>
+        <p><button class="btn ghost" type="button" id="b-again">Open the email again</button></p>
         <a class="btn ink sms-link" href="sms:+17043261245">Text (704) 326-1245</a>
       </div>
     </div>
@@ -491,20 +471,14 @@ footer a{color:#f4e8d8}
 <script>
 (function () {
   var PHONE = "+17043261245";
-  var MAX_PHOTOS = 4;
   function $(s, el) { return (el || document).querySelector(s); }
   function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
 
-  /* Bookings go to the business email set in /admin > Business (backup copy in assets/data.js),
-     through FormSubmit, which emails the form and its photos for free. */
+  /* Bookings open the customer's own email app, addressed to the business email set in
+     /admin > Business (backup copy in assets/data.js), with the form filled in as the message. */
   var S = (window.HIA && window.HIA.settings) || {};
   var inbox = S.email || "";
-  function setInbox(e) {
-    if (!e) return;
-    inbox = e;
-    $("#book-form").action = "https://formsubmit.co/" + encodeURIComponent(inbox).replace("%40", "@");
-    var m = $("#mail-link"); m.href = "mailto:" + inbox;
-  }
+  function setInbox(e) { if (!e) return; inbox = e; $("#mail-link").href = "mailto:" + inbox; }
   setInbox(inbox);
   fetch("/api/site", { headers: { Accept: "application/json" } }).then(function (r) { return r.json(); })
     .then(function (d) { var b = (d && d.content && d.content.business) || {}; if (b.email) setInbox(b.email); }).catch(function () {});
@@ -537,47 +511,8 @@ footer a{color:#f4e8d8}
   }
   window.addEventListener("scroll", floatBar, { passive: true }); window.addEventListener("resize", floatBar); floatBar();
 
-  /* back from the mail service after sending */
-  if (/[?&]booked=1/.test(location.search)) $("#book-card").classList.add("booked");
-
-  /* photos: shrunk on the phone first so the email stays small and sends fast */
-  var picker = $("#photos"), thumbs = $("#thumbs"), shots = [];
-  function shrink(file, n) {
-    return new Promise(function (resolve) {
-      var url = URL.createObjectURL(file), img = new Image();
-      img.onload = function () {
-        var s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
-        var c = document.createElement("canvas");
-        c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
-        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        c.toBlob(function (b) { resolve(b ? new File([b], "headlight-" + n + ".jpg", { type: "image/jpeg" }) : file); }, "image/jpeg", 0.8);
-      };
-      img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
-      img.src = url;
-    });
-  }
-  function drawThumbs() {
-    thumbs.innerHTML = "";
-    shots.forEach(function (f, i) {
-      var d = document.createElement("div"), im = document.createElement("img"), x = document.createElement("button");
-      im.src = URL.createObjectURL(f); im.alt = "Photo " + (i + 1);
-      x.type = "button"; x.textContent = "\u00d7"; x.setAttribute("aria-label", "Remove photo " + (i + 1));
-      x.onclick = function () { shots.splice(i, 1); drawThumbs(); };
-      d.appendChild(im); d.appendChild(x); thumbs.appendChild(d);
-    });
-    $(".drop b").textContent = shots.length >= MAX_PHOTOS ? "That's 4, all set" : (shots.length ? "Add another photo" : "Add photos");
-  }
-  picker.addEventListener("change", function () {
-    var files = Array.prototype.slice.call(picker.files || []).slice(0, Math.max(0, MAX_PHOTOS - shots.length));
-    picker.value = "";
-    files.reduce(function (p, f) {
-      return p.then(function () { return shrink(f, shots.length + 1).then(function (s) { shots.push(s); drawThumbs(); }); });
-    }, Promise.resolve());
-  });
-
   /* send */
-  var form = $("#book-form"), msg = $("#b-msg"), btn = $("#b-send");
+  var form = $("#book-form"), msg = $("#b-msg"), mailUrl = "";
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     if ($("#b-hp").value) return;
@@ -585,30 +520,29 @@ footer a{color:#f4e8d8}
     function mark(el, bad) { el.classList.toggle("bad", bad); el.setAttribute("aria-invalid", bad ? "true" : "false"); if (bad && !first) first = el; }
     ["#b-name", "#b-car", "#b-where"].forEach(function (s) { mark($(s), !$(s).value.trim()); });
     var ph = $("#b-phone"); mark(ph, ph.value.replace(/\D/g, "").length < 10);
-    var em = $("#b-email"); mark(em, !!em.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim()));
     if (first) { msg.className = "msg err"; msg.textContent = "Check the boxes marked in red, then send again."; first.focus(); return; }
-    if (!inbox) { msg.className = "msg err"; msg.textContent = "The form isn't hooked up right now. Text your photos to (704) 326-1245 instead."; return; }
+    if (!inbox) { msg.className = "msg err"; msg.textContent = "Email isn't set up right now. Text me at (704) 326-1245 instead."; return; }
 
-    $("#b-fog-v").value = $("#b-fog").checked ? "Yes" : "No";
-    $("#b-days").value = $$(".days input:checked:not(#b-fog)").map(function (c) { return c.value; }).join(", ") || "Didn't say";
-    form.querySelector("[name=_subject]").value = "Headlight booking: " + $("#b-car").value.trim() + " (" + $("#b-name").value.trim() + ")";
-
-    var slots = $("#file-slots"); slots.innerHTML = "";
-    if (shots.length) {
-      try {
-        shots.forEach(function (f, i) {
-          var dt = new DataTransfer(); dt.items.add(f);
-          var inp = document.createElement("input"); inp.type = "file"; inp.name = "attachment" + (i + 1); inp.files = dt.files;
-          slots.appendChild(inp);
-        });
-      } catch (err) {
-        slots.innerHTML = "";
-        $("#b-notes").value += "\n\n(Photos couldn't attach from this browser. Ask them to text them.)";
-      }
-    }
-    btn.disabled = true; btn.textContent = "Sending\u2026";
-    HTMLFormElement.prototype.submit.call(form);
+    var days = $$(".days input:checked:not(#b-fog)").map(function (c) { return c.value; }).join(", ") || "Any";
+    var lines = [
+      "Hi, I'd like to book a headlight restoration.", "",
+      "Name: " + $("#b-name").value.trim(),
+      "Cell: " + $("#b-phone").value.trim(),
+      "Vehicle: " + $("#b-car").value.trim(),
+      "Where the car is: " + $("#b-where").value.trim(),
+      "Package: " + $("#b-pack").value,
+      "Fog lights too: " + ($("#b-fog").checked ? "Yes" : "No"),
+      "Days that work: " + days
+    ];
+    var notes = $("#b-notes").value.trim();
+    if (notes) lines.push("", "Notes: " + notes);
+    lines.push("", "(Photos of my headlights are attached.)");
+    mailUrl = "mailto:" + inbox + "?subject=" + encodeURIComponent("Headlight booking: " + $("#b-car").value.trim()) + "&body=" + encodeURIComponent(lines.join("\n"));
+    location.href = mailUrl;
+    $("#book-card").classList.add("booked");
+    $("#book-card").scrollIntoView({ block: "center" });
   });
+  $("#b-again").addEventListener("click", function () { if (mailUrl) location.href = mailUrl; });
 
   /* visit counter for the owner portal (the same anonymous count the rest of the site uses) */
   try {
