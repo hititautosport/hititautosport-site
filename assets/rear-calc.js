@@ -8,7 +8,7 @@ const D={name:'My car',loc:'f4',use:'drift',wb:101.3,R:11.75,hcg:19.5,launch:.6,
  lax:-.5,laz:8.125,lcx:16.9,lcz:8.25,lsp:42.5,lspc:35.5,
  uax:-1.25,uaz:15.625,ucx:6.59,ucz:14.625,uya:13.25,uyc:22.875,wsp:30,
  phSide:'pass',phY:19,phLen:36,phCz:15,phAz:13,
- lf:877,rf:877,lr:662,rr:661,tf:60.6,tr:59.1,ks_f:425,mr_f:.62,kb_f:250,ks_r:210,mr_r:.69,kb_r:0,rcF:2,lat:1.1};
+ lf:877,rf:877,lr:662,rr:661,tf:60.6,tr:59.1,ks_f:425,mr_f:.62,kb_f:250,ks_r:210,mr_r:.69,kb_r:0,rcF:2,lat:1.1,dsL:46};
 // Measured factory SN95 4-link (editable in Settings)
 const FACT0={loc:'f4',wb:101.3,R:11.75,tf:60.6,tr:59.1,lax:-.5,laz:8.125,lcx:16.9,lcz:8.25,lsp:42.5,lspc:35.5,uax:-1.25,uaz:15.625,ucx:6.59,ucz:14.625,uya:13.25,uyc:22.875,lf:877,rf:877,lr:662,rr:661,hcg:19.5,ks_r:210,mr_r:.69,kb_r:0};
 const GEO=['R','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','wsp','phSide','phY','phLen','phCz','phAz','hcg','wb','mr_r','kb_r','ks_f','ks_r','kb_f','mr_f'];
@@ -72,27 +72,37 @@ function roll(rcR){const w=wts(),a=S.wb*w.Wf/w.W,rcA=rcR+(S.rcF-rcR)*(a/S.wb),am
  const kf=S.ks_f*S.mr_f**2+S.kb_f,kr=S.ks_r*S.mr_r**2+S.kb_r,Kf=kf*S.tf**2/2,Kr=kr*S.tr**2/2,K=Kf+Kr||1,g=S.lat;
  const dWf=w.W*g*am*(Kf/K)/S.tf+w.Wf*g*S.rcF/S.tf,dWr=w.W*g*am*(Kr/K)/S.tr+w.Wr*g*rcR/S.tr;
  return{rcA,am,dWf,dWr,tl:dWf/(dWf+dWr)*100,tgt:w.fr+5,grad:w.W*am/K*R2D,inR:w.Wr/2-dWr,inF:w.Wf/2-dWf}}
+// Travel means the rear moves and the front stays at ride height, so the body tips nose-up as the rear
+// compresses. Everything measured against the ground (anti-squat, meeting point, roll axis) needs that tip.
+const UPZ=12;// 5-link: upper arms taken as 12" each side of center (not measured), same as the 3D view
+function tip(k,s){const p=s/S.wb,c=Math.cos(p),n=Math.sin(p),g=q=>({x:k.dx+(q.x-k.dx)*c-(q.z-S.R)*n,z:S.R+(q.x-k.dx)*n+(q.z-S.R)*c});
+ return Object.assign({},k,{tip:p,la:g(k.la),ua:g(k.ua),lc:g(k.lc),uc:g(k.uc)})}
+// U-joint angle change at the pinion: the axle's rotation less the driveshaft's own change in angle.
+function ujoint(k,s){const X=9.9,Z=-1.3,zf=13.5,L=S.dsL||46,z0=S.R+Z,xf=X+Math.sqrt(Math.max(L*L-(zf-z0)**2,1)),x=k.dx+X*Math.cos(k.th)-Z*Math.sin(k.th),z=S.R+s+X*Math.sin(k.th)+Z*Math.cos(k.th);
+ return(k.th-(Math.atan2(zf-z,xf-x)-Math.atan2(zf-z0,xf-X)))*R2D}
 function calc(s){
- const k=solve(s),w=wts(),a=S.wb*w.Wf/w.W,h=S.hcg-s*(1-a/S.wb);
- const d1={x:k.lc.x-k.la.x,z:k.lc.z-k.la.z},d2={x:k.uc.x-k.ua.x,z:k.uc.z-k.ua.z},cr=d1.x*d2.z-d1.z*d2.x;
+ const k=tip(solve(s),s),w=wts(),a=S.wb*w.Wf/w.W,h=S.hcg-s*(1-a/S.wb);
+ const d1={x:k.lc.x-k.la.x,z:k.lc.z-k.la.z},d2=k.ta?{x:-Math.sin(k.tip),z:Math.cos(k.tip)}:{x:k.uc.x-k.ua.x,z:k.uc.z-k.ua.z},cr=d1.x*d2.z-d1.z*d2.x;
  let ic=null,tan=NaN;
  // torque arm: the arm lines meet straight under its sliding front mount
- if(k.ta){const x=k.uc.x;ic={x,z:k.la.z+d1.z/d1.x*(x-k.la.x)};tan=ic.z/(x-k.dx)}
+ if(k.ta){const t=((k.uc.x-k.la.x)*d2.z-(k.uc.z-k.la.z)*d2.x)/cr;ic={x:k.la.x+t*d1.x,z:k.la.z+t*d1.z};tan=ic.z/(ic.x-k.dx)}
  else if(Math.abs(cr)>1e-6){const t=((k.ua.x-k.la.x)*d2.z-(k.ua.z-k.la.z)*d2.x)/cr;ic={x:k.la.x+t*d1.x,z:k.la.z+t*d1.z};const run=ic.x-k.dx;if(Math.abs(run)>.5)tan=ic.z/run}
  else tan=(d1.z/d1.x+d2.z/d2.x)/2;
- const as=tan*S.wb/h*100,sl=d1.z/d1.x;let p,rs;
+ const as=tan*(S.wb-k.dx)/h*100,sl=d1.z/d1.x;let p,rs;
  const ly=S.lsp/2,lyc=S.lspc/2,dl=k.lc.x-k.la.x,lowPar=Math.abs(ly-lyc)<.125||Math.abs(dl)<.1;
  const LX=lowPar?NaN:k.la.x+ly*dl/(ly-lyc),LZ=lowPar?NaN:k.la.z+sl*(LX-k.la.x);
- const axis=(ax,az)=>{const m=lowPar||Math.abs(LX-ax)<.5?sl:(LZ-az)/(LX-ax);return{rc:az+m*(k.dx-ax),rs:-m/Math.sqrt(1+m*m)}};
- if(S.loc==='ph'){p=phb(s);rs=(solve(s+1).dx-solve(s-1).dx)/2}
+ const axis=(ax,az)=>{const m=lowPar||Math.abs(LX-ax)<.5?sl:(LZ-az)/(LX-ax);return{rc:az+m*(k.dx-ax),rs:-m}};
+ if(S.loc==='ph'){p=phb(s);// four arms want different steer in roll: least-squares split, equal stiffness, as in the 3D view
+  let AA=0,AB=0;for(const[q,b,y,yb]of[[k.la,k.lc,ly,lyc],[k.ua,k.uc,UPZ,UPZ]]){const dx=b.x-q.x,dy=yb-y,dz=b.z-q.z,L=Math.hypot(dx,dy,dz),A=(dy*(q.x-k.dx)-dx*y)/L,B=(dz*y-dy*(q.z-p.rc))/L;AA+=A*A;AB+=A*B}
+  rs=AB/AA}
  else if(S.loc==='p3'||S.loc==='ta'){p=phb(s);rs=axis(k.dx,p.rc).rs}
  else if(S.loc==='f4'){const ya=S.uya/2,yc=S.uyc/2,du=k.uc.x-k.ua.x;
-  if(Math.abs(yc-ya)<.25||Math.abs(du)<.1){p={rc:NaN};rs=-sl/Math.sqrt(1+sl*sl)}
+  if(Math.abs(yc-ya)<.25||Math.abs(du)<.1){p={rc:NaN};rs=-sl}
   else{const cx=k.ua.x-ya*du/(yc-ya),cz=k.ua.z+(k.uc.z-k.ua.z)/du*(cx-k.ua.x),A=axis(cx,cz);p={rc:A.rc,ap:{x:cx,z:cz}};rs=A.rs}}
  else{const ap=S.loc==='wa'?k.ua:k.uc,A=axis(ap.x,ap.z);p={rc:A.rc,ap};rs=A.rs}
  // gap between the arm angles: + means the lines meet ahead of the axle
  const gap=k.ta?NaN:(Math.atan2(d1.z,d1.x)-Math.atan2(d2.z,d2.x))*R2D;
- return{k,ic,tan,as,h,a,w,p,rs,gap,pin:k.th*R2D,angL:Math.atan2(d1.z,d1.x)*R2D,angU:Math.atan2(d2.z,d2.x)*R2D};
+ return{k,ic,tan,as,h,a,w,p,rs,gap,uj:ujoint(k,s),pin:k.th*R2D,angL:Math.atan2(d1.z,d1.x)*R2D,angU:Math.atan2(d2.z,d2.x)*R2D};
 }
 
 // ----- one place for all checks: every page reads this -----
@@ -100,7 +110,7 @@ const STEP=.25;
 function evalCar(){
  const r=CFG.range,ride=calc(0),rows=[];
  for(let s=-r;s<=r+1e-9;s+=STEP){const c=s===0?ride:calc(+s.toFixed(4)),ok=c.k.ok&&isFinite(c.as),il=c.ic?c.ic.x-c.k.dx:NaN;
-  rows.push({s:+s.toFixed(4),ok,as:c.as,pin:c.pin-ride.pin,rc:c.p.rc,rs:c.rs,gap:c.gap,ic:c.ic,dx:c.k.dx,icL:il,icH:c.ic?c.ic.z:NaN,par:isFinite(c.gap)&&Math.abs(c.gap)<2})}
+  rows.push({s:+s.toFixed(4),ok,uj:c.uj,as:c.as,pin:c.pin-ride.pin,rc:c.p.rc,rs:c.rs,gap:c.gap,ic:c.ic,dx:c.k.dx,icL:il,icH:c.ic?c.ic.z:NaN,par:isFinite(c.gap)&&Math.abs(c.gap)<2})}
  const near=(arr)=>arr.length?arr.reduce((a,b)=>Math.abs(b.s)<Math.abs(a.s)?b:a).s:null;
  const good=rows.filter(q=>q.ok),bad=rows.filter(q=>!q.ok);
  const bandR=Math.min(CFG.band||2,r),asV=good.filter(q=>Math.abs(q.s)<=bandR+1e-9).map(q=>q.as),rr=rows.find(q=>q.s===0)||{};
@@ -112,7 +122,7 @@ function evalCar(){
   gapRide:ride.gap,par:!!rr.par,parAt:near(good.filter(q=>q.par&&Math.abs(q.s)<=bandR+1e-9)),
   icL:rr.icL,icH:rr.icH,
   pinMax:good.length?Math.max(...good.map(q=>Math.abs(q.pin))):NaN,
-  rc:ride.p.rc,rs:ride.rs,
+  ujMax:good.length?Math.max(...good.map(q=>Math.abs(q.uj))):NaN,rc:ride.p.rc,rs:ride.rs,
   // lower arm: + = uphill toward the axle (axle end higher than the body end)
   lslope:k0.la.z-k0.lc.z,ratio:ll>0?lu/ll:NaN};
  const pq=good.reduce((a,b)=>Math.abs(b.pin)>Math.abs(a.pin)?b:a,good[0]||{s:0});M.pinAt=pq.s;
@@ -177,7 +187,7 @@ const vname=k=>(VARS().find(v=>v[0]===k)||[k,k])[1];
 // ----- scoring -----
 const LOWK=['lax','laz','lcx','lcz','lsp','lspc'];
 function score(M,base,keys){const t=T();let e=0;
- for(const c of checks(M,t)){if(c.info)continue;const mg=c.req?(c.id==='pin'?.25:2*c.sc):c.lo>-1e8&&c.hi<1e8?Math.min(.06*(c.hi-c.lo),.2*c.sc):.2*c.sc;
+ for(const c of checks(M,t)){if(c.info)continue;const mg=c.id==='bind'?0:c.req?(c.id==='pin'?.25:2*c.sc):c.lo>-1e8&&c.hi<1e8?Math.min(.06*(c.hi-c.lo),.2*c.sc):.2*c.sc;
   const vs=Array.isArray(c.v)?c.v:[c.v];let d=0;for(const x of vs){if(c.na)continue;const lo=c.lo>-1e8?c.lo+mg:c.lo,hi=c.hi<1e8?c.hi-mg:c.hi;d=Math.max(d,!isFinite(x)?25*c.sc:x<lo?lo-x:x>hi?x-hi:0)}
   e+=(c.req?REQW:c.trait?6:1)*(d/c.sc)**2+(c.ok?0:c.req?3:c.trait?2:.3)}
  if(isFinite(M.asRide))e+=.02*((M.asRide-(t.asLo+t.asHi)/2)/5)**2;
@@ -201,7 +211,7 @@ function psearch(keys,start,base,iters){return withS(cp(start),()=>{const mv=CFG
   if(!imp&&keys.length>1)pair:for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++)for(const di of[1,-1])for(const dj of[1,-1]){const ki=keys[i],kj=keys[j],[li,hi_]=lim(ki),[lj,hj]=lim(kj),oi=S[ki],oj=S[kj];S[ki]=Math.min(hi_,Math.max(li,oi+di*st[i]));S[kj]=Math.min(hj,Math.max(lj,oj+dj*st[j]));const s2=scoreNow(base,keys);if(s2<best-1e-9){best=s2;imp=true;break pair}S[ki]=oi;S[kj]=oj}
   if(!imp){let done=true;for(let i=0;i<st.length;i++){st[i]/=2;if(st[i]>.03)done=false}if(done)break}}
  return{S:cp(S),score:best}})}
-let AUTO_STARTS=12,REQW=30;
+let AUTO_STARTS=12,AUTO_SAMPLES=3000,REQW=30;
 // Traits never cost a required check: if a trait search ends with one failing, search again with required
 // checks weighted harder, then without the traits, and keep the first result that passes.
 async function autoFix(prog){const safe=r=>r.c1.every(c=>!c.req||c.ok),r=await autoSearch(prog);
@@ -218,11 +228,20 @@ async function autoSearch(prog){prog=prog||(()=>{});const tick=()=>new Promise(r
   for(let i=0;i<cands.length;i++){prog(`Trying ${chosen.length+1} change${chosen.length?'s':''}: ${i+1} of ${cands.length}`);await tick();
    const r=psearch([...chosen,cands[i]],cur.S,base,40);if(!bc||r.score<bc.r.score)bc={k:cands[i],r}}
   if(!bc||bad(bc.r.S)>=bad(cur.S)-1e-6)break;chosen.push(bc.k);cur={S:bc.r.S,score:bad(bc.r.S)}}
- // 2) still not there: open up every free bolt at once, from two starting points
+ // 2) still not there: open up every free bolt at once, from many starting points
  if(!met(cur.S)&&free.length>1){let seed=12345;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,N=AUTO_STARTS;
-  const starts=[cur.S,base];for(let i=0;i<N;i++){const o=cp(base);for(const k of free)o[k]=base[k]+(rnd()*2-1)*CFG.mv;starts.push(o)}
-  const t0=Date.now();for(let i=0;i<starts.length;i++){if(i>=2&&Date.now()-t0>9000)break;prog(`Opening up every free bolt: try ${i+1} of ${starts.length}`);await tick();
+  const starts=[cur.S,base],t0=Date.now();
+  // sample the whole range first, then only climb from the most promising spots
+  let pool=[];for(let i=0;i<AUTO_SAMPLES;i++){if(i%100===0){prog(`Sampling setups: ${Math.round(i/AUTO_SAMPLES*100)}%`);await tick();if(Date.now()-t0>4000)break}
+   const o=cp(base);for(const k of free)o[k]=base[k]+(rnd()*2-1)*CFG.mv;pool.push({o,v:bad(o)})}
+  pool.sort((a,b)=>a.v-b.v);for(const p of pool){if(starts.length>=N+2)break;if(starts.slice(2).every(q=>free.some(k=>Math.abs(q[k]-p.o[k])>CFG.mv*.25)))starts.push(p.o)}
+  for(let i=0;i<starts.length;i++){if(i>=2&&Date.now()-t0>12000)break;prog(`Opening up every free bolt: try ${i+1} of ${starts.length}`);await tick();
    const r=psearch(free,starts[i],base,300),rm=met(r.S),cm=met(cur.S);if((rm&&!cm)||(rm===cm&&bad(r.S)<bad(cur.S)-1e-6))cur={S:r.S,score:bad(r.S)};if(met(cur.S)&&i>=2)break}
+  // close but not there: nudge every free bolt together. Bolt-by-bolt climbing can stall in a corner this gets out of.
+  if(!met(cur.S)){const t1=Date.now();let hit=null;for(const s0 of[cur.S,...starts.slice(2,10)]){let o=cp(s0),v=bad(o),st=.4,n=0;prog('Fine-tuning all bolts together');
+    while(st>.01&&Date.now()-t1<4000){let imp=false;for(let i=0;i<50;i++){if(++n%100===0)await tick();const q=cp(o);for(const k of free)q[k]=Math.max(base[k]-CFG.mv,Math.min(base[k]+CFG.mv,q[k]+(rnd()*2-1)*st));const x=bad(q);if(x<v){v=x;o=q;imp=true}}if(!imp)st/=1.6}
+    if(met(o)){hit=o;break}if(v<bad(cur.S)-1e-6)cur={S:o,score:v}}
+   if(hit)cur={S:hit,score:bad(hit)}}
   chosen=moved(cur.S)}
  // 3) fewest changes: put bolts back where they were if the targets still hold
  if(met(cur.S)&&chosen.length>1){const order=[...chosen].sort((a,b)=>Math.abs(cur.S[a]-base[a])-Math.abs(cur.S[b]-base[b]));
@@ -230,7 +249,7 @@ async function autoSearch(prog){prog=prog||(()=>{});const tick=()=>new Promise(r
    const t=cp(cur.S);t[k]=base[k];const rest=chosen.filter(x=>x!==k);
    if(met(t)){cur.S=t;chosen=rest;continue}
    if(rest.length){const r=psearch(rest,t,base,60);if(met(r.S)){cur.S=r.S;chosen=rest}}}}
- if(chosen.length){prog('Polishing');await tick();cur=psearch(chosen,cur.S,base,150);cur.S=cp(cur.S);
+ if(chosen.length){prog('Polishing');await tick();{const was=cur,r=psearch(chosen,cur.S,base,150);cur=met(was.S)&&!met(r.S)?was:r}cur.S=cp(cur.S);// never trade a met target for smaller moves
   for(const k of chosen)cur.S[k]=Math.round(cur.S[k]*16)/16;
   const sc=o=>withS(cp(o),()=>scoreNow(base,chosen));let b=sc(cur.S);
   const cl=(k,v)=>Math.min(base[k]+CFG.mv,Math.max(base[k]-CFG.mv,v));
@@ -242,7 +261,7 @@ async function autoSearch(prog){prog=prog||(()=>{});const tick=()=>new Promise(r
 
 // ----- why targets can't all be met -----
 function conflicts(c){const tr=c.filter(x=>x.trait&&!x.ok).map(x=>x.lab.replace('Trait: ',''));const bad=c.filter(x=>!x.ok).map(x=>x.id),o=[],has=k=>bad.includes(k);
- if(has('pin'))o.push('Pinion change is about 57 × travel ÷ how far ahead the arm lines meet. To cut it, the lines need to meet farther ahead, which takes arms closer to parallel or longer arms.');
+ if(has('pin'))o.push('Pinion change starts at about 57 × travel ÷ how far ahead the arm lines meet, and short uppers make it worse. To cut it, the lines need to meet farther ahead, which takes arms closer to parallel or longer arms.');
  if(has('icl'))o.push('Where the arm lines meet is set by the arm angles. Moving it changes anti-squat too unless the height moves with it: height needed ≈ target anti-squat × CG height ÷ wheelbase × distance ahead.');
  if(has('ll'))o.push('Lower arm angle sets most of the roll steer. Getting anti-squat from the lowers buys roll oversteer; set the lowers level to about 1″ uphill toward the axle, then tune anti-squat with the upper.');
  if(has('band'))o.push('Anti-squat changes a lot through travel because the meeting point moves as the arms swing. Longer arms move it less.');
@@ -306,7 +325,7 @@ function NM(){const L=S.loc,w=L==='wa'||L==='wc';return{up:LOCS[L].up,upl:LOCS[L
 // ----- measuring steps (one bolt per screen) -----
 const PLUMB='<b>Inches ahead of axle</b>: hang a plumb bob from the center of the axle tube and one from the bolt center, then measure between the strings along the floor. Behind the axle is a minus number.';
 function STEPS(){const n=NM(),L=S.loc,st=[
- {id:'car',t:'Car at ride height',d:{v:'side',hl:'ax'},how:'Level ground, car at ride height, tires at pressure, driver weight in if you can. Bounce it and let it settle before measuring. Every height is floor to the center of the bolt or tube.',f:[['R','Axle center height','in',.125,'Floor to the center of the axle tube (about the loaded tire radius).'],['wb','Wheelbase','in',.1],['hcg','Center of gravity height','in',.25,'Best guess. A lowered SN95 is about 19–20″. It only scales anti-squat %, it doesn\'t move the arms.']]},
+ {id:'car',t:'Car at ride height',d:{v:'side',hl:'ax'},how:'Level ground, car at ride height, tires at pressure, driver weight in if you can. Bounce it and let it settle before measuring. Every height is floor to the center of the bolt or tube.',f:[['R','Axle center height','in',.125,'Floor to the center of the axle tube (about the loaded tire radius).'],['wb','Wheelbase','in',.1],['hcg','Center of gravity height','in',.25,'Best guess. A lowered SN95 is about 19–20″. It only scales anti-squat %, it doesn\'t move the arms.'],['dsL','Driveshaft length','in',.25,'U-joint center to U-joint center. 46″ is an estimate. Only used for the U-joint angle on the pinion card.']]},
  {id:'la',t:'Lower arm · axle bolt',d:{v:'side',hl:'la'},how:'<b>Height</b>: floor to the bolt center. '+PLUMB,f:[['laz','Height','in',.125],['lax','Inches ahead of axle','in',.125]]},
  {id:'lsp',t:'Lower arms · how far apart',d:{v:'top',hl:'l'},how:'Across the car, center of one bolt to center of the other. Measure at the axle end, then at the body end. If they angle inward, the app uses that for roll steer and the true side-view length.',f:[['lsp','Apart at the axle','in',.25],['lspc','Apart at the body','in',.25]]},
  {id:'lc',t:'Lower arm · body bolt',d:{v:'side',hl:'lc'},how:'<b>Height</b>: floor to the bolt center. <b>Length</b>: straight line, bolt center to bolt center. The app works out how far ahead it sits. If you\'d rather plumb-bob it, enter "inches ahead" and the length updates.',f:[['lcz','Height','in',.125],['Llen','Length, bolt to bolt','in',.125],['lcx','Inches ahead of axle','in',.125]]},
@@ -333,7 +352,7 @@ function sideSVG(W,H,s,opt={}){const c=calc(s),k=c.k,car=opt.zoom==='car';
  const xmax=car?S.wb+14:Math.max(S.lcx,S.ucx,18)+12,zmax=car?Math.max(36,S.hcg+10):Math.max(26,S.ucz+7,S.lcz+10);
  const top=opt.top||0,{X:X0,Z:Z0,sc}=frame(W,H-top,-20,xmax,-3-(opt.dims?3:0),zmax,4),X=X0,Z=z=>Z0(z)+top;s=+s,o=[DEFS];
  o.push(`<rect x="0" y="${Z(0)}" width="${W}" height="${H}" ${ST.gnd}/><line x1="0" x2="${W}" y1="${Z(0)}" y2="${Z(0)}" ${ST.gl}/>`);
- const zr=Math.max(S.lcz,S.ucz)+3-s;o.push(`<rect x="0" y="${Z(zr+3)}" width="${W}" height="${(3*sc).toFixed(1)}" fill="#394853" opacity=".8"/>`);for(const[bx,bz]of[[S.lcx,S.lcz],[S.ucx,S.ucz]])o.push(`<path d="M${X(bx-2.2)},${Z(zr)}L${X(bx+2.2)},${Z(zr)}L${X(bx+.7)},${Z(bz-s)}L${X(bx-.7)},${Z(bz-s)}Z" fill="#5a6e7c" opacity=".85"/>`);
+ const zr=Math.max(S.lcz,S.ucz)+3-s;o.push(`<rect x="0" y="${Z(zr+3)}" width="${W}" height="${(3*sc).toFixed(1)}" fill="#394853" opacity=".8"/>`);for(const[bx,bz]of[[k.lc.x,k.lc.z+s],[k.uc.x,k.uc.z+s]])o.push(`<path d="M${X(bx-2.2)},${Z(zr)}L${X(bx+2.2)},${Z(zr)}L${X(bx+.7)},${Z(bz-s)}L${X(bx-.7)},${Z(bz-s)}Z" fill="#5a6e7c" opacity=".85"/>`);
  if(car)o.push(`<circle cx="${X(S.wb)}" cy="${Z(S.R)}" r="${(S.R*sc).toFixed(1)}" ${ST.tire} opacity=".6"/>`);
  o.push(`<circle cx="${X(k.dx)}" cy="${Z(S.R)}" r="${(S.R*sc).toFixed(1)}" ${ST.tire} ${opt.dims?'opacity=".35"':''}/><circle cx="${X(k.dx)}" cy="${Z(S.R)}" r="${(Math.min(8.5,S.R*.72)*sc).toFixed(1)}" ${ST.rim}/>`);
  const cpt={x:k.dx,z:0};
@@ -342,7 +361,7 @@ function sideSVG(W,H,s,opt={}){const c=calc(s),k=c.k,car=opt.zoom==='car';
   if(isFinite(c.tan))o.push(line(X,Z,cpt,{x:xe,z:c.tan*(xe-cpt.x)},ST.as));
   if(car){const ax=S.wb*(1-c.w.rear/100);o.push(line(X,Z,cpt,{x:S.wb,z:c.h},'stroke="#ffffff55" stroke-width="1.5" stroke-dasharray="3 4"'),`<circle cx="${X(ax)}" cy="${Z(c.h)}" r="6" fill="#ffd166" stroke="#192025" stroke-width="2"/>`,txt(X(ax)+9,Z(c.h)-6,'CG'),txt(X(S.wb)-4,Z(c.h)-8,'100% line','end','#dbe0e3',11))}}
  // axle housing rotates with the axle
- o.push(`<g transform="translate(${X(k.dx)},${Z(S.R)}) rotate(${(-k.th*R2D).toFixed(2)})"><rect x="0" y="${(-1.5*sc).toFixed(1)}" width="${(10*sc).toFixed(1)}" height="${(3*sc).toFixed(1)}" rx="${sc.toFixed(1)}" fill="url(#hg)"/><circle r="${(5*sc).toFixed(1)}" fill="url(#hg)" stroke="#677178"/><circle cx="${(10*sc).toFixed(1)}" r="${(1.6*sc).toFixed(1)}" fill="#ffd166" stroke="#192025"/></g>`);
+ o.push(`<g transform="translate(${X(k.dx)},${Z(S.R)}) rotate(${(-(k.th+(k.tip||0))*R2D).toFixed(2)})"><rect x="0" y="${(-1.5*sc).toFixed(1)}" width="${(10*sc).toFixed(1)}" height="${(3*sc).toFixed(1)}" rx="${sc.toFixed(1)}" fill="url(#hg)"/><circle r="${(5*sc).toFixed(1)}" fill="url(#hg)" stroke="#677178"/><circle cx="${(10*sc).toFixed(1)}" r="${(1.6*sc).toFixed(1)}" fill="#ffd166" stroke="#192025"/></g>`);
  o.push(`<path d="M${X(k.la.x)},${Z(k.la.z)}L${X(k.dx)},${Z(S.R)}L${X(k.ua.x)},${Z(k.ua.z)}" fill="none" stroke="#9ea8af" stroke-width="3" stroke-linejoin="round"/>`);
  o.push(line(X,Z,k.la,k.lc,ST.lo),line(X,Z,k.ua,k.uc,ST.up));
  for(const p of[k.la,k.lc,k.ua,k.uc])o.push(`<circle cx="${X(p.x)}" cy="${Z(p.z)}" r="${car?3:4.5}" ${ST.bu}/>`);
@@ -420,7 +439,7 @@ function chartSVG(rows,key,o={}){const W=340,H=170,L=38,Rr=10,Tp=10,B=26,r=CFG.r
 
 // ----- saved setups belong to a car -----
 function curCar(){const c=(ls.get('sar.saves')||[])[0];if(c){c.setups=c.setups||[];c.name=S.name}return c||null}
-const GK=['R','wb','hcg','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','wsp','phCz','phAz','phLen','phY','phSide','loc'];
+const GK=['R','wb','hcg','dsL','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','wsp','phCz','phAz','phLen','phY','phSide','loc'];
 function diffs(a,b){const o=[];for(const k of GK){if(a[k]===b[k]||(typeof a[k]==='number'&&Math.abs(a[k]-b[k])<1e-6))continue;if(k==='loc')o.push('Layout: '+LOCS[a.loc].n+' → '+LOCS[b.loc].n);else if(k==='phSide')o.push('Panhard side changed');else o.push(withS(b,()=>vname(k))+': '+frac(a[k])+' → '+frac(b[k]))}return o}
 function saveSetupSheet(){const c=curCar(),n=(c?c.setups.length:0)+1,d=new Date(),def=`Setup ${n} · ${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
  $('#shBox').innerHTML=`<div class="hd"><h2 id="shT">Add this setup</h2><button type="button" class="x" data-close aria-label="Close">×</button></div><p class="note" style="font-size:16px">Adds the current geometry to the setups for <b>${esc(S.name||'My car')}</b> so you can compare it. Setups stay until you leave the page, and every one goes in your exported .txt file.</p><div class="fld" style="margin-top:12px"><label for="setname">Setup name</label><input id="setname" class="txt" maxlength="60" value="${esc(def)}" autocomplete="off"></div>${hist.length&&c?'':''}<div class="row" style="margin-top:16px"><button type="button" class="btn grow" data-close>Cancel</button><button type="button" class="btn pri grow" data-act="dosavesetup">Add setup</button></div>`;
@@ -542,7 +561,7 @@ function kpis(M,ch){const t=T(),g=id=>ch.find(c=>c.id===id),pl=c=>c.na?'':c.ok?'
  if(CFG.mods.bal){const w=wts(),r=M.ride&&roll(M.rc);h+=`<button type="button" class="kpi wide" data-sheet="bal"><span class="k">Balance</span><span class="t">Rear weight <b>${f(w.rear,1)}%</b> · Cross weight <b>${f(w.cr,1)}%</b> · Front share of load transfer <b>${f(r.tl,1)}%</b> (aim ${f(r.tgt,1)}%)</span><span class="more">Details →</span></button>`}
  return h+'</div>'}
 // what to change on the car: measured baseline → current setup
-const XN={R:'Axle center height',wb:'Wheelbase',hcg:'CG height',phLen:'Panhard bar length',phY:'Panhard body bolt from center'};
+const XN={R:'Axle center height',wb:'Wheelbase',hcg:'CG height',dsL:'Driveshaft length',phLen:'Panhard bar length',phY:'Panhard body bolt from center'};
 function buildHTML(){const B=Object.assign(cp(D),BASE),rows=[];
  for(const k of GK){if(k==='loc'||k==='phSide')continue;const a=+B[k],b=+S[k];if(!isFinite(a)||!isFinite(b)||Math.abs(a-b)<1e-6)continue;rows.push({k,lab:XN[k]||vname(k),a,b})}
  const arms=[['l','Lower arm, bolt to bolt'],['u',S.loc==='ta'?'Torque arm, axle center to mount':NM().w?'Wishbone leg, joint to joint':LOCS[S.loc].up.replace(/s$/,'')+', bolt to bolt']].map(([p,l])=>({l,a:withS(B,()=>len3(p)),b:len3(p)})).filter(x=>frac(x.a)!==frac(x.b));
@@ -580,13 +599,13 @@ const TXT={
  as:{t:'Anti-squat',what:'How much of the launch weight shift the arms carry instead of the springs. At 100% the rear stays level under throttle. Under 100% it squats. Over 100% the arms push the rear up and can hop the tires.',
   how:'It comes from where the side-view arm lines meet: higher, or closer to the axle, means more anti-squat. Moving the lower arm\'s body bolt up, or the upper\'s body bolt down, generally adds it. Tune shows exactly what each hole does.',
   use:{drift:'For drift, steady matters more than the number. If anti-squat changes a lot as the body moves, the bite changes every time the car shifts its weight. Keep it in a narrow band.',auto:'Higher helps hard launches out of slow corners. Watch for hop.',road:'Lower and steady gives smoother power-down mid-corner.',drag:'High for the hit, but too high and the tires hop. Check bushings first.'}},
- pin:{t:'Pinion change',what:'How much the axle tips nose up or down as it moves. It changes the driveshaft U-joint angle, so the pinion angle you set at ride height is only right at ride height. Too much means vibration and U-joint wear.',
-  how:'Pinion change is about 57 × travel ÷ how far ahead the arm lines meet. Lines meeting far ahead (arms close to parallel, or long arms) = little change. Equal-length parallel arms = none.'},
+ pin:{t:'Pinion change',what:'How much the axle tips nose up or down as it moves. The angle you set at ride height is only right at ride height. The driveshaft tilts as the axle moves too, so the U-joint itself can see less change than the pinion does. Too much means vibration and U-joint wear.',
+  how:'Near ride height, pinion change is about 57 × travel ÷ how far ahead the arm lines meet. Short uppers pull that point in as the axle moves, so the worst case can be double. Lines meeting far ahead (arms close to parallel, or long arms) = little change. Equal-length parallel arms = none.'},
  rc:{t:'Roll center',what:'The height the rear of the car leans around in a corner. A higher rear roll center makes the rear take load sooner: looser, quicker to rotate, less body roll. Lower gives more rear grip and more roll.',
   how:{ph:'Set by the panhard bar height. Move both bolts the same amount and keep the bar close to level at ride height so it doesn\'t push the axle sideways as it moves.',p3:'Set by the panhard bar height. Move both bolts the same amount and keep the bar close to level at ride height.',f4:'On the factory 4-link it comes from where the angled upper arms point. Their height and angle also change anti-squat, so the two trade off.',wa:'Follows the wishbone point height (with a little help from the lower arms\' angle).',wc:'Follows the wishbone point height (with a little help from the lower arms\' angle).'},
   use:{drift:'Drift cars usually want it a bit higher so the rear transitions quickly, but too high and the rear gets snappy.'}},
  rs:{t:'Roll steer',what:'When the body leans, the arms steer the rear axle a little. The number is degrees of rear steer per degree of body roll. Plus = roll understeer (the rear follows the front, more stable). Minus = roll oversteer (the rear steps out easier).',
-  how:'Mostly the lower arm angle in side view. Front bolt lower than the rear = understeer. Front bolt higher = oversteer. On the factory 4-link and wishbones the upper adds to it.',use:{drift:'A little understeer keeps the rear predictable once it\'s sideways. Oversteer helps initiation but makes the rear nervous.'}},
+  how:'Mostly the lower arm angle in side view. Front bolt lower than the rear = understeer. Front bolt higher = oversteer. On the factory 4-link and wishbones the upper adds to it. On a 5-link the uppers and lowers want different steer, so the bushings split it; that number assumes equal stiffness and uppers 24″ apart.',use:{drift:'A little understeer keeps the rear predictable once it\'s sideways. Oversteer helps initiation but makes the rear nervous.'}},
  safe:{t:'Safety checks',what:'Checked over the whole chart travel. The must-pass checks are build-or-don\'t-build. The heads-up checks are things to look at, not deal-breakers.',
   how:'<b>Anti-squat never goes negative.</b> Negative means the rear squats harder under throttle. <b>Links don\'t bind.</b> If the arms can\'t reach a point in travel, the suspension binds there. <b>Arm lines cross behind / near parallel.</b> With nearly parallel arms the meeting point runs off toward infinity and can flip behind the axle, but anti-squat % stays smooth. It only matters if anti-squat goes negative or jumps, which the checks above catch.'},
  bal:{t:'Balance',what:'Weight split and how the cornering load splits front to rear.',how:'The front share of load transfer aims for about the front weight % + 5. More front share = more push. Springs, bars and roll centers move it.'}};
@@ -595,7 +614,7 @@ const ADJ={
  ic:['Height needed ≈ target anti-squat × (CG height ÷ wheelbase) × distance ahead. Example: 40% at 60″ with a 20″ CG on a 101″ car is 0.40 × 0.198 × 60 ≈ 4.8″ high.','Arms closer to parallel push the point farther ahead (smoother, softer hit). More angle between them pulls it closer (harder hit).','When the arms are within about 2° of parallel, the point runs off toward infinity: judge the setup by anti-squat % instead.','On a torque arm, the point sits straight under the arm\'s front mount, so fore-aft is fixed by the arm length.'],
  ll:['Set the lowers level to about 1″ uphill toward the axle at each car\'s ride height. A height-adjustable axle-end mount is the way to correct it after lowering.','Lowering the car drops the body end, which tips the lowers uphill toward the axle: more roll understeer, less anti-squat from the lowers.','Then tune anti-squat with the upper or wishbone frame-end height, which barely touches roll steer.'],
  as:['Raise the lower arm body bolt: more anti-squat (the arm lines meet higher).','Lower the lower arm axle bolt: more anti-squat.','Lower the upper arm body bolt, or raise its axle end: more anti-squat (the lines meet sooner).','Do the opposite of any of these for less.','Longer arms: anti-squat changes less as the body moves, so the bite stays steadier.'],
- pin:['Pinion change comes from the axle rotating as it moves. Rule of thumb: 57 × travel ÷ how far ahead the arm lines meet.','Make the upper and lower arms closer to the same length: less change. Equal-length parallel arms give none.','Lines that meet close to the axle mean big pinion change, and usually big anti-squat swings too.','On a shorter upper or wishbone, moving its body end forward (longer) usually helps most.'],
+ pin:['Pinion change comes from the axle rotating as it moves. Rule of thumb near ride height: 57 × travel ÷ how far ahead the arm lines meet. Short factory uppers can double that by full travel.','Make the upper and lower arms closer to the same length: less change. Equal-length parallel arms give none.','Lines that meet close to the axle mean big pinion change, and usually big anti-squat swings too.','On a shorter upper or wishbone, moving its body end forward (longer) usually helps most.'],
  rc:{ph:['Move both panhard bolts the same amount: the roll center moves about the same amount.','Keep the bar close to level at ride height. A tilted bar pulls the axle sideways as the suspension moves.','A longer bar moves the axle sideways less through travel.'],p3:['Move both panhard bolts the same amount: the roll center moves about the same amount.','Keep the bar close to level at ride height.','The lower arm angle adds a little in roll.'],
   f4:['Roll center comes from where the two angled upper arms point, plus the lower arms.','Raising the upper arm ends raises it, but it also changes anti-squat. The factory layout can\'t set the two separately.','Spreading the upper arm ends changes where they point and moves it too.'],
   wa:['The roll center sits close to the height of the wishbone\'s single joint on the axle. Raise or lower that joint.','The lower arms\' angle tilts the roll axis and adds a little.'],wc:['The roll center sits close to the height of the wishbone point on the frame. Raise or lower the point.','The lower arms\' angle tilts the roll axis and adds a little.']},
@@ -616,7 +635,7 @@ function sheetHTML(id){const M=evalCar(),t=T(),ch=checks(M),g=k=>ch.find(c=>c.id
  const tblR=(key,d,unit)=>`<table class="tbl"><thead><tr><th>Travel</th><th>Value</th></tr></thead><tbody>${[...new Set([-r,-2,-1,0,1,2,r])].filter(s=>Math.abs(s)<=r).sort((a,b)=>a-b).map(s=>{const q=M.rows.find(x=>Math.abs(x.s-s)<1e-6);return`<tr><td>${s<0?frac(-s)+' droop':s>0?frac(s)+' bump':'Ride height'}</td><td>${q&&q.ok?f(q[key],d)+unit:'binds'}</td></tr>`}).join('')}</tbody></table>`;
  let b='';
  if(id==='as')b=`${status([g('as'),g('band')])}${chartSVG(M.rows,'as',{bandX:M.bandR,band:[t.bandLo,t.bandHi],ride:[t.asLo,t.asHi],u:'%',lab:'Anti-squat',bad:v=>v<t.bandLo||v>t.bandHi})}<p class="note">Shaded band = target within ±${M.bandR}″ (${t.bandLo}–${t.bandHi}%), the travel the car really uses. Bar at ride = target at ride height (${t.asLo}–${t.asHi}%).</p>${tblR('as',0,'%')}`;
- if(id==='pin')b=`${status([g('pin')])}${chartSVG(M.rows,'pin',{band:[-t.pin,t.pin],d:1,u:'°',lab:'Pinion change',bad:v=>Math.abs(v)>t.pin})}<p class="note">Shaded band = your ±${f(t.pin,1)}° limit. 0 = pinion angle at ride height.</p>${tblR('pin',1,'°')}`;
+ if(id==='pin')b=`${status([g('pin')])}${chartSVG(M.rows,'pin',{band:[-t.pin,t.pin],d:1,u:'°',lab:'Pinion change',bad:v=>Math.abs(v)>t.pin})}<p class="note">Shaded band = your ±${f(t.pin,1)}° limit. 0 = pinion angle at ride height.</p>${tblR('pin',1,'°')}<div class="sec"><h4>At the rear U-joint</h4><p>Worst change in U-joint angle: <b>±${f(M.ujMax,1)}°</b> over ±${r}″, with a ${f(S.dsL||46,1)}″ driveshaft. For reference, not scored. Set the driveshaft length on Measure, Car at ride height.</p></div>${tblR('uj',1,'°')}`;
  if(id==='rc')b=`${status([g('rc')])}<div class="diag" style="margin-top:8px"><svg viewBox="0 0 360 200" role="img" aria-label="Rear view">${rearSVG(360,200,0)}</svg></div>${chartSVG(M.rows,'rc',{band:[t.rcLo,t.rcHi],d:1,u:'″',lab:'Roll center'})}<p class="note">Height above the ground at each point of travel.</p>`;
  if(id==='rs')b=`${status([g('rs')])}${chartSVG(M.rows,'rs',{band:[t.rsLo,t.rsHi],d:3,lab:'Roll steer'})}`;
  if(id==='ic'){const rows=M.rows.map(q=>({...q,icL:q.par||!isFinite(q.icL)||Math.abs(q.icL)>300?NaN:q.icL}));b=`${status([g('icl')])}${M.par?'<div class="warnbox" style="margin-top:8px">The arms are within 2° of parallel at ride height, so the meeting point is far off and its distance means little. Judge this setup by anti-squat %.</div>':''}<div class="sec"><h4>Distance ahead of the axle</h4></div>${chartSVG(rows,'icL',{band:[t.icLo,t.icHi],d:0,u:'″',lab:'Distance ahead'})}<div class="sec"><h4>Height off the ground</h4><p class="note" style="margin:0">Study window for ${USES[S.use][0].toLowerCase()}: ${f(t.ichLo,0)}–${f(t.ichHi,0)}″ high. Shown for reference; anti-squat % is what gets checked.</p></div>${chartSVG(M.rows,'icH',{band:[t.ichLo,t.ichHi],d:1,u:'″',lab:'Height'})}`}
@@ -693,7 +712,7 @@ function pSettings(){const tu=USES[UI.tuse]?UI.tuse:S.use;UI.tuse=tu;const t=Obj
  <section class="card"><h3>Target profiles</h3><p>Pick a profile and set its numbers. They're kept for this visit and go in your .txt export. The car uses the profile picked on Setup (now: <b>${USES[S.use][0]}</b>).</p><div class="uses" style="margin-top:10px" role="group" aria-label="Profile to edit">${Object.entries(USES).map(([k,v])=>`<button type="button" class="use" data-tuse="${k}" aria-pressed="${tu===k}"><b>${v[0]}</b><span>${k===S.use?'This car uses it':'&nbsp;'}</span></button>`).join('')}</div><h4 style="margin-top:14px">${nm} targets</h4><div class="tgrid">${TF.map(([k,l,u,st])=>num('t-'+k,l,u,st,t[k],'tgt')).join('')}</div><p class="note" id="tgtsaved" style="font-size:13px">${(CFG.tgt||{})[tu]&&Object.keys(CFG.tgt[tu]).some(k=>CFG.tgt[tu][k]!==TGT0[tu][k])?`Saved to the ${nm} profile.`:`${nm} profile is on its default numbers.`}</p><div class="row" style="margin-top:8px"><button type="button" class="btn sm pri" data-act="tgtsave">Save ${nm} targets</button>${tu!==S.use?`<button type="button" class="btn sm" data-act="tgtuse">Use ${nm} for this car</button>`:''}<button type="button" class="btn sm ghost" data-act="tgtreset">Reset to defaults</button></div></section>
  <details class="card" ${op('fact')}><summary>Factory SN95 numbers</summary><p class="note">What every new car starts from. Measured on a lowered car (about 1–1.5″); the upper body bolt height is an estimate set so roll center matches Steeda's 16″.</p><div class="tgrid">${FF.map(([k,l])=>num('fa-'+k,l,'in',.125,F[k],'fact')).join('')}</div><div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-act="factory">Load into Measure</button><button type="button" class="btn sm ghost" data-act="factreset">Reset these</button></div></details>
  <section class="card"><h3>Keep your work</h3><p>Nothing is saved on this site. Export a .txt file to pick up where you left off later. PDF and image exports are for reading and sharing; only the .txt can be opened again.</p><div class="row" style="margin-top:10px"><button type="button" class="btn sm pri" data-act="exp">Export</button><button type="button" class="btn sm" data-act="openfile">Open a .txt file</button></div></section>
- <details class="card" ${op('how')}><summary>How the numbers work</summary><div class="sec"><p><b>Side view.</b> Both arm lengths stay fixed while the axle moves; the app solves for where the axle must sit and how much it rotates at each ¼″ of travel.</p><p><b>Anti-squat</b> = (height where the arm lines meet ÷ distance ahead of the tire patch) × wheelbase ÷ CG height. Parallel arms use their slope.</p><p><b>Arm lengths</b> you enter are straight bolt to bolt. If the arms angle inward, the app takes out the sideways part to get the side-view length.</p><p><b>Roll center and roll steer</b> come from the roll axis: through the panhard bar (5-link, 3-link), the wishbone point, or where the factory upper arms point, and the point where the lower arms aim in top view.</p><p><b>Pinion change</b> is the axle's rotation relative to ride height.</p><p>Every chart, card and search reads the same checks over the same travel range.</p></div></details>
+ <details class="card" ${op('how')}><summary>How the numbers work</summary><div class="sec"><p><b>Side view.</b> Both arm lengths stay fixed while the axle moves; the app solves for where the axle must sit and how much it rotates at each ¼″ of travel. Travel means the rear moves and the front stays at ride height, so the body tips slightly; anti-squat, the meeting point and roll steer include that.</p><p><b>Anti-squat</b> = (height where the arm lines meet ÷ distance ahead of the tire patch) × wheelbase ÷ CG height. Parallel arms use their slope.</p><p><b>Arm lengths</b> you enter are straight bolt to bolt. If the arms angle inward, the app takes out the sideways part to get the side-view length.</p><p><b>Roll center and roll steer</b> come from the roll axis: through the panhard bar (5-link, 3-link), the wishbone point, or where the factory upper arms point, and the point where the lower arms aim in top view.</p><p><b>Pinion change</b> is the axle's rotation relative to ride height.</p><p>Every chart, card and search reads the same checks over the same travel range.</p></div></details>
  <section class="card"><h3>Start over</h3><p>Clears the car, its setups and any target changes on this page.</p><button type="button" class="btn sm dang" style="margin-top:10px" data-act="wipe">Reset app</button></section>`}
 
 // ----- events -----
@@ -772,7 +791,7 @@ document.addEventListener('pointerup',()=>{drag=null});document.addEventListener
 async function runAuto(){if(busy)return;busy=true;const box=$('#autobox');if(box)box.innerHTML=autoHTML();try{auto=await autoFix(m=>{const p=$('#prog');if(p)p.textContent=m+'…'});track('autotune')}finally{busy=false}if(UI.tab==='tune'){const b=$('#autobox');if(b){b.innerHTML=autoHTML();b.scrollIntoView({behavior:'smooth',block:'start'})}}}
 window.addEventListener('resize',()=>{if(UI.tab==='report')drawStage()});
 // Bridge for assets/rear-3d.js: read the live setup, share the travel slider. Keep this block if the app is rebuilt.
-window.HIARear={get S(){return S},get range(){return CFG.range},get travel(){return UI.travel},get tab(){return UI.tab},
+window.HIARear={get S(){return S},get range(){return CFG.range},get band(){return Math.min(CFG.band||2,CFG.range)},get travel(){return UI.travel},get tab(){return UI.tab},
  calc,phb,withS,frac,LOCS,T,render,
  setTravel(v){UI.travel=Math.max(-CFG.range,Math.min(CFG.range,v));const tv=$('#tv');if(tv)tv.value=UI.travel;if(UI.tab==='report')drawStage()}};
 render();DIRTY=false;

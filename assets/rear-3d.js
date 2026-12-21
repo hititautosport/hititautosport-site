@@ -258,7 +258,7 @@ function dot(p,m,r=.8){const g=new THREE.Mesh(new THREE.SphereGeometry(r,20,12),
 const M4=q=>{const M=rot(q[3],q[4],q[5]);return new THREE.Matrix4().set(M[0][0],M[0][1],M[0][2],q[0],M[1][0],M[1][1],M[1][2],q[1],M[2][0],M[2][1],M[2][2],q[2],0,0,0,1)};
 let anchorT=1,cur,ride,rollDeg=0,Bw=new THREE.Matrix4();
 const Q0=new THREE.Quaternion(),T0=new THREE.Vector3();
-function pose(){if(!K)return;const q=K.q,Arel=M4(q),Ag=M4([q[0],S.R,q[2],0,q[4],q[5]]),Bg=Ag.clone().multiply(Arel.clone().invert());
+function pose(){if(!K)return;const q=K.q,Arel=M4(q),Ag=M4([q[0],S.R,q[2],0,q[4],q[5]+(st.sL+st.sR)/2/S.wb]),Bg=Ag.clone().multiply(Arel.clone().invert());
  const p=new THREE.Vector3(),qq=new THREE.Quaternion(),sc=new THREE.Vector3();Bg.decompose(p,qq,sc);
  Bw.compose(T0.clone().lerp(p,anchorT),Q0.clone().slerp(qq,anchorT),new THREE.Vector3(1,1,1));
  const Aw=Bw.clone().multiply(Arel);
@@ -286,14 +286,19 @@ function update(){const prev=K,r=kin(st.sL,st.sR,LAY,lastQ);
  ov.visible=st.lines;pose();readouts();return true}
 
 // ---------- readouts ----------
-function readouts(){const c=cur,pin=c.pin-ride.pin,steer=K.q[4]*R2D,ratio=Math.abs(rollDeg)>.05?steer/rollDeg:c.rs,us=ratio>.005?'understeer':ratio<-.005?'oversteer':'neutral',lat=K.q[2];
+function readouts(){const c=cur,pin=c.pin-ride.pin,steer=steerOf(K.q)*R2D,ratio=Math.abs(rollDeg)>.05?(steer-levelSteer()*R2D)/rollDeg:c.rs,us=ratio>.005?'understeer':ratio<-.005?'oversteer':'neutral',lat=K.q[2];
  squatLine=`Pinion ${pin>0?'+':''}${pin.toFixed(1)}°${isFinite(c.p.rc)?` · roll center ${frac(c.p.rc)}`:''}`;
- const t=H.withS(S,()=>H.T()),hv=(st.sL+st.sR)/2,ride0=Math.abs(hv)<.03,lo=ride0?t.asLo:t.bandLo,hi=ride0?t.asHi:t.bandHi,good=isFinite(c.as)&&c.as>=lo&&c.as<=hi;
+ const t=H.withS(S,()=>H.T()),hv=(st.sL+st.sR)/2,ride0=Math.abs(hv)<.03,lo=ride0?t.asLo:t.bandLo,hi=ride0?t.asHi:t.bandHi,far=Math.abs(hv)>H.band+.03,good=isFinite(c.as)&&(far?c.as>0:c.as>=lo&&c.as<=hi);
  $('as').className='as '+(good?'ok':'out');
- $('as').innerHTML=`<span>Anti-squat</span><b>${isFinite(c.as)?Math.round(c.as):'—'}<small>%</small></b><i>${ride0?'at ride height':`${frac(Math.abs(hv))} ${hv>0?'bump':'droop'}`}</i><i>${good?'in target':c.as<lo?'low':'high'} · ${lo}–${hi}%</i>`;
+ $('as').innerHTML=`<span>Anti-squat</span><b>${isFinite(c.as)?Math.round(c.as):'—'}<small>%</small></b><i>${ride0?'at ride height':`${frac(Math.abs(hv))} ${hv>0?'bump':'droop'}`}</i><i>${far?`no target past ±${H.band}″`:`${good?'in target':c.as<lo?'low':'high'} · ${lo}–${hi}%`}</i>`;
  $('info').innerHTML=`<span>Rear steer <b>${Math.abs(steer).toFixed(2)}°</b> <i>${ratio.toFixed(3)}/deg ${us}</i></span><span class="${K.bind>.03?'bad':''}">Link bind <b>${K.bind.toFixed(3)}″</b></span><span>Axle shift <b>${frac(Math.abs(lat))}</b> <i>${Math.abs(lat)<.02?'centered':lat>0?'to passenger':'to driver'}</i></span>`+
-  (S.loc==='ph'?'<p>Four arms plus a panhard hold the axle one way too many, so in roll the rod ends and bushings have to give. Rear steer here splits that fight evenly.</p>':S.loc==='f4'?'<p>Stock rubber bushings also twist in roll, which adds stiffness the link math doesn\'t count.</p>':'');
+  (S.loc==='ph'?'<p>Four arms plus a panhard hold the axle one way too many, so in roll the rod ends and bushings have to give. Rear steer splits that fight evenly between them.</p>':S.loc==='f4'?'<p>Stock rubber bushings also twist in roll, which adds stiffness the link math doesn\'t count.</p>':'');
  sides()}
+// Rear steer = where the axle's own centerline points, seen from above the ground. The yaw angle alone is
+// only right with the axle untilted, so it drifts off the calculator's number away from ride height.
+function steerOf(q){const M=rot(q[3],q[4],q[5]),p=(st.sL+st.sR)/2/S.wb,x=M[0][2],y=M[1][2];return Math.atan2(x*Math.cos(p)-y*Math.sin(p),M[2][2])}
+// a panhard bar can yaw the axle a little with no roll at all; leave that out of the per-degree number
+let lvl={};function levelSteer(){const h=(st.sL+st.sR)/2;if(lvl.C!==LAY||Math.abs(lvl.h-h)>1e-6)lvl={C:LAY,h,v:steerOf(kin(h,h,LAY).q)};return lvl.v}
 let squatLine='';
 // ---------- tags in the view ----------
 const tagsEl=$('tags');tagsEl.innerHTML=`<div class="tag" id="r3tIC"><i style="background:#ff5a5f"></i>Arm lines meet</div><div class="tag" id="r3tRC"><i style="background:#4aa3df"></i>Roll center</div><div class="tag" id="r3tAS"><i style="background:#ffd166"></i>Anti-squat line</div>`;
