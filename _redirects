@@ -9,3 +9,7 @@
 /upcoming-events/*       /                   302
 /search                  /                   301
 /about                   /about-us           301
+
+# Show Me Your Headlights: short links for flyers, QR codes and coasters
+/headlights              /showmeyourheadlights   301
+/smyh                    /showmeyourheadlights   301
