@@ -21,7 +21,7 @@ const keep=()=>{try{localStorage.setItem('sar.3d',JSON.stringify({look:st.look,v
 // Body frame: x forward, y up, z toward the passenger side. Axle-local points are measured
 // from the axle center at ride height. Inputs are each wheel's travel; out comes the axle's
 // full position and rotation, plus how far any link would have to stretch (bind).
-const ZU5=12,PHX=-5.5,TAZ=4.5;
+const ZU5=12,PHX=-6.6,TAZ=4.5;
 function layout(){const R=S.R,L=S.loc,sg=S.phSide==='pass'?1:-1,out=[];
  const add=(id,kind,a,b,o)=>out.push(Object.assign({id,kind,a,b},o));
  for(const s of[-1,1])add('l'+s,'len',[S.lax,S.laz-R,s*S.lsp/2],[S.lcx,S.lcz,s*S.lspc/2],{part:'lca',side:s});
@@ -96,6 +96,7 @@ const grid=new THREE.GridHelper(240,40);grid.material.transparent=true;grid.mate
 const P=o=>new THREE.MeshPhysicalMaterial(o);
 const REAL={
  housing:P({color:0x222528,metalness:.35,roughness:.48,clearcoat:.5,clearcoatRoughness:.35}),
+ cast:P({color:0x34383c,metalness:.45,roughness:.66}),
  powder:P({color:0x1a1c1f,metalness:.15,roughness:.55}),
  moly:P({color:0xb1b8bd,metalness:.95,roughness:.3}),
  chrome:P({color:0xf0f2f4,metalness:1,roughness:.1}),
@@ -111,7 +112,7 @@ const REAL={
  shock:P({color:0x24282c,metalness:.6,roughness:.3}),
  spring:P({color:0x1d2124,metalness:.3,roughness:.4,clearcoat:.6})};
 const PARTS={
- housing:['Axle housing','8.8 housing, semi-gloss black',0x5b7fa6],
+ housing:['Ford 8.8 rear end','Cast center section, pressed-in tubes, 10-bolt cover',0x5b7fa6],
  abr:['Axle brackets','Weld-on, powder coat',0x8e6bbf],
  lca:['Lower control arms','Chromoly tube, poly bushing and rod end',0xf36615],
  uca:['Upper control arms','Chromoly tube, rod ends',0xe8b23a],
@@ -157,12 +158,14 @@ function orient(o,a,b){o.position.copy(a);const d=b.clone().sub(a),L=d.length();
 // a link built along +y, length L. ends 'rod' or 'bush'; bolt axis 'z' or 'x'
 function link(L,r,endA,endB,ax,part,m={}){const g=new THREE.Group(),EL=1.9,tube=m.tube||'moly',bush=m.bush||'poly';
  const end=(type,y,flip)=>{const e=new THREE.Group();e.position.y=y;if(flip)e.rotation.x=Math.PI;
-  if(type==='bush'){e.add(mk(cyl(1.08,EL,ax),part,tube),mk(cyl(.76,EL+.16,ax),'bush',bush,{edge:false}),mk(cyl(.3,EL+1.2,ax,16),'hw','chrome',{edge:false}))}
+  if(type==='fork'){for(const d of[-1,1]){const h=new THREE.Shape();h.absarc(0,0,1,Math.PI,0,false);h.lineTo(.85,3);h.lineTo(-.85,3);const q=new THREE.ExtrudeGeometry(h,{depth:.16,bevelEnabled:false,curveSegments:16});q.translate(0,0,-.08);e.add(at(mk(q,part,tube),0,0,d*1.02))}
+   e.add(at(mk(new THREE.BoxGeometry(1.7,1.3,2.2),part,tube),0,2.7,0),mk(cyl(.3,3,ax,16),'hw','zinc',{edge:false}),at(mk(hex(.5,.35,ax),'hw','zinc',{edge:false}),0,0,1.35),at(mk(hex(.5,.35,ax),'hw','zinc',{edge:false}),0,0,-1.35))}
+  else if(type==='bush'){e.add(mk(cyl(1.08,EL,ax),part,tube),mk(cyl(.76,EL+.16,ax),'bush',bush,{edge:false}),mk(cyl(.3,EL+1.2,ax,16),'hw','chrome',{edge:false}))}
   else{const off=v=>ax==='z'?[0,0,v]:[v,0,0];e.add(mk(cyl(.92,1.05,ax),'hw','chrome'),mk(new THREE.SphereGeometry(.6,20,12),'hw','chrome',{edge:false}),
    at(mk(cyl(.38,2.2,'y',20),'hw','chrome',{edge:false}),0,1.7,0),at(mk(hex(.62,.5,'y'),'hw','zinc'),0,2.45,0),
    mk(cyl(.3,EL+1.4,ax,16),'hw','chrome',{edge:false}),at(mk(cyl(.55,.3,ax,20,.4),'hw','chrome',{edge:false}),...off(.75)),at(mk(cyl(.55,.3,ax,20,.4),'hw','chrome',{edge:false}),...off(-.75)))}
   return e};
- const a0=endA==='bush'?1:2.75,b0=endB==='bush'?1:2.75,tl=L-a0-b0;
+ const a0=endA==='bush'?1:endA==='fork'?2.6:2.75,b0=endB==='bush'?1:2.75,tl=L-a0-b0;
  g.add(end(endA,0,false),end(endB,L,true),at(mk(cyl(r,tl,'y',28),part,tube),0,a0+tl/2,0));
  for(const y of[a0+.35,L-b0-.35])g.add(at(mk(cyl(r+.1,.7,'y',28),part,tube),0,y,0));
  return g}
@@ -178,6 +181,51 @@ let root,body,axle,wheels,links={},dyn={},ov,crossX=[];
 function cross(x){if(crossX.some(c=>Math.abs(c-x)<3.5))return;crossX.push(x);body.add(at(mk(new THREE.BoxGeometry(3,2.6,ZR*2+2.8),'chassis','paint'),x,FLOOR-1.3,0))}
 function bodyBase(x,y,z){if(Math.abs(Math.abs(z)-ZR)<2.3&&railY(x)-1.6>y+1.6)return railY(x)-1.4;cross(x);return FLOOR-2.5}
 
+// ---------- Ford 8.8 rear end ----------
+// Cover about 10 7/8" x 11", flat on all four edges with big rounded corners, 10 bolts. Mustang tubes 2.8".
+// Looks only: the mounts still come from the car's own numbers.
+const DZ=1.4,PY=-1.3;// center section sits toward the passenger side; pinion sits below the axle line
+const sq=(a,w,h,n)=>{const c=Math.cos(a),q=Math.sin(a);return[Math.sign(c)*Math.abs(c)**(2/n)*w/2,Math.sign(q)*Math.abs(q)**(2/n)*h/2]};
+// skin through cross-sections [x, width, height, squareness, y center], front and back capped
+function loft(secs,seg=72){const pos=[],idx=[],N=seg;
+ for(const[x,w,h,n,y=0]of secs)for(let i=0;i<N;i++){const[z,v]=sq(i/N*Math.PI*2,w,h,n);pos.push(x,y+v,z)}
+ for(let k=0;k<secs.length-1;k++)for(let i=0;i<N;i++){const a=k*N+i,b=k*N+(i+1)%N,c=a+N,d=b+N;idx.push(a,c,b,b,c,d)}
+ for(const[k,f]of[[0,1],[secs.length-1,0]]){const o=pos.length/3,[x,,,,y=0]=secs[k];pos.push(x,y,0);for(let i=0;i<N;i++)pos.push(...pos.slice((k*N+i)*3,(k*N+i)*3+3));for(let i=0;i<N;i++){const a=o+1+i,b=o+1+(i+1)%N;f?idx.push(o,a,b):idx.push(o,b,a)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
+// flat web, drawn in x-y, t thick
+function web(pts,t){const h=new THREE.Shape(pts.map(q=>new THREE.Vector2(...q))),g=new THREE.ExtrudeGeometry(h,{depth:t,bevelEnabled:true,bevelThickness:.06,bevelSize:.06,bevelSegments:2});g.translate(0,0,-t/2);return g}
+function axle88(f4){const add=(...m)=>axle.add(...m),H=(g,o)=>mk(g,'housing','cast',o),B=(g,o)=>mk(g,'housing','housing',o);
+ // center section: square at the cover, necking down into the pinion snout
+ add(at(H(loft([[-4.05,10.9,11,4],[-3.5,10.9,11,4],[-3.42,10,10.1,3.7],[-1.5,9.7,9.9,3.4],[.8,9.1,9.4,3,-.05],[2.4,7.9,8.4,2.7,-.2],[3.7,6.1,6.7,2.4,-.55],[4.8,4.7,5.1,2.2,-.95],[5.9,4,4.1,2,PY],[7.9,3.7,3.7,2,PY],[8.05,4.1,4.1,2,PY],[8.75,4.1,4.1,2,PY]]),{ang:35}),0,0,DZ));
+ // ring gear side of the casting is fuller (driver side)
+ {const m=H(new THREE.SphereGeometry(4.55,48,32),{edge:false});m.scale.set(1,1,.62);add(at(m,.45,0,DZ-1.9))}
+ // stamped cover, bolts, ID tag
+ add(at(B(loft([[-4.28,10.9,11,4],[-4.06,10.9,11,4]]),{ang:35}),0,0,DZ),at(B(loft([[-5.2,5.6,5.8,2.6],[-5.12,6.9,7.1,2.9],[-4.85,8,8.2,3.3],[-4.28,8.75,8.9,3.7]]),{edge:false}),0,0,DZ));
+ {const P=[],M=720;let L=0,q0=null;for(let i=0;i<=M;i++){const q=sq(Math.PI/2-i/M*Math.PI*2,9.95,10.05,4);if(q0)L+=Math.hypot(q[0]-q0[0],q[1]-q0[1]);P.push([L,q]);q0=q}
+  for(let b=0;b<10;b++){const q=P.find(e=>e[0]>=L*(b+.5)/10)[1];add(at(mk(cyl(.42,.08,'x',20),'hw','moly',{edge:false}),-4.32,q[1],DZ+q[0]),at(mk(hex(.3,.3,'x'),'hw','moly',{edge:false}),-4.48,q[1],DZ+q[0]));
+   if(b===1){const t=mk(new THREE.BoxGeometry(.05,.75,1.5),'hw','alum',{edge:false});add(at(t,-4.38,q[1]-.45,DZ+q[0]-.55))}}}
+ // pinion snout: ribs, seal, companion flange with 4 bolts
+ for(const[y0,y1]of[[3.6,.45],[-4.3,-2.95]])add(at(H(web([[2.2,y0],[7.7,y1],[7.7,PY],[2.2,PY]],.5)),0,0,DZ));
+ for(const d of[-1,1]){const w=H(web([[1.8,0],[7.6,0],[7.6,1.75],[4.6,2.6],[1.8,4.4]],.5));w.rotation.x=d*Math.PI/2;add(at(w,0,PY+.5,DZ))}
+ add(at(mk(cyl(1.55,.3,'x',36),'bush','rubber',{edge:false}),8.85,PY,DZ),at(mk(cyl(1.2,.5,'x',32),'hw','chrome',{edge:false}),9.05,PY,DZ),at(mk(cyl(2.05,.42,'x',48),'ds','alum'),9.45,PY,DZ));
+ for(let i=0;i<4;i++){const a=i/4*Math.PI*2+Math.PI/4;add(at(mk(hex(.3,.35,'x'),'hw','zinc',{edge:false}),9.1,PY+Math.sin(a)*1.65,DZ+Math.cos(a)*1.65))}
+ // fill plug, front face on the passenger side
+ add(at(mk(cyl(.62,.5,'z',24),'housing','cast'),2,-1.2,DZ+4.35),at(mk(new THREE.BoxGeometry(.4,.4,.2),'hw','zinc',{edge:false}),2,-1.2,DZ+4.68));
+ // tubes pressed into cast bosses, held by plug welds
+ for(const d of[-1,1]){const zi=DZ+d*3.6,zo=DZ+d*8.1,ze=d*26.4,boss=new THREE.CylinderGeometry(d>0?1.95:2.75,d>0?2.75:1.95,4.5,40);boss.rotateX(Math.PI/2);
+  add(at(H(boss),0,0,(zi+zo)/2),at(H(cyl(2.12,.45,'z',40)),0,0,zo-d*.2),at(B(cyl(1.4,Math.abs(ze-zi),'z',36)),0,0,(ze+zi)/2));
+  for(const a of[.2,1,1.8]){const an=a*Math.PI/2+Math.PI*.5;add(at(mk(new THREE.SphereGeometry(.3,14,10),'hw','moly',{edge:false}),Math.cos(an)*1.98,Math.sin(an)*1.98,zo-d*1.1))}
+  // webs from the casting down to the bosses
+  {const g=web([[3.6,1.2],[3.6,4.5],[4.6,4.2],[7.4,2.1],[7.4,1.2]],.45);g.rotateY(-Math.PI/2*d);add(at(H(g),0,0,DZ));const m=H(web([[3.6,-1.2],[7.4,-1.2],[7.4,-2.1],[4.6,-4.2],[3.6,-4.5]],.45).rotateY(-Math.PI/2*d));add(at(m,0,0,DZ))}
+  add(at(B(cyl(1.75,.9,'z',36)),0,0,d*25.9),at(B(cyl(2.7,.45,'z',40)),0,0,d*26.6))}
+ // cast ears for the factory upper arms. They're part of every Mustang 8.8, so they stay unless another mount needs the spot.
+ const x=f4?S.uax:D88.uax,y=f4?S.uaz-S.R:D88.y,z=f4?S.uya/2:D88.z;
+ if(f4||!LAY.some(c=>c.part!=='lca'&&c.kind==='len'&&c.id!=='ph'&&Math.abs(Math.abs(c.a[2])-z)<3))for(const d of[-1,1]){
+  add(at(H(plate(x,y,Math.sign(y)*.6,4.4,1.3,1.15)),0,0,d*z),at(mk(cyl(1.02,1.5,'z',32),'bush','rubber',{edge:false}),x,y,d*z),at(mk(cyl(.52,1.62,'z',24),'hw','zinc',{edge:false}),x,y,d*z));
+  // short cast web tying the ear to the center section
+  const g=H(new THREE.BoxGeometry(1.1,2.2,Math.abs(d*z-DZ)-3.6));add(at(g,x,y*.45,(d*z+DZ+d*4)/2))}}
+const D88={uax:-1.25,y:3.875,z:6.625};
+
 // ---------- build ----------
 function build(){
  if(root){scene.remove(root);root.traverse(o=>{if(o.geometry)o.geometry.dispose()});meshes.length=0}
@@ -189,12 +237,7 @@ function build(){
  for(const z of[-ZR,ZR])for(let i=0;i<RAIL.length-1;i++){const m=boxBetween(V(...RAIL[i],0),V(...RAIL[i+1],0),3.2,2.8,'chassis','paint');m.position.z=z;body.add(m)}
  const fl=mk(new THREE.BoxGeometry(77,.12,2*(ZR+4)),'floor','glass',{shadow:false});fl.castShadow=false;fl.receiveShadow=false;body.add(at(fl,21.5,FLOOR+.06,0));
  // axle housing
- axle.add(mk(cyl(1.6,53.2,'z',36),'housing','housing'));
- const pump=mk(new THREE.SphereGeometry(5.3,48,32),'housing','housing',{ang:40});pump.scale.set(1,.96,.86);axle.add(at(pump,0,0,1.4));
- axle.add(at(mk(cyl(4.9,.7,'x',48),'housing','housing'),-4.6,0,1.4),at(mk(new THREE.TorusGeometry(4.4,.28,12,48).rotateY(Math.PI/2),'housing','housing',{edge:false}),-5.0,0,1.4));
- for(let i=0;i<10;i++){const a=i/10*Math.PI*2;axle.add(at(mk(hex(.32,.5,'x'),'hw','chrome',{edge:false}),-5.05,Math.sin(a)*4.4,1.4+Math.cos(a)*4.4))}
- axle.add(at(mk(cyl(1.4,5,'x',36,2.3),'housing','housing'),6.5,-1.3,0),at(mk(cyl(1.8,1,'x',36),'ds','alum'),9.4,-1.3,0));
- for(const z of[-1,1])axle.add(at(mk(cyl(1.6,3,'z',36,2.4),'housing','housing'),0,0,z*6.4+1.4),at(mk(cyl(2.7,.5,'z',36),'housing','housing'),0,0,z*26.6));
+ axle88(f4);
  // links and their brackets
  links={};
  for(const c of LAY){const[a,b]=[c.a,c.b];
@@ -206,10 +249,10 @@ function build(){
    clevis(body,b[0],b[1],bodyBase(b[0],b[1],b[2]),b[2],2.4,'cbr','powder',4.2,1.6);continue}
   const gap=1.9,w=c.part==='lca'?3.4:3;
   // axle end
-  if(!(S.loc==='wa'&&c.side===1)){clevis(axle,a[0],a[1],0,a[2],gap,'abr','powder',w);if(Math.abs(a[2])>6.5)axle.add(at(mk(cyl(1.85,gap+1.4,'z',36),'abr','powder'),a[0],0,a[2]))}
+  if(!(S.loc==='wa'&&c.side===1)&&!(f4&&c.part==='uca')){clevis(axle,a[0],a[1],0,a[2],gap,'abr','powder',w);if(Math.abs(a[2])>6.5)axle.add(at(mk(cyl(1.85,gap+1.4,'z',36),'abr','powder'),a[0],0,a[2]))}
   // body end
   if(!(S.loc==='wc'&&c.side===1))clevis(body,b[0],b[1],bodyBase(b[0],b[1],b[2]),b[2],gap,'cbr','powder',w);
-  const ends=c.part==='lca'?(f4?['bush','bush']:['bush','rod']):c.part==='wish'?(S.loc==='wa'?['rod','bush']:['bush','rod']):(f4?['bush','bush']:['rod','rod']);
+  const ends=c.part==='lca'?(f4?['bush','bush']:['bush','rod']):c.part==='wish'?(S.loc==='wa'?['rod','bush']:['bush','rod']):(f4?['fork','bush']:['rod','rod']);
   const mat=f4?{tube:'powder',bush:'rubber'}:{};
   root.add(links[c.id]=link(c.L,c.part==='lca'?.64:.56,ends[0],ends[1],'z',c.part,mat))}
  // wishbone ball joint
@@ -217,7 +260,7 @@ function build(){
  if(S.loc==='wc'){const b=LAY.find(c=>c.part==='wish').b;body.add(at(mk(new THREE.SphereGeometry(1.3,28,18),'wish','moly'),b[0],b[1],0))}
  // shock tabs and towers
  for(const z of[-ZS,ZS]){clevis(axle,-3.2,-2.8,0,z,1.4,'abr','powder',2.6,1);body.add(at(mk(new THREE.BoxGeometry(3.4,2.2,3.6),'cbr','powder'),-4.2,railY(-4.2),Math.sign(z)*(ZR+2.4)))}
- body.add(at(mk(cyl(2.2,3,'x',28),'ds','alum'),62,13.5,0));
+ body.add(at(mk(cyl(2.2,3,'x',28),'ds','alum'),62,13.5,DZ));
  // brakes
  for(const z of[-1,1]){axle.add(at(mk(cyl(6.4,1.1,'z',64),'brake','rotor'),0,0,z*27.7),at(mk(cyl(3.3,1.8,'z',48),'brake','rotor'),0,0,z*28.4));
   const s=new THREE.Shape();s.absarc(0,0,7.2,Math.PI*.58,Math.PI*.98,false);s.absarc(0,0,4.7,Math.PI*.98,Math.PI*.58,true);
@@ -269,7 +312,7 @@ function pose(){if(!K)return;const q=K.q,Arel=M4(q),Ag=M4([q[0],S.R,q[2],0,q[4],
  for(const c of LAY){const l=links[c.id];if(l)orient(l,AW(c.a),BW(c.b))}
  for(const sp of dyn.springs){const a=AW(sp.c.a),b=BW(sp.c.b),s=a.clone().lerp(b,sp.t);s.y+=1.3;const L=orient(sp.g,s,sp.top.clone().applyMatrix4(Bw));sp.sp.scale.y=L/sp.L0}
  for(const sh of dyn.shocks){const a=AW([-3.2,-2.8,sh.z]),b=sh.top.clone().applyMatrix4(Bw);orient(sh.lo,a,b);orient(sh.up,b,a)}
- {const a=AW([9.9,-1.3,0]),b=BW([60.5,13.5,0]),L=orient(dyn.ds,a,b);dyn.dsTube.scale.y=L;dyn.dsTube.position.y=L/2}
+ {const a=AW([9.65,PY,DZ]),b=BW([60.5,13.5,DZ]),L=orient(dyn.ds,a,b);dyn.dsTube.scale.y=L;dyn.dsTube.position.y=L/2}
  dirty=true}
 
 // ---------- update for the current wheel travel ----------
