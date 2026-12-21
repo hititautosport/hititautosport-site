@@ -1,0 +1,48 @@
+/* Hit It Autosport — 3D view for the rear suspension calculator (assets/rear-3d.js). Hand-written, not from build.py. */
+.r3d-host{display:block}
+.r3d{--g:#151b1fd6;--gl:#3c4e5a}
+.r3d-stage{position:relative;height:clamp(360px,62vh,560px);background:radial-gradient(120% 90% at 50% 8%,#34434e,#10151a);overflow:hidden;user-select:none;-webkit-user-select:none}
+.r3d-host[data-where=tune] .r3d-stage{height:clamp(340px,56vh,500px);margin-top:10px;border:1px solid var(--line)}
+.r3d-stage canvas{display:block;touch-action:none}
+.r3d .bar{position:absolute;display:flex;gap:3px;padding:3px;background:var(--g);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--gl);z-index:2;transition:opacity .25s}
+.r3d .bar button{min-height:38px;min-width:44px;padding:0 10px;border:0;background:transparent;color:#ced4d9;font-weight:600;font-size:14px}
+.r3d .bar button[aria-pressed=true]{background:linear-gradient(180deg,#f58240,#c8500b);color:#1a0d04}
+.r3d .views{top:8px;left:8px}.r3d .look{top:8px;right:8px}
+@media(max-width:560px){.r3d .look{top:56px;left:8px;right:auto}.r3d .bar button{padding:0 9px}}
+.r3d-stage.busy .bar,.r3d-stage.busy .tip,.r3d-stage.busy .badge{opacity:0;pointer-events:none}
+.r3d .badge{position:absolute;top:104px;left:50%;transform:translateX(-50%);padding:5px 12px;background:#f36615;color:#1a0d04;font-weight:700;font-size:13px;white-space:nowrap;z-index:2;transition:opacity .25s}
+@media(min-width:561px){.r3d .badge{top:56px}}
+.r3d .tip{position:absolute;left:50%;top:56px;transform:translateX(-50%);max-width:calc(100% - 20px);padding:8px 12px;background:var(--g);border:1px solid var(--gl);border-left:4px solid #f36615;font-size:15px;pointer-events:none;z-index:2;transition:opacity .25s}
+@media(max-width:560px){.r3d .tip{top:104px}}
+.r3d .tip b{display:block}.r3d .tip span{color:var(--mute)}
+.r3d .tag{position:absolute;left:0;top:0;pointer-events:none;font:600 13px Barlow,sans-serif;padding:3px 8px;background:var(--g);border:1px solid var(--gl);white-space:nowrap;transform:translate(10px,-50%)}
+.r3d .tag i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.r3d .hint{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);padding:6px 12px;border-radius:20px;background:var(--g);border:1px solid var(--gl);font-size:13px;font-weight:600;width:max-content;max-width:calc(100% - 20px);text-align:center;pointer-events:none;transition:opacity .4s}
+.r3d .ctl3d{position:absolute;inset:0;pointer-events:none}
+.r3d .hand,.r3d .knob{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:none;display:grid;place-items:center;pointer-events:auto;touch-action:none;cursor:grab;padding:0}
+.r3d .hand svg,.r3d .knob svg{width:30px;height:30px;filter:drop-shadow(0 1px 2px #000a);transition:transform .15s}
+.r3d .hand.on svg,.r3d .knob.on svg,.r3d .hand:hover svg,.r3d .knob:hover svg{transform:scale(1.2)}.r3d .hand.on,.r3d .knob.on{cursor:grabbing}
+.r3d .hand:focus-visible,.r3d .knob:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.r3d .hand .lk{display:none}.r3d .hand.locked .lk{display:inline}.r3d .hand.locked .y{fill:#f36615}.r3d .hand.locked{cursor:not-allowed}
+.r3d .arc{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.r3d .arc path{fill:none;stroke-linecap:round}.r3d .arc .o{stroke:#1b1f23;stroke-width:7;opacity:.55}.r3d .arc .y{stroke:#ffcc1f;stroke-width:3.5}.r3d .arc .t{stroke:#ffcc1f;stroke-width:2}
+.r3d .kl{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font:700 13px/1.35 Barlow,sans-serif;padding:5px 12px;background:var(--g);border:1px solid var(--gl);text-align:center;pointer-events:none;width:max-content;max-width:calc(100% - 24px)}
+.r3d .kl span{display:block;font-weight:500;color:#ced4d9}.r3d .kl b{color:#f8a676}
+.r3d .rd{position:absolute;bottom:62px;width:min(190px,calc(50% - 14px));padding:6px 10px;background:var(--g);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--gl)}
+.r3d #r3rdA{left:8px}.r3d #r3rdB{right:8px;text-align:right}
+.r3d .rd h3{text-transform:none;letter-spacing:0;color:var(--ink);margin:0 0 2px;font:700 16px/1.1 "Barlow Condensed",Barlow,sans-serif}.r3d .rd h3 small{text-transform:none;letter-spacing:0;font:500 12px Barlow,sans-serif;color:var(--mute);margin-left:4px}
+.r3d .rd em{font-style:normal;font:700 11px Barlow,sans-serif;color:#1a0d04;background:#f36615;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.r3d .rd .r{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);line-height:1.45}
+.r3d #r3rdB .r{flex-direction:row-reverse}.r3d .rd .r b{font-variant-numeric:tabular-nums}
+.r3d .rd .r.on{color:var(--ink);font-weight:700}.r3d .rd .r.on b{color:#f8a676}
+.r3d .lvl{position:absolute;bottom:138px;left:50%;transform:translateX(-50%);min-height:40px;padding:0 14px;border:1px solid var(--gl);border-radius:20px;background:var(--g);color:var(--ink);font-weight:700;font-size:13px}
+@media(min-width:640px){.r3d .rd{bottom:10px;width:min(200px,calc(50% - 150px))}.r3d .lvl{bottom:60px}.r3d .hint{bottom:112px}}
+@media(max-width:639px){.r3d-stage,.r3d-host[data-where=tune] .r3d-stage{height:calc(clamp(320px,54vh,500px) + 112px)}.r3d .rd{bottom:56px}.r3d .lvl{bottom:128px}.r3d .hint{bottom:170px}}
+.r3d-tools{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 0}
+.r3d-tools button{min-height:40px;padding:0 12px;border:1px solid var(--line);background:#1d252b;color:var(--ink);font-weight:600;font-size:14px;display:flex;align-items:center;gap:7px}
+.r3d-tools button::before{content:"";width:12px;height:12px;border:2px solid var(--mute)}
+.r3d-tools button[aria-pressed=true]::before{background:#f36615;border-color:#f36615}
+.r3d-info{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 12px 4px;font-size:14px;color:var(--mute)}
+.r3d-info b{color:var(--ink)}.r3d-info i{font-style:normal}.r3d-info .bad b{color:#ff9a9b}
+.r3d-info p{flex-basis:100%;margin:2px 0 0;font-size:13px}
+@media (prefers-reduced-motion:reduce){.r3d *{transition:none!important}}

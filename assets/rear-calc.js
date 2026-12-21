@@ -243,9 +243,11 @@ function fixCfg(c){c.mods=Object.assign({},c.mods||{},{bal:false});c.tgt=migTgt(
 })();
 const UI=Object.assign({tab:'setup',step:0,mview:'steps',travel:0,zoom:'close',open:{locks:1}},ls.get('sar.ui')||{});UI.travel=0;UI.open=UI.open||{locks:1};
 const op=id=>`data-d="${id}" ${UI.open[id]?'open':''}`;
+// 3D view (assets/rear-3d.js, hand-written, not from build.py): on unless the visitor picked the side view or WebGL is missing
+const v3d=()=>UI.v3d!=='2d'&&window.HIA3D!==false;let PREV3D=false;
 let moves=null,auto=null,hist=[],busy=false,sym=null,DL=null,BASE=Object.assign(cp(S),ls.get('sar.base')||{});
 const saveBase=()=>{ls.set('sar.base',BASE);stamp()},setBase=o=>{BASE=cp(o||S);saveBase()};
-const saveCar=()=>{ls.set('sar.car',S);stamp()},saveCfg=now=>{ls.set('sar.cfg',CFG);stamp(now)},saveUI=()=>ls.set('sar.ui',{tab:UI.tab,step:UI.step,mview:UI.mview,zoom:UI.zoom,open:UI.open,cmpCar:UI.cmpCar,cmpA:UI.cmpA,cmpB:UI.cmpB});
+const saveCar=()=>{ls.set('sar.car',S);stamp()},saveCfg=now=>{ls.set('sar.cfg',CFG);stamp(now)},saveUI=()=>ls.set('sar.ui',{v3d:UI.v3d,tab:UI.tab,step:UI.step,mview:UI.mview,zoom:UI.zoom,open:UI.open,cmpCar:UI.cmpCar,cmpA:UI.cmpA,cmpB:UI.cmpB});
 // Usage counts for the owner portal (Analytics). Anonymous: no names, IPs, cookies or measurements.
 const SB_URL="https://fwikgcxmdibizkconcok.supabase.co",SB_KEY="sb_publishable_6SQxrwoYjR0RLzQ6x_KpRw_8TScfGpU";
 let OWNER=false;try{OWNER=localStorage.getItem("hia_owner")==="1"}catch(e){}
@@ -461,7 +463,7 @@ function render(){flushActive();
  $('#sub').textContent=`${S.name||'My car'} · ${LOCS[S.loc].n} · ${USES[S.use][0]}`;
  const P={setup:pSetup,measure:pMeasure,report:pReport,tune:pTune,settings:pSettings,compare:pCompare}[UI.tab]||pSetup;
  $('#app').innerHTML=`<div class="page">${P()}</div><footer class="foot"><a href="/"><img src="images/logo-wordmark.png" alt="Hit It Autosport" width="140" height="23"></a><p>Free tool from <a href="/">Hit It Autosport</a>. Estimates only: check clearance at full bump, droop and roll, and test before you race. <a href="resources.html">More calculators and guides</a></p></footer>`;after();saveUI()}
-function after(){if(UI.tab==='report')drawStage()}
+function after(){if(UI.tab==='report')drawStage();document.dispatchEvent(new Event('rearcalc:render'))}
 
 function pSetup(){const t=T(),sv=ls.get('sar.saves')||[];
  return`<div class="ph"><div><h2>Setup</h2><p class="lead">Pick the layout and what the car is for. Then measure.</p></div></div>
@@ -529,9 +531,9 @@ function posHTML(){const B=Object.assign(cp(D),BASE),keys=[...VARS().map(v=>v[0]
  return`<details class="card" ${op('pos')}><summary>Where every mount sits now</summary><p class="note">The full setup. Blue = changed from the measured car.</p><table class="tbl"><tbody>${keys.map(k=>{const ch=Math.abs((+B[k])-(+S[k]))>1e-6;return`<tr><td>${XN[k]||vname(k)}</td><td class="${ch?'ok':''}">${frac(S[k])}</td></tr>`}).join('')}<tr><td>Lower arm, bolt to bolt</td><td>${frac(len3('l'))}</td></tr><tr><td>${S.loc==='ta'?'Torque arm, axle center to mount':NM().w?'Wishbone leg, joint to joint':LOCS[S.loc].up.replace(/s$/,'')+', bolt to bolt'}</td><td>${frac(len3('u'))}</td></tr></tbody></table></details>`}
 function pReport(){const M=evalCar(),ch=checks(M),soft=ch.filter(c=>!c.info&&!c.na&&(!c.req||c.id==='pin')),met=soft.filter(c=>c.ok).length,safe=ch.filter(c=>c.id==='pos'||c.id==='bind').every(c=>c.ok),rat=ch.find(c=>c.id==='ratio');
  return`<div class="ph"><div><h2>Report</h2><p class="lead">Where this setup lands, and what to change on the car to get there. Push the picture down with your thumb to compress the rear.</p></div></div>
- <div class="stage"><div class="fig" id="fig"><svg id="sv" role="img" aria-label="Side view of the rear suspension"></svg><div class="ro" id="ro"></div></div>
+ <div class="stage">${v3d()?'<div class="r3d-host" data-where="report"></div>':''}<div class="fig" id="fig"${v3d()?' hidden':''}><svg id="sv" role="img" aria-label="Side view of the rear suspension"></svg><div class="ro" id="ro"></div></div>
  <div class="trav"><label for="tv" style="font-size:14px;color:#ced4d9">Travel</label><input type="range" id="tv" min="${-CFG.range}" max="${CFG.range}" step=".125" value="${UI.travel}"><output id="tvo"></output></div>
- <div style="padding:0 12px 10px"><div class="seg" role="group" aria-label="View"><button type="button" data-zoom="close" aria-pressed="${UI.zoom!=='car'}">Close-up</button><button type="button" data-zoom="car" aria-pressed="${UI.zoom==='car'}">Whole car</button></div></div><div class="legend"><span><i style="background:#f0f2f3"></i>Lower arm</span><span><i style="background:#62b0ff"></i>${NM().up}</span><span><i style="background:#ff5a5f"></i>Anti-squat line</span><span><i style="background:#afb9c0"></i>Arm lines</span></div></div>
+ <div style="padding:0 12px 10px;display:grid;gap:8px">${window.HIA3D!==false?`<div class="seg" role="group" aria-label="Picture"><button type="button" data-v3d="3d" aria-pressed="${v3d()}">3D</button><button type="button" data-v3d="2d" aria-pressed="${!v3d()}">Side view</button></div>`:''}${v3d()?'':`<div class="seg" role="group" aria-label="View"><button type="button" data-zoom="close" aria-pressed="${UI.zoom!=='car'}">Close-up</button><button type="button" data-zoom="car" aria-pressed="${UI.zoom==='car'}">Whole car</button></div>`}</div>${v3d()?'':`<div class="legend"><span><i style="background:#f0f2f3"></i>Lower arm</span><span><i style="background:#62b0ff"></i>${NM().up}</span><span><i style="background:#ff5a5f"></i>Anti-squat line</span><span><i style="background:#afb9c0"></i>Arm lines</span></div>`}</div>
  <section class="card"><div class="sum"><div class="big">${met}/${soft.length}</div><div><b>targets met</b><div class="note" style="margin:0">${safe?'Safety checks pass.':'<span style="color:#ff9a9b">A safety check fails. Don\'t build this.</span>'} ${met<soft.length?'Tune can find the fix.':''}</div></div></div>${rangeSeg()}<div class="row" style="margin-top:12px"><button type="button" class="btn grow ghost" data-go="compare">Compare setups</button><button type="button" class="btn grow pri" data-act="exp">Export report</button></div></section>
  ${buildHTML()}
  ${S.loc==='f4'?`<div class="warnbox"><b>Factory 4-link binds in roll.</b> The angled uppers fight the lowers when the body rolls, and only bushing flex lets it move. These numbers can't show that; expect a sudden jump in roll stiffness and snap oversteer. A 3-link or torque arm with a panhard removes it.</div>`:''}
@@ -541,7 +543,8 @@ function pReport(){const M=evalCar(),ch=checks(M),soft=ch.filter(c=>!c.info&&!c.
 function drawStage(){const fig=$('#fig');if(!fig)return;const W=fig.clientWidth||360,H=fig.clientHeight||240,sv=$('#sv');sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
  const{svg,c}=sideSVG(W,H,UI.travel,{zoom:UI.zoom,top:58});sv.innerHTML=svg;const tv=UI.travel;
  $('#ro').innerHTML=`<b>${f(c.as,0)}<small>% anti-squat</small></b><span>${tv>0?'Compressed '+frac(tv):tv<0?'Extended '+frac(-tv):'At ride height'} · pinion ${fs(c.pin-calc(0).pin,1)}°${isFinite(c.p.rc)?` · roll center ${f(c.p.rc,1)}″`:''}</span>${c.k.ok?'':'<br><span class="warn">The links bind here.</span>'}`;
- $('#tvo').textContent=(tv>0?'+':tv<0?'−':'')+frac(Math.abs(tv)).replace('−','')}
+ $('#tvo').textContent=(tv>0?'+':tv<0?'−':'')+frac(Math.abs(tv)).replace('−','');
+ document.dispatchEvent(new CustomEvent('rearcalc:travel',{detail:UI.travel}))}
 
 // ----- detail sheets -----
 const TXT={
@@ -623,6 +626,7 @@ function pTune(){const M=evalCar(),ch=checks(M),bad=ch.filter(c=>!c.ok&&!c.info)
  ${(()=>{const B=Object.assign(cp(D),BASE),n=GK.filter(k=>k!=='loc'&&k!=='phSide'&&isFinite(+B[k])&&Math.abs(+B[k]-(+S[k]))>1e-6).length;return n?`<div class="row" style="justify-content:space-between"><span class="note" style="margin:0"><b>${n}</b> mount${n>1?'s':''} changed from the measured car.</span><button type="button" class="btn sm" data-go="report">See build list →</button></div>`:''})()}
  ${hist.length?`<div class="okbox"><b>${hist.length} change${hist.length>1?'s':''} made.</b> Save it as a setup on ${esc(S.name||'this car')} so you can come back to it.<button type="button" class="btn pri wide" style="margin-top:10px" data-act="savesetup">Save this setup</button></div>`:''}
  <details class="card" ${op('locks')}><summary>What can you move?</summary><p class="note">Blue = free to move. Tap to lock anything you can't change.</p>${groups.map(([n,vs])=>`<div class="sec"><h4>${n}</h4><div class="locks">${vs.map(([k,l])=>`<button type="button" class="lock" data-lock="${k}" aria-pressed="${!CFG.lock[k]}">${l.replace(/^(Lower arm|Lower arms|Upper arms|Third link|Wishbone|Panhard) /,'').replace(/^./,c=>c.toUpperCase())}</button>`).join('')}</div></div>`).join('')}</details>
+ ${window.HIA3D!==false?`<details class="card" ${op('t3d')}><summary>See it in 3D${PREV3D&&auto&&auto.keys.length?' · auto fix preview':''}</summary><div class="r3d-host" data-where="tune"></div></details>`:''}
  <section class="card"><h3>Best single moves</h3><p>Ranked by how much closer they get you. Apply one, and the list updates.</p>
  <div class="fields" id="moves">${busy?'':moves.length?moves.slice(0,6).map((m,i)=>{const M1=withS(m.S,()=>evalCar()),c1=checks(M1),fx=ch.filter((c,j)=>!c.ok&&c1[j].ok).map(c=>c.lab),br=ch.filter((c,j)=>c.ok&&!c1[j].ok).map(c=>c.lab);return`<div class="move"><div><b>${vname(m.k)}</b><div class="note" style="margin:2px 0 0">${moveText(m.k,m.d)} (${frac(S[m.k])} → ${frac(m.S[m.k])})</div>${fx.length?`<div style="font-size:14px;color:#a8d4ff;margin-top:4px">✓ Fixes: ${fx.join(', ')}</div>`:''}${br.length?`<div style="font-size:14px;color:#ffb3b5;margin-top:2px">✕ New problem: ${br.join(', ')}</div>`:''}${!fx.length&&!br.length?'<div style="font-size:14px;color:#afb9c0;margin-top:4px">Gets closer, doesn\'t fully fix anything yet</div>':''}</div><button type="button" class="btn sm pri" data-apply="${i}">Apply</button><div class="eff">${effChips(M,M1)}</div></div>`}).join(''):'<p class="note">No single move helps with what\'s free to move. Unlock more, raise the move limit, or try Auto fix.</p>'}</div>
  ${hist.length?`<div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-act="undo">Undo last</button><button type="button" class="btn sm ghost" data-act="undoall">Undo all ${hist.length}</button></div>`:''}</section>
@@ -636,7 +640,7 @@ function autoHTML(){if(busy)return`<div class="busy"><span class="spin"></span><
  ${a.keys.length?`<table class="tbl"><thead><tr><th>Move</th><th>Now</th><th>New</th></tr></thead><tbody>${a.keys.map(k=>`<tr><td>${vname(k)}<br><small style="color:#ff9a5c">${moveText(k,a.S[k]-a.base[k])}</small></td><td>${frac(a.base[k])}</td><td><b>${frac(a.S[k])}</b></td></tr>`).join('')}</tbody></table>`:''}
  <table class="tbl"><thead><tr><th>Check</th><th>Now</th><th>After</th></tr></thead><tbody>${rows}</tbody></table>
  ${cf.length?`<div class="sec"><h4>Why it can't hit everything</h4><ul>${cf.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
- <div class="row" style="margin-top:12px">${a.keys.length?'<button type="button" class="btn pri grow" data-act="autoapply">Apply these moves</button>':''}<button type="button" class="btn grow" data-act="auto">Run again</button></div>
+ <div class="row" style="margin-top:12px">${a.keys.length?'<button type="button" class="btn pri grow" data-act="autoapply">Apply these moves</button>':''}${a.keys.length&&window.HIA3D!==false?`<button type="button" class="btn grow" data-act="auto3d">${PREV3D?'Stop 3D preview':'Preview in 3D'}</button>`:''}<button type="button" class="btn grow" data-act="auto">Run again</button></div>
  <p class="note">Positions are rounded to 1/16″. After moving bolts, reset pinion angle and check clearance at full bump, droop and roll.</p>`}
 const SYM=[['Pushes mid-corner',['Soften the front sway bar. Usually the first thing to try.','Raise the rear roll center a little.','Stiffer rear spring, or a stiffer rear bar if you run one.','A couple psi more in the rear tires.','More negative front camber.']],
  ['Loose mid-corner',['Lower the rear roll center a little.','Softer rear spring, or soften or disconnect the rear bar.','Stiffer front sway bar.','A couple psi less in the rear tires.']],
@@ -677,6 +681,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-clo
  if(d.mview){UI.mview=d.mview;render();return}
  if(d.step!==undefined&&!d.k){UI.step=+d.step;render();SCROLLTOP();return}
  if(d.side){S.phSide=d.side;BASE.phSide=d.side;saveBase();changed();render();return}
+ if(d.v3d){UI.v3d=d.v3d;render();return}
  if(d.zoom){UI.zoom=d.zoom;render();return}
  if(d.band){CFG.band=+d.band;saveCfg();moves=null;auto=null;render();return}
  if(d.range){CFG.range=+d.range;UI.travel=Math.max(-CFG.range,Math.min(CFG.range,UI.travel));saveCfg();moves=null;auto=null;render();return}
@@ -704,7 +709,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-clo
   case'undo':if(hist.length){S=hist.pop();changed();render()}break;
   case'undoall':if(hist.length){S=hist[0];hist=[];changed();render()}break;
   case'auto':runAuto();break;
-  case'autoapply':if(auto){hist.push(cp(S));S=Object.assign(S,auto.S);changed();toast('Moves applied');setTab('report')}break;
+  case'auto3d':PREV3D=!PREV3D;if(PREV3D){UI.open.t3d=1;saveUI()}render();if(PREV3D){const c=$('details[data-d="t3d"]');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})}break;
+  case'autoapply':PREV3D=false;if(auto){hist.push(cp(S));S=Object.assign(S,auto.S);changed();toast('Moves applied');setTab('report')}break;
   case'tgtreset':{const u=UI.tuse||S.use;ask('Reset '+USES[u][0]+' targets?','Puts this profile back to its default numbers.','Reset',()=>{delete CFG.tgt[u];saveCfg(true);moves=null;auto=null;render()},1);break}
   case'tgtsave':flushActive();saveCfg(true);toast(USES[UI.tuse||S.use][0]+' targets saved');render();break;
   case'tgtuse':S.use=UI.tuse;changed();toast('This car now uses '+USES[S.use][0]);render();break;
@@ -737,8 +743,12 @@ let drag=null;
 document.addEventListener('pointerdown',e=>{const fig=e.target.closest('#fig');if(!fig||e.target.closest('.zoom'))return;drag={y:e.clientY,t:UI.travel,h:fig.clientHeight};fig.setPointerCapture(e.pointerId)});
 document.addEventListener('pointermove',e=>{if(!drag)return;const per=UI.zoom==='car'?drag.h/16:drag.h/12;let v=drag.t+(e.clientY-drag.y)/per;v=Math.max(-CFG.range,Math.min(CFG.range,Math.round(v*8)/8));if(v!==UI.travel){UI.travel=v;const tv=$('#tv');if(tv)tv.value=v;drawStage()}});
 document.addEventListener('pointerup',()=>{drag=null});document.addEventListener('pointercancel',()=>{drag=null});
-async function runAuto(){if(busy)return;busy=true;const box=$('#autobox');if(box)box.innerHTML=autoHTML();try{auto=await autoFix(m=>{const p=$('#prog');if(p)p.textContent=m+'…'});track('autotune')}finally{busy=false}if(UI.tab==='tune'){const b=$('#autobox');if(b){b.innerHTML=autoHTML();b.scrollIntoView({behavior:'smooth',block:'start'})}}}
+async function runAuto(){if(busy)return;busy=true;PREV3D=false;const box=$('#autobox');if(box)box.innerHTML=autoHTML();try{auto=await autoFix(m=>{const p=$('#prog');if(p)p.textContent=m+'…'});track('autotune')}finally{busy=false}if(UI.tab==='tune'){const b=$('#autobox');if(b){b.innerHTML=autoHTML();b.scrollIntoView({behavior:'smooth',block:'start'})}}}
 window.addEventListener('resize',()=>{if(UI.tab==='report')drawStage()});
+// Bridge for assets/rear-3d.js: read the live setup, share the travel slider. Keep this block if the app is rebuilt.
+window.HIARear={get S(){return S},get preview(){return PREV3D&&auto&&auto.keys.length?Object.assign(cp(S),auto.S):null},get range(){return CFG.range},get travel(){return UI.travel},get tab(){return UI.tab},
+ calc,phb,withS,frac,LOCS,T,render,
+ setTravel(v){UI.travel=Math.max(-CFG.range,Math.min(CFG.range,v));const tv=$('#tv');if(tv)tv.value=UI.travel;if(UI.tab==='report')drawStage()}};
 render();DIRTY=false;
 
 // ===== Website build: export (TXT, PDF, JPEG) and TXT import. Nothing is stored on the site. =====
