@@ -12,7 +12,7 @@
   };
   var STATUS = { "new": "New", confirmed: "Confirmed", done: "Done", cancelled: "Cancelled" };
   var WORDS = [
-    ["Top of the page", [["areas", "Towns in the top strip"], ["kicker", "Script line"], ["headline", "Headline"], ["headlineRed", "Headline, red part"], ["lede", "Paragraph", 1], ["fact1", "Bullet 1"], ["fact2", "Bullet 2"], ["fact3", "Bullet 3"]]],
+    ["Top of the page", [["place", "General location, top and bottom of the page"], ["areas", "Towns in the top strip"], ["kicker", "Script line"], ["headline", "Headline"], ["headlineRed", "Headline, red part"], ["lede", "Paragraph", 1], ["fact1", "Bullet 1"], ["fact2", "Bullet 2"], ["fact3", "Bullet 3"]]],
     ["Before & after, packages", [["baIntro", "Line above the sliders"], ["packIntro", "Line above the packages", 1], ["packNote", "Note under the packages", 1]]],
     ["Why it stays clear", [["coatHead", "Heading"], ["coat1", "First paragraph", 1], ["coat2", "Second paragraph", 1]]],
     ["How it works", [["step1", "Step 1, Show me", 1], ["step2", "Step 2, Pick a day", 1], ["step3", "Step 3, I come to you", 1]]],

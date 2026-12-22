@@ -7,6 +7,7 @@
     booking: { on: true, closedMessage: "I'm not taking bookings right now. Text me and I'll let you know when I'm open." },
     phone: "(704) 326-1245",
     text: {
+      place: "Triad, NC",
       areas: "Greensboro · High Point · Lexington · Thomasville",
       kicker: "Let's see 'em.",
       headline: "Cloudy, yellow headlights",

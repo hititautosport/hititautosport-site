@@ -30,7 +30,6 @@ alter table public.smyh_bookings enable row level security;
 revoke all on public.smyh_bookings from anon, authenticated;
 grant select, insert, update, delete on public.smyh_bookings to authenticated;
 grant all on public.smyh_bookings to service_role;
-drop policy if exists "hq admins manage smyh bookings" on public.smyh_bookings;
 create policy "hq admins manage smyh bookings" on public.smyh_bookings for all to authenticated
   using ((select private.is_hq_admin())) with check ((select private.is_hq_admin()));
 
@@ -38,10 +37,8 @@ create policy "hq admins manage smyh bookings" on public.smyh_bookings for all t
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('smyh-photos', 'smyh-photos', false, 5242880, array['image/jpeg','image/png','image/webp'])
 on conflict (id) do nothing;
-drop policy if exists "hq admins see smyh photos" on storage.objects;
 create policy "hq admins see smyh photos" on storage.objects for select to authenticated
   using (bucket_id = 'smyh-photos' and (select private.is_hq_admin()));
-drop policy if exists "hq admins delete smyh photos" on storage.objects;
 create policy "hq admins delete smyh photos" on storage.objects for delete to authenticated
   using (bucket_id = 'smyh-photos' and (select private.is_hq_admin()));
 
