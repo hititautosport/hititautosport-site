@@ -80,6 +80,14 @@ window.HIA = {
 
   blog: [
     {
+      slug: "wheel-fitment-offset-camber",
+      title: "Will Those Wheels Fit? Offset, Camber and Strut Clearance",
+      date: "2026-12-22",
+      summary: "How width and offset move a wheel, why camber plates and camber bolts aren't the same at the strut, how to measure your car, and a free 3D fitment calculator for any car.",
+      tags: ["Wheels", "Tires", "Camber", "Mustang", "Calculator"],
+      image: "images/blog/wheel-fitment-hero.jpg"
+    },
+    {
       slug: "fleet-mechanic-toolbox",
       title: "What's in My Fleet Mechanic Toolbox and What It Cost",
       date: "2026-12-14",

@@ -30,7 +30,7 @@
     "/blog-mustang-manual-brake-conversion": "Blog: manual brake conversion",
     "/coyote-swap-guides": "Coyote Swap Guides", "/merch-tent": "Merch Tent", "/hard-parts": "Hard Parts",
     "/cad-3d-printing": "CAD & 3D Printing", "/about-us": "About Us", "/team": "Team", "/contact": "Contact",
-    "/builds": "Builds", "/part": "Part page", "/rear-suspension-calculator": "Rear suspension calculator"
+    "/builds": "Builds", "/part": "Part page", "/rear-suspension-calculator": "Rear suspension calculator", "/wheel-fitment-calculator": "Wheel it Fit?"
   };
 
   function bore(b) {
