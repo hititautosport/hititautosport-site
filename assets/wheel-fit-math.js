@@ -2,6 +2,8 @@
    Everything is in millimeters, in one corner of the car: x forward, y up, z toward the outside of the car.
    The hub face the wheel bolts to is z = 0 and the axle center is y = 0. */
 export const IN = 25.4;
+// Lean a point in by `deg` (top toward the car, so -2 camber is deg = 2) about a pivot at height py, side position pz.
+export function tilt(p, deg, py = 0, pz = 0) { if (!deg) return p; const t = deg * Math.PI / 180, y = p[1] - py, z = p[2] - pz; return [p[0], py + y * Math.cos(t) + z * Math.sin(t), pz + z * Math.cos(t) - y * Math.sin(t), p[3]]; }
 const lerp = (a, b, t) => a + (b - a) * t;
 
 // Rim width a tire is measured on, as a share of its section width (from published tire size charts), by aspect ratio.
@@ -57,6 +59,8 @@ export const TYPES = {
     gapHelp: 'Closest spot between the inside of the tire and the frame rail, spring, shock or inner wheel well.' }
 };
 export const KING = -95;                                 // steering axis at hub height, inboard of the hub face (typical)
+export const LBJ = [-135, -88];                          // lower ball joint height and side position (typical)
+export const TOPY = 600, BOLTY = 95;                    // strut top mount and lower strut bolt heights (typical)
 export const DEF = { inner: 20, outer: 12, arch: 50 };   // the generic car, used until someone types in their own gaps
 
 function cloud(s) {                                      // points on the tire and the inside wheel lip
@@ -92,31 +96,50 @@ function slideGap(pts, bar, sh, deep) {
   for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (barGap(pts, bar, m).gap > 0) lo = m; else hi = m; }
   const t = barGap(pts, bar, lo), k = sh - lo; return { ...t, gap: -k, q: [t.q[0], t.q[1], t.q[2] + k] };
 }
-/* cur, next: setups. type: key of TYPES. meas: {inner, outer, top, arch} in mm, any of them null when not measured. */
-export function fit(cur, next, type, meas = {}) {
-  const T = TYPES[type], a = dims(cur), b = dims(next), bar = T.inner(), has = k => meas[k] != null && isFinite(meas[k]);
+// Outermost spot across the top of the wheel and tire, where the fender lip is, with camber in it
+function topOut(s, lean0, dLean) {
+  let best = null; const d = dims(s);
+  for (const [z, r] of [...tireProfile(s), [d.outLip, d.Rr + 15], [d.outTire, d.Rr + d.sw * .5]]) { const q = tilt(tilt([0, r, z], dLean, ...LBJ), lean0); if (!best || q[2] > best.z) best = { y: q[1], z: q[2] }; }
+  return best;
+}
+/* Camber: s.cam in degrees, minus = top leans in. The change swings the knuckle on the lower ball joint.
+   by 'plate': the strut leans with the wheel, so their gap holds. by 'bolt': the strut top stays put and the
+   wheel folds toward the strut at the lower bolts.
+   cur, next: setups. type: key of TYPES. meas: {inner, outer, top, arch} in mm, any of them null when not measured. */
+export function fit(cur, next, type, meas = {}, by = 'plate') {
+  const T = TYPES[type], a = dims(cur), b = dims(next), bar = T.inner(), lean0 = T.steer ? -(cur.cam || 0) : 0, dLean = T.steer ? -(next.cam || 0) - lean0 : 0, bolts = type === 'mcp' && by === 'bolt', has = k => meas[k] != null && isFinite(meas[k]);
   const g = { inner: has('inner') ? meas.inner : DEF.inner, outer: has('outer') ? meas.outer : DEF.outer, arch: has('arch') ? meas.arch : DEF.arch, top: T.top ? (has('top') ? meas.top : T.top.def) : 0 };
-  const pa = cloud(cur), pb = cloud(next);
+  const ra = cloud(cur), rb = cloud(next), pa = T.rides ? ra : ra.map(p => tilt(p, lean0)), wb = rb.map(p => tilt(tilt(p, dLean, ...LBJ), lean0)), pb = T.rides ? (bolts ? rb.map(p => tilt(p, dLean, ...LBJ)) : rb) : wb;
   let lo = -900, hi = 300; for (let i = 0; i < 44; i++) { const m = (lo + hi) / 2; if (barGap(pa, bar, m).gap > g.inner) lo = m; else hi = m; }
-  const shift = (lo + hi) / 2, i0 = barGap(pa, bar, shift), i1 = slideGap(pb, bar, shift, a.inner - b.inner > g.inner - 10);
-  const zf = a.outer + g.outer, lipR = a.R + g.arch, dR = b.R - a.R, dTop = !T.top ? 0 : T.top.by === 'tire' ? -dR : b.Rr - a.Rr;
+  const shift = (lo + hi) / 2, i0 = barGap(pa, bar, shift);
+  const zAt = y => bar.a[2] + (bar.b[2] - bar.a[2]) * (y - bar.a[1]) / (bar.b[1] - bar.a[1]) + shift, phi = bolts ? -Math.asin((BOLTY - LBJ[0]) * Math.sin(dLean * Math.PI / 180) / (TOPY - BOLTY)) * 180 / Math.PI : 0, topZ = bolts ? zAt(TOPY) : 0;
+  const lean = q => tilt([q[0], q[1], q[2] + shift], phi, TOPY, topZ), sb = bolts ? { a: lean(bar.a), b: lean(bar.b), r: bar.r } : bar;
+  const i1 = slideGap(pb, sb, bolts ? 0 : shift, a.inner - b.inner > g.inner - 10);
+  const oa = topOut(cur, lean0, 0), ob = topOut(next, lean0, dLean), zf = oa.z + g.outer, lipR = a.R + g.arch, dR = b.R - a.R, dTop = !T.top ? 0 : T.top.by === 'tire' ? -dR : b.Rr - a.Rr;
   return { type, T, a, b, bar, shift, zf, lipR, g, measured: { inner: has('inner'), outer: has('outer'), top: has('top'), arch: has('arch') },
     inner: { old: i0.gap, now: i1.gap, d: i1.gap - i0.gap, hit: i1, hit0: i0 },
-    outer: { old: g.outer, now: zf - b.outer, d: a.outer - b.outer, lip: b.lip > b.hs },
+    outer: { old: g.outer, now: zf - ob.z, d: oa.z - ob.z, at0: oa, at: ob, lip: b.lip > b.hs },
     top: T.top ? { old: g.top, now: g.top + dTop, d: dTop } : null,
     arch: { old: g.arch, now: g.arch - dR, d: -dR },
+    camber: { lean0, dLean, bolts, phi, topZ, out: topOut(next, lean0, 0).z - ob.z },
     dR, speed: b.R / a.R, scrub: b.c - a.c,
     swingOut: Math.hypot(b.outer - KING, b.R) - Math.hypot(a.outer - KING, a.R),
     swingIn: Math.hypot(b.inner - KING, b.R) - Math.hypot(a.inner - KING, a.R),
     pose(steer, bump) {                                  // the new wheel turned and moved up
-      const w = pb.map(p => move(p, T.steer ? steer : 0, bump)), inn = T.rides ? i1 : slideGap(w, bar, shift);
+      const w = wb.map(p => move(p, T.steer ? steer : 0, bump)), inn = T.rides ? i1 : slideGap(w, bar, shift);
       let lipGap = null; for (const p of w) if (p[1] > 0 && Math.hypot(p[0], p[1]) >= lipR - 2) { const q = zf - p[2]; if (lipGap == null || q < lipGap) lipGap = q; }
       return { inner: inn, lipGap }; } };
 }
 // Offsets that keep `room` mm inside and stay inside the fender, for this wheel width and tire
-export function offsetWindow(cur, next, type, meas, room = 5) {
-  const at = et => fit(cur, { ...next, et, sp: 0 }, type, meas);
-  const f0 = at(0), minEt = Math.ceil(-f0.outer.now);    // each mm of offset pulls the outside edge in 1 mm
+export function offsetWindow(cur, next, type, meas, room = 5, by = 'plate') {
+  const at = et => fit(cur, { ...next, et, sp: 0 }, type, meas, by);
+  let minEt = Math.ceil(-at(0).outer.now) - 1; while (at(minEt).outer.now < 0) minEt++;
   let maxEt = -80; for (let lo = -80, hi = 110; lo <= hi;) { const m = (lo + hi) >> 1; if (at(m).inner.now >= room) { maxEt = m; lo = m + 1; } else hi = m - 1; }
   return { minEt, maxEt, ok: minEt <= maxEt, over: minEt - maxEt };
+}
+// Least camber (in quarter degrees, down to -6) that tucks the top of the tire inside the lip, or null
+export function camberToTuck(cur, next, outerGap) {
+  const lean0 = -(cur.cam || 0), zf = topOut(cur, lean0, 0).z + outerGap;
+  for (let c = next.cam || 0; c >= -6; c = Math.floor(c * 4 - 1) / 4) if (topOut(next, lean0, -c - lean0).z <= zf) return c;
+  return null;
 }

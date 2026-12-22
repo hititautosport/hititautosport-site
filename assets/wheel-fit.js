@@ -2,12 +2,12 @@
 import * as THREE from './vendor/three/three.module.min.js';
 import { OrbitControls } from './vendor/three/OrbitControls.js';
 import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
-import { IN, TYPES, KING, dims, tireProfile, fit, offsetWindow } from './wheel-fit-math.js';
+import { IN, TYPES, KING, LBJ, TOPY, dims, tireProfile, fit, offsetWindow, camberToTuck } from './wheel-fit-math.js';
 import { FACTORY, REPLICA } from './wheel-fit-data.js';
 
 const root = document.getElementById('wheel-fit');
-const START = { c: { dia: 17, wid: 8, et: 30, sp: 0, tw: 245, ta: 45 }, n: { dia: 18, wid: 9.5, et: 20, sp: 0, tw: 275, ta: 35 }, type: 'mcp', unit: 'mm', m: { inner: null, outer: null, top: null, arch: null } };
-const KEYS = ['dia', 'wid', 'et', 'sp', 'tw', 'ta'], LIM = { dia: [13, 24, 1], wid: [4, 14, .5], et: [-80, 100, 1], sp: [0, 75, 1] };
+const START = { c: { dia: 17, wid: 8, et: 30, sp: 0, tw: 245, ta: 45, cam: 0 }, n: { dia: 18, wid: 9.5, et: 20, sp: 0, tw: 275, ta: 35, cam: 0 }, type: 'mcp', by: 'plate', unit: 'mm', m: { inner: null, outer: null, top: null, arch: null } };
+const KEYS = ['dia', 'wid', 'et', 'sp', 'tw', 'ta', 'cam'], LIM = { dia: [13, 24, 1], wid: [4, 14, .5], et: [-80, 100, 1], sp: [0, 75, 1], cam: [-10, 5, .25] };
 const cp = o => JSON.parse(JSON.stringify(o)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const TW = [], TA = []; for (let i = 145; i <= 355; i += 10) TW.push(i); for (let i = 20; i <= 80; i += 5) TA.push(i);
 let S = cp(START);
@@ -17,15 +17,15 @@ const ui = { show: 'both', cut: true, body: true, look: 'real', view: 'front', s
 function clean(o) {
   const out = cp(START); if (!o) return out;
   for (const w of ['c', 'n']) for (const k of KEYS) { const v = +((o[w] || {})[k]); if (!isFinite(v)) continue; out[w][k] = k === 'tw' ? (TW.includes(v) ? v : out[w][k]) : k === 'ta' ? (TA.includes(v) ? v : out[w][k]) : clamp(v, LIM[k][0], LIM[k][1]); }
-  if (TYPES[o.type]) out.type = o.type; if (o.unit === 'in') out.unit = 'in';
+  if (TYPES[o.type]) out.type = o.type; if (o.unit === 'in') out.unit = 'in'; if (o.by === 'bolt') out.by = 'bolt';
   for (const k in out.m) { const v = (o.m || {})[k]; if (v != null && v !== '' && isFinite(+v)) out.m[k] = clamp(+v, -100, 400); }
   return out;
 }
-const toHash = () => '#c=' + KEYS.map(k => S.c[k]).join('_') + '&n=' + KEYS.map(k => S.n[k]).join('_') + '&s=' + S.type + (S.unit === 'in' ? '&u=in' : '') + (Object.values(S.m).some(v => v != null) ? '&m=' + ['inner', 'outer', 'top', 'arch'].map(k => S.m[k] == null ? '' : +S.m[k].toFixed(1)).join('_') : '');
+const toHash = () => '#c=' + KEYS.map(k => S.c[k]).join('_') + '&n=' + KEYS.map(k => S.n[k]).join('_') + '&s=' + S.type + (S.by === 'bolt' ? '&b=bolt' : '') + (S.unit === 'in' ? '&u=in' : '') + (Object.values(S.m).some(v => v != null) ? '&m=' + ['inner', 'outer', 'top', 'arch'].map(k => S.m[k] == null ? '' : +S.m[k].toFixed(1)).join('_') : '');
 function fromHash() {
   const q = new URLSearchParams(location.hash.slice(1)); if (!q.get('c') || !q.get('n')) return null;
   const w = s => Object.fromEntries(s.split('_').map((v, i) => [KEYS[i], v])), m = (q.get('m') || '').split('_');
-  return clean({ c: w(q.get('c')), n: w(q.get('n')), type: q.get('s'), unit: q.get('u'), m: { inner: m[0], outer: m[1], top: m[2], arch: m[3] } });
+  return clean({ c: w(q.get('c')), n: w(q.get('n')), type: q.get('s'), by: q.get('b'), unit: q.get('u'), m: { inner: m[0], outer: m[1], top: m[2], arch: m[3] } });
 }
 try { S = fromHash() || clean(JSON.parse(localStorage.getItem('hia.wheelfit') || 'null')); } catch (e) { S = fromHash() || cp(START); }
 ui.open = Object.values(S.m).some(v => v != null);
@@ -47,7 +47,7 @@ function wheelCard(id, title, color) {
   const F = FACTORY.map((r, i) => [r, i, 'f']), R = REPLICA.map((r, i) => [r, i, 'r']);
   return `<section class="card" style="--top:var(--${color})" aria-label="${title}"><h2>${title}</h2><div class="f">
   <div class="full"><label for="${id}pick">79\u201304 Mustang wheels (or enter any size below)</label><select id="${id}pick" data-pick="${id}"><option value="">Any car: use the sizes below</option>${id === 'c' ? pick(F, 'Factory') + pick(R, 'Replica') : pick(R, 'Replica') + pick(F, 'Factory')}</select></div>
-  ${stp(id, 'dia', 'Diameter (in)', s.dia)}${stp(id, 'wid', 'Width (in)', s.wid)}${stp(id, 'et', 'Offset (mm)', s.et)}${stp(id, 'sp', 'Spacer (mm)', s.sp)}
+  ${stp(id, 'dia', 'Diameter (in)', s.dia)}${stp(id, 'wid', 'Width (in)', s.wid)}${stp(id, 'et', 'Offset (mm)', s.et)}${stp(id, 'sp', 'Spacer (mm)', s.sp)}${TYPES[S.type].steer ? stp(id, 'cam', 'Camber (degrees)', s.cam) : ''}
   <div class="full"><span class="lb">Tire</span><div class="tire"><select data-sel="${id}.tw" aria-label="Tire width">${opts(TW, s.tw)}</select>/<select data-sel="${id}.ta" aria-label="Tire aspect ratio">${opts(TA, s.ta)}</select><span id="${id}R">R${s.dia}</span></div></div>
   <p class="note full" id="${id}note"></p></div></section>`;
 }
@@ -58,7 +58,7 @@ function measCard() {
   return `<section class="card" style="--top:var(--steel-line)"><details id="mdet"${ui.open ? ' open' : ''}><summary>Measure your car</summary><p class="note">Optional. Measure with the current wheels on and the car on the ground, and you get the real gap that's left.</p><div class="f">
   ${mrow('inner', 'Wheel or tire to ' + T.part)}${mrow('outer', 'Inside the fender lip')}${T.top ? mrow('top', T.top.from) : ''}${mrow('arch', 'Top of tire to fender lip')}
   <p class="note full"><b>${T.part[0].toUpperCase() + T.part.slice(1)}:</b> ${T.gapHelp}</p>
-  <p class="note full"><b>Fender:</b> hold a straightedge straight down from the lip and measure in to the tire or wheel, whichever sticks out more. If it already pokes out, tap \u00b1 after typing the number.</p>
+  <p class="note full"><b>Fender:</b> hold a straightedge straight down from the lip and measure in to the top half of the tire or wheel, whichever sticks out more. If it already pokes out, tap \u00b1 after typing the number.</p>
   <div class="full wf-tools"><button type="button" class="tg" data-act="neg">\u00b1 Poke out</button><button type="button" class="tg" data-act="clr">Clear measurements</button></div></div></details></section>`;
 }
 function shell() {
@@ -69,11 +69,11 @@ function shell() {
     <div class="seg" role="group" aria-label="Wheels shown">${[['old', 'Current'], ['both', 'Both'], ['new', 'New']].map(v => `<button type="button" data-show="${v[0]}">${v[1]}</button>`).join('')}</div>
     <button type="button" class="tg" data-tg="cut">Cutaway</button><button type="button" class="tg" data-tg="body">Fender</button><button type="button" class="tg" data-tg="look">Part colors</button></div>
    <div class="wf-sl"><label id="stl"><span>Steering <output id="sto"></output></span><input type="range" id="st" min="-35" max="35" step="1" value="0"></label><label><span>Bump travel <output id="buo"></output></span><input type="range" id="bu" min="0" max="100" step="1" value="0"></label><p id="posetxt"></p></div></div>
-  <div class="side"><section class="card" style="--top:var(--steel-line)"><div class="f"><div><label for="typ">Suspension</label><select id="typ">${Object.keys(TYPES).map(k => `<option value="${k}"${k === S.type ? ' selected' : ''}>${TYPES[k].name}</option>`).join('')}</select></div><div><label for="unit">Show gaps in</label><select id="unit"><option value="mm">mm</option><option value="in"${S.unit === 'in' ? ' selected' : ''}>inches</option></select></div></div></section>
+  <div class="side"><section class="card" style="--top:var(--steel-line)"><div class="f"><div><label for="typ">Suspension</label><select id="typ">${Object.keys(TYPES).map(k => `<option value="${k}"${k === S.type ? ' selected' : ''}>${TYPES[k].name}</option>`).join('')}</select></div><div><label for="unit">Show gaps in</label><select id="unit"><option value="mm">mm</option><option value="in"${S.unit === 'in' ? ' selected' : ''}>inches</option></select></div><div class="full" id="byrow"><label for="by">Camber set with</label><select id="by"><option value="plate">Camber plates (strut leans with the wheel)</option><option value="bolt"${S.by === 'bolt' ? ' selected' : ''}>Camber bolts or slotted strut holes</option></select></div></div></section>
    <div id="cards" style="display:contents"></div></div>
   <div class="res" id="wfr"></div>`;
 }
-function cards() { document.getElementById('cards').innerHTML = wheelCard('c', 'Current setup', 'old') + wheelCard('n', 'New setup', 'new') + measCard(); }
+function cards() { document.getElementById('byrow').hidden = S.type !== 'mcp'; document.getElementById('cards').innerHTML = wheelCard('c', 'Current setup', 'old') + wheelCard('n', 'New setup', 'new') + measCard(); }
 
 // ---------- results ----------
 let F;
@@ -98,7 +98,10 @@ function results() {
   if (!M.inner) text.push(I.d < -.5 ? `To clear, you need at least <b>${abs(need - I.d)}</b> between your current wheel or tire and the ${T.part} today (${abs(I.d)} closer, plus ${abs(need)} to spare).` : `The inside gets no tighter than what you have now.`);
   else text.push(`The ${T.part} gap goes from ${len(I.old)} to ${len(I.now)}. The closest part is the ${I.hit.lip ? 'wheel lip' : 'tire'}.`);
   if (!M.outer && O.d < -.5) text.push(`The outside edge moves out ${abs(O.d)}, so it stays under the fender only if you have at least that much tucked in now.`);
-  if (M.inner && M.outer) { const w = offsetWindow(S.c, S.n, S.type, S.m, need); text.push(w.ok ? `<b>Offsets that work for this ${S.n.dia}x${S.n.wid} and tire: ${w.minEt === w.maxEt ? 'only ' + w.minEt : w.minEt + ' to ' + w.maxEt}.</b> That keeps ${abs(need)} at the ${T.part} and stays inside the fender.` : `<b>No offset fits this width.</b> It's about ${abs(w.over)} too wide for the room you have.`); }
+  if (M.inner && M.outer) { const w = offsetWindow(S.c, S.n, S.type, S.m, need, S.by); text.push(w.ok ? `<b>Offsets that work for this ${S.n.dia}x${S.n.wid} and tire: ${w.minEt === w.maxEt ? 'only ' + w.minEt : w.minEt + ' to ' + w.maxEt}.</b> That keeps ${abs(need)} at the ${T.part} and stays inside the fender.` : `<b>No offset fits this width.</b> It's about ${abs(w.over)} too wide for the room you have.`); }
+  const K = F.camber, camTxt = v => v ? (v < 0 ? '\u2212' : '+') + Math.abs(v) + '\u00b0' : '0\u00b0';
+  if (K.dLean) text.push(`The camber change alone moves the top of the tire <b>${abs(K.out)} ${K.out > 0 ? 'in' : 'out'}</b> at the fender. ` + (F.type === 'mcp' ? K.bolts ? `With camber bolts it also ${K.dLean > 0 ? 'folds the wheel toward' : 'moves the wheel away from'} the strut.` : 'With camber plates the strut leans too, so the strut gap doesn\u2019t change from it.' : ''));
+  if (T.steer && M.outer && O.now < 0) { const t = camberToTuck(S.c, S.n, S.m.outer); text.push(t != null ? `<b>About ${camTxt(t)} of camber would tuck it</b> at ride height.` : 'Camber alone won\u2019t tuck it, even at \u22126\u00b0.'); }
   const row = (n, x, m, g, y = v => v) => `<tr class="gap" style="--c:${m ? COL[g] : 'inherit'}"><th>${n}</th><td>${m ? len(x.old) : '\u2013'}</td><td>${m ? `<b>${len(x.now)}</b>` : '\u2013'}</td><td>${same(x.d) ? 'same' : (x.d > 0 ? '+' : '') + len(x.d)}</td></tr>`;
   const cmp = (n, x, y, z) => `<tr><th>${n}</th><td>${x}</td><td>${y}</td><td>${z}</td></tr>`, dif = (v, d, u) => Math.abs(v) < .5 / 10 ** d ? 'same' : (v > 0 ? '+' : '\u2212') + Math.abs(v).toFixed(d) + u;
   const inch = v => (v / IN).toFixed(1) + ' in', head3 = (l, x) => `<thead><tr><th>${l}</th><th>Current</th><th>New</th><th>${x}</th></tr></thead>`;
@@ -108,10 +111,10 @@ function results() {
    <p class="note" style="margin-top:10px">${M.inner || M.outer ? 'Gaps are shown where you measured. ' : 'Changes are real for any car. Add your measurements to see the gap that\u2019s left. '}Minus means less room.</p></section>
   <section class="card"><h2>Size and driving</h2><table>${head3('', 'Change')}<tbody>
    ${cmp('Tire height', inch(a.od), inch(b.od), dif((b.od - a.od) / IN, 1, ' in'))}${cmp('Tire width, mounted', Math.round(a.sec) + ' mm', Math.round(b.sec) + ' mm', dif(b.sec - a.sec, 0, ' mm'))}${cmp('Sidewall', inch(a.sw), inch(b.sw), dif((b.sw - a.sw) / IN, 1, ' in'))}${cmp('Backspacing', a.bs.toFixed(2) + ' in', b.bs.toFixed(2) + ' in', dif(b.bs - a.bs, 2, ' in'))}${cmp('Turns per mile', Math.round(a.revs), Math.round(b.revs), dif((b.revs / a.revs - 1) * 100, 1, '%'))}${cmp('True speed at 60', '60.0', (60 * F.speed).toFixed(1), dif(60 * (F.speed - 1), 1, ' mph'))}
-   ${T.steer ? cmp('Scrub radius', '', '', dif(F.scrub, 0, ' mm')) + cmp('Swing at full lock', '', '', '\u2248 ' + dif(F.swingOut, 0, ' mm')) : ''}</tbody></table>
+   ${T.steer ? cmp('Camber', camTxt(S.c.cam), camTxt(S.n.cam), K.dLean ? camTxt(-K.dLean) : 'same') : ''}${T.steer ? cmp('Scrub radius', '', '', dif(F.scrub, 0, ' mm')) + cmp('Swing at full lock', '', '', '\u2248 ' + dif(F.swingOut, 0, ' mm')) : ''}</tbody></table>
    ${T.steer ? '<p class="note" style="margin-top:10px">Swing is how much farther the outside corner of the tire reaches toward the fender and liner when you turn, using a typical steering axis.</p>' : ''}</section></div>
   <div class="acts"><button type="button" class="btn orange" data-act="share">Copy link to this setup</button><button type="button" class="btn ghost" data-act="reset">Start over</button><span class="note" id="shmsg" role="status"></span></div>
-  <p class="note">Mounted tire width varies by brand, often 5 mm or more between tires marked the same size. The suspension drawing is generic. Test fit one wheel, turn it lock to lock and jack the suspension up through its travel before you mount tires. * in the wheel list means the offset came from one source, so check it with the seller.</p>`;
+  <p class="note">Mounted tire width varies by brand, often 5 mm or more between tires marked the same size. The suspension drawing is generic. Camber uses a typical ball joint and strut height. Test fit one wheel, turn it lock to lock and jack the suspension up through its travel before you mount tires. * in the wheel list means the offset came from one source, so check it with the seller.</p>`;
   poseText();
 }
 function poseText() {
@@ -187,16 +190,16 @@ function make3d(stage) {
 
   function build() {
     if (G) { scene.remove(G.root); G.root.traverse(o => o.geometry && o.geometry.dispose()); } all.length = 0; dyn = []; hotSet = [];
-    const { a, b, T, bar: Bm, shift } = F, rootG = new THREE.Group(), up = new THREE.Group(), st = new THREE.Group(), body = new THREE.Group(), fender = new THREE.Group();
-    st.matrixAutoUpdate = false; up.add(st); rootG.add(up, body, fender); scene.add(rootG); G = { root: rootG, up, st, body, fender };
-    G.old = wheel(S.c, false); G.nw = wheel(S.n, true); st.add(G.old, G.nw); G.haze = G.old.userData.haze;
+    const { a, b, T, bar: Bm, shift } = F, rootG = new THREE.Group(), up = new THREE.Group(), st = new THREE.Group(), ob = new THREE.Group(), su = new THREE.Group(), tm = new THREE.Group(), body = new THREE.Group(), fender = new THREE.Group();
+    for (const g of [st, ob, su, tm]) g.matrixAutoUpdate = false; up.add(st, ob, su); rootG.add(tm); rootG.add(up, body, fender); scene.add(rootG); G = { root: rootG, up, st, ob, su, tm, body, fender };
+    G.old = wheel(S.c, false); G.nw = wheel(S.n, true); ob.add(G.old); st.add(G.nw); G.haze = G.old.userData.haze;
     const typ = F.type, Rmin = Math.min(a.Rr, b.Rr), rot = clamp((Rmin - 42) / 10, 11, 17.5), pk = p => V(p[0] / 10, p[1] / 10, (p[2] + shift) / 10), A = pk(Bm.a), B = pk(Bm.b), r = Bm.r / 10;
     // hub, rotor, caliper
     st.add(at(mk(cyl(7, 1.2, 'z', 48), 'hub'), 0, 0, -.6), at(mk(cyl(rot, 1.1, 'z', 72), 'rotor'), 0, 0, -4.6), at(mk(cyl(rot, 1.1, 'z', 72), 'rotor'), 0, 0, -6.4), at(mk(cyl(rot * .55, 4.4, 'z', 48), 'hub'), 0, 0, -3), at(mk(cyl(rot * .97, .8, 'z', 48), 'rubber'), 0, 0, -5.5));
     { const s = new THREE.Shape(); s.absarc(0, 0, rot + 1.6, -.42, .42, false); s.absarc(0, 0, rot - 5, .42, -.42, true); const q = new THREE.ExtrudeGeometry(s, { depth: 8.4, bevelEnabled: true, bevelThickness: .5, bevelSize: .5, bevelSegments: 3, curveSegments: 24 }); q.translate(0, 0, -9.9); const m = mk(q, 'cal'); m.rotation.z = Math.PI; st.add(m); }
     const lbj = V(0, -13.5, -8.8), innerZ = -46;
     const wish = (get, y, z, w, part = 'arm', R = 1.5) => { for (const x of [-w, w]) { const m = rod(R, part), piv = V(x, y, z); body.add(at(mk(cyl(2.2, 4.4, 'x', 28), 'rubber'), x, y, z)); rootG.add(m); dyn.push(() => orient(m, piv, get(), true)); } };
-    const W = v => () => v.clone().applyMatrix4(st.matrix).add(up.position);
+    const W = v => () => v.clone().applyMatrix4(st.matrix).add(up.position), WS = v => () => v.clone().applyMatrix4(su.matrix).add(up.position), TM = v => v.clone().applyMatrix4(tm.matrix);
     if (typ !== 'sol') {
       st.add(at(mk(cyl(5, 6, 'z', 40), 'kn'), 0, 0, -10.2), bar(V(0, -3, -10.5), lbj, 2.4, 'kn', 1.8), at(ball(2.3, 'chrome'), lbj.x, lbj.y, lbj.z));
       wish(W(lbj), -13, innerZ, 15);
@@ -206,12 +209,12 @@ function make3d(stage) {
     const spring = (lo, hi, rad, n, w) => { const L0 = 10, m = mk(coil(L0, rad, w, n), 'spring'); rootG.add(m); dyn.push(() => { const p = lo(), q = hi(); m.scale.y = 1; const L = orient(m, p, q); m.scale.y = L / L0; }); };
     if (typ === 'mcp') {
       const d = B.clone().sub(A).normalize(), py = (a.R + F.g.top) / 10, on = y => A.clone().addScaledVector(d, (y - A.y) / d.y), top = on(py + 25), pe = on(py + .4);
-      const tube = bar(A.clone().addScaledVector(d, -1), on(Math.max(py + 6, A.y + 20)), r, 'strut'); st.add(tube); hotSet.push(tube);
-      const clamp1 = bar(on(A.y - 2.5), on(A.y + 6.5), r + .5, 'kn'); st.add(clamp1, bar(V(0, 1.5, -10.5), on(A.y + 1), 3, 'kn', 2.3)); for (const y of [0, 4.5]) { const p = on(A.y + y); st.add(at(mk(cyl(.8, 8.5, 'x', 6), 'chrome'), p.x, p.y, p.z + 1.6)); }
-      const dish = mk(cyl(7.6, .8, 'y', 56, 7), 'strut'); orient(dish, pe, top); st.add(dish);
-      spring(() => W(on(py + 1))(), () => on(py + 23), 6.2, 5, .75);
-      const sh = rod(1.05, 'chrome'); rootG.add(sh); dyn.push(() => orient(sh, W(on(py + 5))(), top.clone(), true));
-      const mt = mk(cyl(8, 1.6, 'y', 48), 'frame'); orient(mt, top, top.clone().add(d)); body.add(mt); G.cap = at(mk(new THREE.BoxGeometry(24, 1, 20), 'frame'), top.x, top.y + 1.6, top.z); body.add(G.cap);
+      const tube = bar(A.clone().addScaledVector(d, -1), on(Math.max(py + 6, A.y + 20)), r, 'strut'); su.add(tube); hotSet.push(tube);
+      const clamp1 = bar(on(A.y - 2.5), on(A.y + 6.5), r + .5, 'kn'); su.add(clamp1); st.add(bar(V(0, 1.5, -10.5), on(A.y + 1), 3, 'kn', 2.3)); for (const y of [0, 4.5]) { const p = on(A.y + y); su.add(at(mk(cyl(.8, 8.5, 'x', 6), 'chrome'), p.x, p.y, p.z + 1.6)); }
+      const dish = mk(cyl(7.6, .8, 'y', 56, 7), 'strut'); orient(dish, pe, top); su.add(dish);
+      spring(() => WS(on(py + 1))(), () => TM(on(py + 23)), 6.2, 5, .75);
+      const sh = rod(1.05, 'chrome'); rootG.add(sh); dyn.push(() => orient(sh, WS(on(py + 5))(), TM(top), true));
+      const mt = mk(cyl(8, 1.6, 'y', 48), 'frame'); orient(mt, top, top.clone().add(d)); tm.add(mt); G.cap = at(mk(new THREE.BoxGeometry(24, 1, 20), 'frame'), top.x, top.y + 1.6, top.z); tm.add(G.cap);
       axis = [lbj.clone(), top.clone().sub(lbj).normalize()]; G.tie = { lbj, top };
     }
     if (typ === 'slat') {
@@ -248,20 +251,24 @@ function make3d(stage) {
   const bodyPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), .02);
   function pose() {
     const st = F.T.steer ? ui.steer : 0, bu = ui.bump / 10; G.up.position.y = bu; let [p, u] = axis;
-    if (G.tie && F.type === 'mcp') { const t = G.tie.top.clone().sub(V(0, bu, 0)); u = t.sub(G.tie.lbj).normalize(); }
-    const r = new THREE.Matrix4().makeRotationAxis(u, st * Math.PI / 180); G.st.matrix.copy(new THREE.Matrix4().makeTranslation(p.x, p.y, p.z).multiply(r).multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z))); G.st.matrixWorldNeedsUpdate = true; G.root.updateMatrixWorld(true);
+    const K = F.camber, X = (deg, y, z) => { const t = -deg * Math.PI / 180, m = new THREE.Matrix4().makeTranslation(0, y / 10, z / 10); return m.multiply(new THREE.Matrix4().makeRotationX(t)).multiply(new THREE.Matrix4().makeTranslation(0, -y / 10, -z / 10)); };
+    const old = ui.show === 'old', dl = old ? 0 : K.dLean, B0 = X(K.lean0, 0, 0), W0 = B0.clone().multiply(X(dl, ...LBJ)), S0 = K.bolts ? B0.clone().multiply(X(old ? 0 : K.phi, TOPY, K.topZ)) : W0;
+    if (G.tie && F.type === 'mcp') { p = G.tie.lbj.clone().applyMatrix4(W0); u = G.tie.top.clone().applyMatrix4(S0).sub(V(0, bu, 0)).sub(p).normalize(); }
+    const r = new THREE.Matrix4().makeTranslation(p.x, p.y, p.z).multiply(new THREE.Matrix4().makeRotationAxis(u, st * Math.PI / 180)).multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z));
+    for (const [g, m] of [[G.st, r.clone().multiply(W0)], [G.ob, r.clone().multiply(B0)], [G.su, r.clone().multiply(S0)], [G.tm, S0]]) { g.matrix.copy(m); g.matrixWorldNeedsUpdate = true; }
+    G.root.updateMatrixWorld(true);
     plane.set(V(-1, 0, 0), 0).applyMatrix4(G.st.matrixWorld); plane.constant += .01;
     for (const f of dyn) f(); callouts(); dirty = true;
   }
   const HEX = { good: 0x49c484, warn: 0xf2b134, bad: 0xff5a5a, info: 0xffffff };
   function callouts() {
     const old = ui.show === 'old', moved = ui.steer && F.T.steer || ui.bump, p = F.T.rides || old ? null : F.pose(ui.steer, ui.bump).inner, h = old ? F.inner.hit0 : p || F.inner.hit, g = old ? F.inner.old : p ? p.gap : F.inner.now, M = F.measured;
-    const w = (F.T.rides) ? v => v.applyMatrix4(G.st.matrixWorld) : v => v, a = w(V(h.p[0] / 10, h.p[1] / 10, h.p[2] / 10)), q = V(h.q[0] / 10, h.q[1] / 10, h.q[2] / 10), dir = V(h.p[0] / 10, h.p[1] / 10, h.p[2] / 10).sub(q); const s = q.clone().add(dir.normalize().multiplyScalar(h.r / 10)), b = w(s);
+    const w = (F.T.rides) ? v => v.applyMatrix4((F.camber.bolts ? G.ob : G.st).matrixWorld) : v => v, a = w(V(h.p[0] / 10, h.p[1] / 10, h.p[2] / 10)), q = V(h.q[0] / 10, h.q[1] / 10, h.q[2] / 10), dir = V(h.p[0] / 10, h.p[1] / 10, h.p[2] / 10).sub(q); const s = q.clone().add(dir.normalize().multiplyScalar(h.r / 10)), b = w(s);
     const c = M.inner ? gradeIn(g) : 'info'; dl.in.visible = g > .5; if (dl.in.visible) orient(dl.in, a, b, true); dl.in.material.color.set(HEX[c]); const mid = a.clone().lerp(b, .5); tags.in.userData = mid; tags.gapAt = mid;
     tags.in.textContent = g < 0 ? (M.inner ? 'Hits by ' + abs(g) : 'Overlaps the generic ' + F.T.part) : M.inner || old && M.inner ? len(g) : old || same(F.inner.d) || moved && p ? (old ? 'Current gap' : 'Gap') : abs(F.inner.d) + (F.inner.d < 0 ? ' closer' : ' more room'); tags.in.style.setProperty('--c', '#' + HEX[c].toString(16).padStart(6, '0'));
     for (const m of hotSet) m.material = g < 0 ? hot : (ui.look === 'part' ? PART : REAL)[m.userData.part];
     // fender: a plumb line down from the lip, like holding a straightedge
-    const D = old ? F.a : F.b, od = old ? F.g.outer : F.outer.now, y = (D.Rr + D.sw * .5) / 10, z = D.outer / 10, zf = F.zf / 10, co = M.outer ? gradeOut(od) : 'info', on = ui.body && !moved; dl.out.visible = on && Math.abs(od) > .5; dl.plumb.visible = on; tags.out.userData = on ? V(0, y, (z + zf) / 2) : null;
+    const D = old ? F.outer.at0 : F.outer.at, od = old ? F.g.outer : F.outer.now, y = D.y / 10, z = D.z / 10, zf = F.zf / 10, co = M.outer ? gradeOut(od) : 'info', on = ui.body && !moved; dl.out.visible = on && Math.abs(od) > .5; dl.plumb.visible = on; tags.out.userData = on ? V(0, y, (z + zf) / 2) : null;
     if (on) { if (dl.out.visible) orient(dl.out, V(.1, y, z), V(.1, y, zf), true); orient(dl.plumb, V(.1, F.lipR / 10, zf), V(.1, y - 5, zf), true); } dl.out.material.color.set(HEX[co]); tags.out.textContent = M.outer ? (od < 0 ? abs(od) + ' poke' : abs(od) + ' tucked') : old || same(F.outer.d) ? 'Fender' : abs(F.outer.d) + (F.outer.d < 0 ? ' outward' : ' inward'); tags.out.style.setProperty('--c', '#' + HEX[co].toString(16).padStart(6, '0'));
   }
   const goal = { p: null, t: null };
@@ -286,10 +293,10 @@ function make3d(stage) {
 // ---------- wiring ----------
 function marks() { for (const [k, v] of [['view', ui.view], ['show', ui.show]]) for (const b of root.querySelectorAll(`[data-${k}]`)) b.setAttribute('aria-pressed', b.dataset[k] === v); for (const b of root.querySelectorAll('[data-tg]')) b.setAttribute('aria-pressed', b.dataset.tg === 'look' ? ui.look === 'part' : ui[b.dataset.tg]); }
 let pend = 0;
-function update() { save(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); if (pend) return; pend = requestAnimationFrame(() => { pend = 0; F = fit(S.c, S.n, S.type, S.m); results(); if (view3d) { view3d.build(); if (ui.view === 'gap') view3d.goView(); } }); }
+function update() { save(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); if (pend) return; pend = requestAnimationFrame(() => { pend = 0; F = fit(S.c, S.n, S.type, S.m, S.by); results(); if (view3d) { view3d.build(); if (ui.view === 'gap') view3d.goView(); } }); }
 const step = (id, k, d) => { const [lo, hi, st] = LIM[k]; setV(id, k, clamp(Math.round((S[id][k] + d * st) * 100) / 100, lo, hi)); };
 function setV(id, k, v) { S[id][k] = v; const el = document.getElementById(id + k); if (el) el.value = v; if (k === 'dia') document.getElementById(id + 'R').textContent = 'R' + v; document.getElementById(id + 'pick').value = ''; update(); }
-shell(); cards(); marks(); F = fit(S.c, S.n, S.type, S.m); results();
+shell(); cards(); marks(); F = fit(S.c, S.n, S.type, S.m, S.by); results();
 try { view3d = make3d(document.getElementById('wfs')); view3d.build(); view3d.size(); view3d.goView(true); } catch (e) { console.warn(e); view3d = null; const d = document.createElement('p'); d.className = 'wf-fail'; d.textContent = 'The 3D view needs WebGL, which this browser has turned off. The numbers below still work.'; document.getElementById('wfs').append(d); }
 { const tb = document.querySelector('.topbar'), f = () => root.style.setProperty('--wf-top', (tb && getComputedStyle(tb).display !== 'none' ? tb.offsetHeight : 0) + 'px'); f(); addEventListener('resize', f); setTimeout(f, 800); }
 
@@ -305,7 +312,7 @@ root.addEventListener('click', e => {
   else if (D.tg) { if (D.tg === 'look') ui.look = ui.look === 'part' ? 'real' : 'part'; else ui[D.tg] = !ui[D.tg]; marks(); view3d && view3d.look(); }
   else if (D.act === 'neg') { S.m.outer = -(S.m.outer || 0); document.getElementById('mouter').value = mv('outer'); update(); }
   else if (D.act === 'clr') { for (const k in S.m) S.m[k] = null; cards(); update(); }
-  else if (D.act === 'reset') { S = cp(START); ui.steer = ui.bump = 0; ui.open = false; document.getElementById('st').value = document.getElementById('bu').value = 0; document.getElementById('typ').value = S.type; document.getElementById('unit').value = S.unit; cards(); update(); }
+  else if (D.act === 'reset') { S = cp(START); ui.steer = ui.bump = 0; ui.open = false; document.getElementById('st').value = document.getElementById('bu').value = 0; document.getElementById('typ').value = S.type; document.getElementById('by').value = S.by; document.getElementById('unit').value = S.unit; cards(); update(); }
   else if (D.act === 'share') { const u = location.origin + location.pathname + toHash(), m = document.getElementById('shmsg'), ok = () => { m.textContent = 'Link copied.'; }; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(ok, () => { m.textContent = u; }); }
 });
 root.addEventListener('toggle', e => { if (e.target.id === 'mdet') ui.open = e.target.open; }, true);
@@ -315,6 +322,7 @@ root.addEventListener('change', e => {
   else if (D.sel) { const [id, k] = D.sel.split('.'); S[id][k] = +t.value; update(); }
   else if (D.pick && t.value) { const r = (t.value[0] === 'f' ? FACTORY : REPLICA)[+t.value.slice(1)], s = S[D.pick], keep = t.value; Object.assign(s, { dia: r[1], wid: r[2], et: r[3], sp: 0 }); if (r[4]) { s.tw = r[4]; s.ta = r[5]; } cards(); document.getElementById(D.pick + 'pick').value = keep; update(); }
   else if (t.id === 'typ') { S.type = t.value; S.m.inner = S.m.top = null; if (!TYPES[S.type].steer) { ui.steer = 0; document.getElementById('st').value = 0; } cards(); update(); }
+  else if (t.id === 'by') { S.by = t.value; update(); }
   else if (t.id === 'unit') { S.unit = t.value; cards(); update(); }
 });
 root.addEventListener('input', e => {
