@@ -19,8 +19,8 @@
       coatHead: "Not a wipe-on sealer. A real hard coat.",
       coat1: "Headlights go yellow when the factory UV coating wears off and the sun gets to the bare plastic. Sanding them clear is only half the job. If nothing goes back on, they fog right back up.",
       coat2: "I finish every lens with a GlasWeld UV hard coat, a pro-only product that puts back the kind of protection your headlights had from the factory.",
-      step1: "Choose your package, a day and a time. Add a photo if you can.",
-      step2: "I'll text you to confirm the time and the price.",
+      step1: "Send a photo of your headlights by text or email.",
+      step2: "I'll text you back with a price and the days I'm open.",
       step3: "At home or at work, within about 20 miles of Trinity. Greensboro, High Point, Lexington and everywhere in between.",
       bookIntro: "Pick your package and a time that works. I'll text you to lock it in, and you'll know the price before I start.",
       fine: "Results vary. Restoration may not remove haze or moisture inside the lens, cracks or crazing, deep pitting, delamination or discoloration within the plastic. Final package and price are set after inspection."

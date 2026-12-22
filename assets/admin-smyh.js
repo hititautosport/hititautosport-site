@@ -16,7 +16,7 @@
     ["Top of the page", [["areas", "Towns in the top strip"], ["kicker", "Script line"], ["headline", "Headline"], ["headlineRed", "Headline, red part"], ["lede", "Paragraph", 1], ["fact1", "Bullet 1"], ["fact2", "Bullet 2"], ["fact3", "Bullet 3"]]],
     ["Before & after, packages", [["baIntro", "Line above the sliders"], ["packIntro", "Line above the packages", 1], ["packNote", "Note under the packages", 1]]],
     ["Why it stays clear", [["coatHead", "Heading"], ["coat1", "First paragraph", 1], ["coat2", "Second paragraph", 1]]],
-    ["How it works", [["step1", "Step 1, Pick a time", 1], ["step2", "Step 2, I text you", 1], ["step3", "Step 3, I come to you", 1]]],
+    ["How it works", [["step1", "Step 1, Show me", 1], ["step2", "Step 2, Pick a day", 1], ["step3", "Step 3, I come to you", 1]]],
     ["Booking and fine print", [["bookIntro", "Line above the booking form", 1], ["fine", "Fine print", 1]]]
   ];
 
