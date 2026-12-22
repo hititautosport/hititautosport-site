@@ -63,7 +63,7 @@ function measCard() {
 }
 function shell() {
   root.className = 'wf'; root.innerHTML = `
-  <div class="view"><div class="wf-stage" id="wfs"><div class="wf-hud" id="wfh" aria-live="polite"></div><div class="wf-key"><span style="--c:#58a6e6">Current</span><span style="--c:#f47a33">New</span></div></div>
+  <div class="view"><div class="wf-pic"><div class="wf-hud" id="wfh" aria-live="polite"></div><div class="wf-stage" id="wfs"><div class="wf-key"><span style="--c:#58a6e6">Current</span><span style="--c:#f47a33">New</span></div></div></div>
    <div class="wf-tools">
     <div class="seg" role="group" aria-label="View">${[['front', 'Front'], ['gap', 'Gap'], ['iso', '3D'], ['out', 'Outside'], ['top', 'Top']].map(v => `<button type="button" data-view="${v[0]}">${v[1]}</button>`).join('')}</div>
     <div class="seg" role="group" aria-label="Wheels shown">${[['old', 'Current'], ['both', 'Both'], ['new', 'New']].map(v => `<button type="button" data-show="${v[0]}">${v[1]}</button>`).join('')}</div>
@@ -81,9 +81,9 @@ function results() {
   const { T, a, b, inner: I, outer: O, top: P, arch: H, measured: M } = F, need = 5, cap = s => s[0].toUpperCase() + s.slice(1);
   for (const id of ['c', 'n']) { const d = dims(S[id]), off = S[id].wid - d.meas, el = document.getElementById(id + 'note');
     el.textContent = `${(d.od / IN).toFixed(1)} in tall, ${(d.bs).toFixed(2)} in backspacing. ` + (off <= -1.5 ? 'That wheel is narrow for this tire; check the tire maker\u2019s range.' : off >= 1.5 ? 'That wheel is wide for this tire, so it will be stretched; check the tire maker\u2019s range.' : ''); }
-  const inTxt = same(I.d) ? 'No change' : `${abs(I.d)} ${I.d < 0 ? 'closer' : 'more room'}`, outTxt = same(O.d) ? 'No change' : `${abs(O.d)} ${O.d < 0 ? 'farther out' : 'farther in'}`;
+  const inTxt = same(I.d) ? 'No change' : `${abs(I.d)} ${I.d < 0 ? 'closer' : 'more room'}`, outTxt = same(O.d) ? 'No change' : `${abs(O.d)} ${O.d < 0 ? 'outward' : 'inward'}`;
   const gi = M.inner ? gradeIn(I.now) : 'info', go = M.outer ? gradeOut(O.now) : 'info';
-  document.getElementById('wfh').innerHTML = `<div style="--c:${M.inner ? COL[gi] : '#f47a33'}"><small>${cap(T.part)}${M.inner ? (I.now < 0 ? ': hits by' : ': gap left') : ''}</small><b>${M.inner ? abs(I.now) : inTxt}</b></div><div style="--c:${M.outer ? COL[go] : '#f47a33'}"><small>Fender${M.outer ? (O.now < 0 ? ': pokes out' : ': tucked in') : ''}</small><b>${M.outer ? abs(O.now) : outTxt.replace('farther ', '')}</b></div>`;
+  document.getElementById('wfh').innerHTML = `<div style="--c:${M.inner ? COL[gi] : '#f47a33'}"><small>${cap(T.part)}${M.inner ? (I.now < 0 ? ': hits by' : ': gap left') : ''}</small><b>${M.inner ? abs(I.now) : inTxt}</b></div><div style="--c:${M.outer ? COL[go] : '#f47a33'}"><small>Fender${M.outer ? (O.now < 0 ? ': pokes out' : ': tucked in') : ''}</small><b>${M.outer ? abs(O.now) : outTxt}</b></div>`;
 
   let head, c = 'info', text = [];
   const topBad = P && M.top && P.now < 3;
@@ -133,8 +133,8 @@ function make3d(stage) {
   const cam = new THREE.PerspectiveCamera(26, 1, 5, 1500), ctl = new OrbitControls(cam, R.domElement); ctl.enableDamping = true; ctl.dampingFactor = .14; ctl.minDistance = 30; ctl.maxDistance = 420;
   const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(90, 130, 50); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -80, right: 80, top: 80, bottom: -80, near: 10, far: 360 }); key.shadow.bias = -.0005; key.shadow.normalBias = .06; scene.add(key);
   const rim = new THREE.DirectionalLight(0xf8a676, .8); rim.position.set(-60, 40, -90); scene.add(rim, new THREE.HemisphereLight(0xffffff, 0x33454f, .5));
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: .35 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-  const grid = new THREE.GridHelper(260, 26, 0x9fb0bb, 0x9fb0bb); grid.material.transparent = true; grid.material.opacity = .16; scene.add(grid);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: .22 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const grid = new THREE.GridHelper(260, 26, 0x9fb0bb, 0x9fb0bb); grid.material.transparent = true; grid.material.opacity = .1; scene.add(grid);
   const plane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0), DS = THREE.DoubleSide;
   const M = o => new THREE.MeshPhysicalMaterial(o);
   const REAL = { tire: M({ color: 0x202326, roughness: .86, side: DS }), rim: M({ color: 0xd3d8dc, metalness: 1, roughness: .24, side: DS }), hub: M({ color: 0x8b9298, metalness: .85, roughness: .4 }), rotor: M({ color: 0x9aa0a5, metalness: .85, roughness: .36 }), cal: M({ color: 0xb5201b, metalness: .1, roughness: .35, clearcoat: .8 }), kn: M({ color: 0x565d63, metalness: .55, roughness: .6 }), arm: M({ color: 0x24282c, metalness: .3, roughness: .5, clearcoat: .4 }), strut: M({ color: 0x343b41, metalness: .55, roughness: .32, clearcoat: .5 }), spring: M({ color: 0x3f7fc0, metalness: .3, roughness: .35, clearcoat: .7 }), chrome: M({ color: 0xf0f2f4, metalness: 1, roughness: .1 }), rubber: M({ color: 0x17191b, roughness: .9 }), body: M({ color: 0x4d6373, metalness: .35, roughness: .35, clearcoat: 1, clearcoatRoughness: .1, side: DS }), frame: M({ color: 0x3f4d57, metalness: .4, roughness: .5 }) };
@@ -165,10 +165,10 @@ function make3d(stage) {
     for (const f of [.2, .4, .6, .8]) { const z = z0 + (z1 - z0) * f, w = (z1 - z0) * .022, r = d.R - 5 * ((z - c) / (d.hs)) ** 2 * 1.1; tr.push([z - w, r], [z - w * .8, r - 7], [z + w * .8, r - 7], [z + w, r]); }
     const outerT = [...side1, ...tr, ...side2], tireP = [...outerT, ...inner.slice().reverse(), outerT[0]];
     const Rr = d.Rr, L = hb + 12, rp = [[c - L, Rr + 14], [c - L + 4, Rr + 17], [c - hb, Rr + 15], [c - hb + 2, Rr + 1], [c - hb + 24, Rr], [c - hb + 36, Rr - 14], [c + hb * .2, Rr - 16], [c + hb - 36, Rr - 8], [c + hb - 24, Rr], [c + hb - 2, Rr + 1], [c + hb, Rr + 15], [c + L - 4, Rr + 17], [c + L, Rr + 14], [c + L - 4, Rr - 4], [c + hb - 26, Rr - 9], [c + hb - 38, Rr - 18], [c + hb * .2, Rr - 25], [c - hb + 38, Rr - 23], [c - hb + 24, Rr - 9], [c - L + 5, Rr - 6], [c - L, Rr + 14]];
-    const outline = pts => { const G = new THREE.Group(), w = isNew ? .05 : .13; for (const k of [1, -1]) { const c = new THREE.CurvePath(), v = pts.map(p => V(isNew ? .02 : .1, k * p[1] / 10, p[0] / 10)); for (let i = 1; i < v.length; i++) if (v[i].distanceTo(v[i - 1]) > .001) c.add(new THREE.LineCurve3(v[i - 1], v[i])); G.add(new THREE.Mesh(new THREE.TubeGeometry(c, 260, w, 5), isNew ? lineNew : lineOld)); } return G; };
-    const capMesh = (pts, mat) => { const G = new THREE.Group(); for (const k of [1, -1]) { const sh = new THREE.Shape(pts.map(p => new THREE.Vector2(-p[0] / 10, k * p[1] / 10))), q = new THREE.ShapeGeometry(sh); q.rotateY(Math.PI / 2); const m = new THREE.Mesh(q, mat); m.position.x = .01; G.add(m); } return G; };
+    const outline = pts => { const G = new THREE.Group(), w = isNew ? .05 : .13; for (const k of [1, -1]) { const c = new THREE.CurvePath(), v = pts.map(p => V(isNew ? .06 : .12, k * p[1] / 10, p[0] / 10)); for (let i = 1; i < v.length; i++) if (v[i].distanceTo(v[i - 1]) > .001) c.add(new THREE.LineCurve3(v[i - 1], v[i])); G.add(new THREE.Mesh(new THREE.TubeGeometry(c, 260, w, 5), isNew ? lineNew : lineOld)); } return G; };
+    const capMesh = (pts, mat) => { const G = new THREE.Group(); for (const k of [1, -1]) { const sh = new THREE.Shape(pts.map(p => new THREE.Vector2(-p[0] / 10, k * p[1] / 10))), q = new THREE.ShapeGeometry(sh); q.rotateY(Math.PI / 2); const m = new THREE.Mesh(q, mat); m.position.x = isNew ? .05 : .08; G.add(m); } return G; };
     const caps = new THREE.Group(); caps.add(capMesh(tireP, isNew ? capT : capG), capMesh(rp, isNew ? capR : capG), outline(tireP), outline(rp)); g.userData.caps = caps; g.add(caps);
-    if (!isNew) { for (const p of [tireP, rp]) { const m = new THREE.Mesh(lathe(p, 72), ghost); m.renderOrder = 2; g.add(m); } return g; }
+    if (!isNew) { for (const p of [tireP, rp]) { const m = new THREE.Mesh(lathe(p, 72), ghost); m.renderOrder = 2; g.add(m); (g.userData.haze ||= []).push(m); } return g; }
     g.add(mk(lathe(tireP), 'tire', 1), mk(lathe(rp), 'rim', 1));
     // center and twin five-spoke face, shaped by the real offset
     const zo = c + hb - 30, th = 24, r1 = Rr - 12, zf = Math.min(Math.max(face + 26, -1e3), zo + 30);
@@ -182,14 +182,14 @@ function make3d(stage) {
   let G = null, dyn = [], axis, tags = {}, dirty = true, hotSet = [];
   for (const k of ['in', 'out']) { const t = document.createElement('div'); t.className = 'wf-tag'; t.hidden = true; stage.append(t); tags[k] = t; }
   const dimMat = new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }), dl = {};
-  for (const k of ['in', 'out', 'plumb']) { const g = cyl(k === 'plumb' ? .09 : .22, 1, 'y', 10); g.translate(0, .5, 0); dl[k] = new THREE.Mesh(g, dimMat.clone()); dl[k].renderOrder = 20; scene.add(dl[k]); }
+  for (const k of ['in', 'out', 'plumb']) { const g = cyl(k === 'plumb' ? .09 : .42, 1, 'y', 10); g.translate(0, .5, 0); dl[k] = new THREE.Mesh(g, dimMat.clone()); dl[k].renderOrder = 20; scene.add(dl[k]); }
   dl.plumb.material.transparent = true; dl.plumb.material.opacity = .55;
 
   function build() {
     if (G) { scene.remove(G.root); G.root.traverse(o => o.geometry && o.geometry.dispose()); } all.length = 0; dyn = []; hotSet = [];
     const { a, b, T, bar: Bm, shift } = F, rootG = new THREE.Group(), up = new THREE.Group(), st = new THREE.Group(), body = new THREE.Group(), fender = new THREE.Group();
     st.matrixAutoUpdate = false; up.add(st); rootG.add(up, body, fender); scene.add(rootG); G = { root: rootG, up, st, body, fender };
-    G.old = wheel(S.c, false); G.nw = wheel(S.n, true); st.add(G.old, G.nw);
+    G.old = wheel(S.c, false); G.nw = wheel(S.n, true); st.add(G.old, G.nw); G.haze = G.old.userData.haze;
     const typ = F.type, Rmin = Math.min(a.Rr, b.Rr), rot = clamp((Rmin - 42) / 10, 11, 17.5), pk = p => V(p[0] / 10, p[1] / 10, (p[2] + shift) / 10), A = pk(Bm.a), B = pk(Bm.b), r = Bm.r / 10;
     // hub, rotor, caliper
     st.add(at(mk(cyl(7, 1.2, 'z', 48), 'hub'), 0, 0, -.6), at(mk(cyl(rot, 1.1, 'z', 72), 'rotor'), 0, 0, -4.6), at(mk(cyl(rot, 1.1, 'z', 72), 'rotor'), 0, 0, -6.4), at(mk(cyl(rot * .55, 4.4, 'z', 48), 'hub'), 0, 0, -3), at(mk(cyl(rot * .97, .8, 'z', 48), 'rubber'), 0, 0, -5.5));
@@ -200,8 +200,7 @@ function make3d(stage) {
     if (typ !== 'sol') {
       st.add(at(mk(cyl(5, 6, 'z', 40), 'kn'), 0, 0, -10.2), bar(V(0, -3, -10.5), lbj, 2.4, 'kn', 1.8), at(ball(2.3, 'chrome'), lbj.x, lbj.y, lbj.z));
       wish(W(lbj), -13, innerZ, 15);
-      { const te = V(-12, -4, -11), m = rod(.9, 'chrome'); st.add(bar(V(0, -2, -11), te, 1.6, 'kn', 1.2), at(ball(1.5, 'chrome'), te.x, te.y, te.z)); rootG.add(m); dyn.push(() => orient(m, V(-12, -5, innerZ), W(te)(), true)); }
-      const hs = rod(1.3, 'chrome'); rootG.add(hs); dyn.push(() => orient(hs, V(0, 1, innerZ - 4), W(V(0, 0, -13))(), true));
+      { const te = V(-12, -4, -11), m = rod(.9, 'chrome'), g = new THREE.Group(); g.add(bar(V(0, -2, -11), te, 1.6, 'kn', 1.2), at(ball(1.5, 'chrome'), te.x, te.y, te.z)); st.add(g); rootG.add(m); G.extra = [m, g]; dyn.push(() => orient(m, V(-12, -5, innerZ), W(te)(), true)); }
     }
     axis = [V(0, 0, KING / 10), UP.clone()];
     const spring = (lo, hi, rad, n, w) => { const L0 = 10, m = mk(coil(L0, rad, w, n), 'spring'); rootG.add(m); dyn.push(() => { const p = lo(), q = hi(); m.scale.y = 1; const L = orient(m, p, q); m.scale.y = L / L0; }); };
@@ -242,9 +241,9 @@ function make3d(stage) {
     const cut = ui.cut; for (const m of all) { const base = (ui.look === 'part' ? PART : REAL)[m.userData.part]; m.material = base; }
     for (const L of [REAL, PART]) for (const k of ['tire']) L[k].clippingPlanes = cut ? [plane] : null;
     // rim material is shared by barrel and spokes: both get cut
-    for (const L of [REAL, PART]) L.rim.clippingPlanes = cut ? [plane] : null; ghost.clippingPlanes = cut ? [plane] : null;
+    for (const L of [REAL, PART]) L.rim.clippingPlanes = cut ? [plane] : null; ghost.opacity = ui.show === 'old' ? .45 : .2; ghost.clippingPlanes = cut ? [plane] : null;
     REAL.body.transparent = PART.body.transparent = true; REAL.body.opacity = PART.body.opacity = ui.view === 'out' ? .55 : .8; REAL.body.clippingPlanes = PART.body.clippingPlanes = cut ? [bodyPlane] : null;
-    for (const w of [G.old, G.nw]) w.userData.caps.visible = cut; G.old.visible = ui.show !== 'new'; G.nw.visible = ui.show !== 'old'; G.fender.visible = ui.body; if (G.cap) G.cap.visible = ui.view !== 'top'; pose();
+    for (const w of [G.old, G.nw]) w.userData.caps.visible = cut; G.old.visible = ui.show !== 'new'; G.nw.visible = ui.show !== 'old'; G.fender.visible = ui.body; for (const o of G.extra || []) o.visible = ui.view !== 'front' && ui.view !== 'gap'; for (const o of G.haze) o.visible = !cut || ui.show === 'old'; if (G.cap) G.cap.visible = ui.view !== 'top'; pose();
   }
   const bodyPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), .02);
   function pose() {
@@ -263,12 +262,12 @@ function make3d(stage) {
     for (const m of hotSet) m.material = g < 0 ? hot : (ui.look === 'part' ? PART : REAL)[m.userData.part];
     // fender: a plumb line down from the lip, like holding a straightedge
     const D = old ? F.a : F.b, od = old ? F.g.outer : F.outer.now, y = (D.Rr + D.sw * .5) / 10, z = D.outer / 10, zf = F.zf / 10, co = M.outer ? gradeOut(od) : 'info', on = ui.body && !moved; dl.out.visible = on && Math.abs(od) > .5; dl.plumb.visible = on; tags.out.userData = on ? V(0, y, (z + zf) / 2) : null;
-    if (on) { if (dl.out.visible) orient(dl.out, V(.1, y, z), V(.1, y, zf), true); orient(dl.plumb, V(.1, F.lipR / 10, zf), V(.1, y - 5, zf), true); } dl.out.material.color.set(HEX[co]); tags.out.textContent = M.outer ? (od < 0 ? abs(od) + ' poke' : abs(od) + ' tucked') : old || same(F.outer.d) ? 'Fender' : abs(F.outer.d) + (F.outer.d < 0 ? ' out' : ' in'); tags.out.style.setProperty('--c', '#' + HEX[co].toString(16).padStart(6, '0'));
+    if (on) { if (dl.out.visible) orient(dl.out, V(.1, y, z), V(.1, y, zf), true); orient(dl.plumb, V(.1, F.lipR / 10, zf), V(.1, y - 5, zf), true); } dl.out.material.color.set(HEX[co]); tags.out.textContent = M.outer ? (od < 0 ? abs(od) + ' poke' : abs(od) + ' tucked') : old || same(F.outer.d) ? 'Fender' : abs(F.outer.d) + (F.outer.d < 0 ? ' outward' : ' inward'); tags.out.style.setProperty('--c', '#' + HEX[co].toString(16).padStart(6, '0'));
   }
   const goal = { p: null, t: null };
   function goView(jump) {
-    const g = tags.gapAt || V(0, 28, -18), asp = stage.clientWidth / stage.clientHeight, k = Math.max(1, 1.02 / asp), mid = (F.lipR / 10 + 14 - F.b.R / 10) / 2, H = {
-      front: [V(196 * k, mid + 14, -6), V(0, mid - 1, -13)], gap: [V(74 * k, g.y + 6, g.z - 6), V(0, g.y + 1, g.z + 1)], iso: [V(124 * k, 62, -118 * k), V(0, 4, -12)], out: [V(74 * k, 28, 178 * k), V(0, mid - 1, -6)], top: [V(18, 200 * k, -10), V(0, 0, -12)] }[ui.view] || null;
+    const g = tags.gapAt || V(0, 28, -18), asp = stage.clientWidth / stage.clientHeight, k = Math.max(1, 1.02 / asp), mid = (F.lipR / 10 + 12 - F.b.R / 10) / 2, H = {
+      front: [V(182 * k, mid + 8, -6), V(0, mid, -12)], gap: [V(80 * k, g.y + 5, g.z - 5), V(0, g.y, g.z + 1)], iso: [V(124 * k, 62, -118 * k), V(0, 4, -12)], out: [V(74 * k, 28, 178 * k), V(0, mid - 1, -6)], top: [V(18, 200 * k, -10), V(0, 0, -12)] }[ui.view] || null;
     if (!H) return; goal.p = H[0]; goal.t = H[1]; if (jump || matchMedia('(prefers-reduced-motion: reduce)').matches) { cam.position.copy(goal.p); ctl.target.copy(goal.t); goal.p = null; } dirty = true;
   }
   ctl.addEventListener('change', () => { dirty = true; }); ctl.addEventListener('start', () => { goal.p = null; ui.view = ''; marks(); });
@@ -277,8 +276,8 @@ function make3d(stage) {
   function draw() {
     if (goal.p) { cam.position.lerp(goal.p, .16); ctl.target.lerp(goal.t, .16); if (cam.position.distanceTo(goal.p) < .3) goal.p = null; dirty = true; }
     ctl.update(); if (!dirty) return; dirty = false; R.render(scene, cam);
-    const w = stage.clientWidth, h = stage.clientHeight, put = (t, dx, dy) => { const u = t.userData; if (!u || u.x == null) { t.hidden = true; return; } const q = u.clone().project(cam); t.hidden = q.z > 1 || Math.abs(q.x) > 1.05 || Math.abs(q.y) > 1.05; if (t.hidden) return; const x = clamp((q.x + 1) / 2 * w + dx, t.offsetWidth / 2 + 6, w - t.offsetWidth / 2 - 6), y = clamp((1 - q.y) / 2 * h + dy, 78, h - 40); t.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; };
-    put(tags.in, 34, 30); put(tags.out, -20, 34);
+    const w = stage.clientWidth, h = stage.clientHeight, put = (t, dx, dy) => { const u = t.userData; if (ui.view !== 'gap' || !u || u.x == null) { t.hidden = true; return; } const q = u.clone().project(cam); t.hidden = q.z > 1 || Math.abs(q.x) > 1.05 || Math.abs(q.y) > 1.05; if (t.hidden) return; const x = clamp((q.x + 1) / 2 * w + dx, t.offsetWidth / 2 + 6, w - t.offsetWidth / 2 - 6), y = clamp((1 - q.y) / 2 * h + dy, 18, h - 40); t.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; };
+    put(tags.in, 0, 44); put(tags.out, -20, 34);
   }
   let vis = true; new IntersectionObserver(e => { vis = e[0].isIntersecting; }).observe(stage); (function loop() { requestAnimationFrame(loop); if (vis && !document.hidden) draw(); })();
   return { build, look, pose, goView, size };
