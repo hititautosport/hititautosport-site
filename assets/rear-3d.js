@@ -344,10 +344,17 @@ function steerOf(q){const M=rot(q[3],q[4],q[5]),p=(st.sL+st.sR)/2/S.wb,x=M[0][2]
 let lvl={};function levelSteer(){const h=(st.sL+st.sR)/2;if(lvl.C!==LAY||Math.abs(lvl.h-h)>1e-6)lvl={C:LAY,h,v:steerOf(kin(h,h,LAY).q)};return lvl.v}
 let squatLine='';
 // ---------- tags in the view ----------
-const tagsEl=$('tags');tagsEl.innerHTML=`<div class="tag" id="r3tIC"><i style="background:#ff5a5f"></i>Arm lines meet</div><div class="tag" id="r3tRC"><i style="background:#4aa3df"></i>Roll center</div><div class="tag" id="r3tAS"><i style="background:#ffd166"></i>Anti-squat line</div>`;
-function placeTags(){const r=renderer.domElement.getBoundingClientRect();
- for(const[id,k]of[['tIC','ic'],['tRC','rc'],['tAS','as']]){const el=$(id),p0=dyn.tagPts&&dyn.tagPts[k];if(!st.lines||!p0||(st.view==='rear'&&k!=='rc')){el.hidden=true;continue}
-  const q=p0.clone().applyMatrix4(ov.matrixWorld).project(cam),x=(q.x+1)/2*r.width,y=(1-q.y)/2*r.height;el.hidden=q.z>1||x<0||y<40||x>r.width||y>r.height-110;const flip=x>r.width-170;el.style.transform=flip?'translate(calc(-100% - 10px),-50%)':'';el.style.left=x+'px';el.style.top=y+'px'}}
+const tagsEl=$('tags');tagsEl.innerHTML=`<svg class="lead" aria-hidden="true"></svg><div class="tag" id="r3tIC"><i style="background:#ff5a5f"></i>Arm lines meet</div><div class="tag" id="r3tRC"><i style="background:#4aa3df"></i>Roll center</div><div class="tag" id="r3tAS"><i style="background:#ffd166"></i>Anti-squat line</div>`;
+// Labels sit along the bottom edge, clear of the parts, with a thin leader line up to the point.
+const leadEl=tagsEl.querySelector('.lead'),TAGS=[['tIC','ic','#ff5a5f'],['tRC','rc','#4aa3df'],['tAS','as','#ffd166']];
+function placeTags(){const W=renderer.domElement.clientWidth,Ht=renderer.domElement.clientHeight,on=[];
+ for(const[id,k,col]of TAGS){const el=$(id),p0=dyn.tagPts&&dyn.tagPts[k];if(!st.lines||!p0||(st.view==='rear'&&k!=='rc')){el.hidden=true;continue}
+  const q=p0.clone().applyMatrix4(ov.matrixWorld).project(cam),x=(q.x+1)/2*W,y=(1-q.y)/2*Ht;el.hidden=q.z>1||x<0||y<0||x>W||y>Ht-70;if(!el.hidden)on.push({el,x,y,col})}
+ on.sort((a,b)=>a.x-b.x);const y0=Ht-(STRIP()?36:104);let d='';
+ on.forEach((t,i)=>{const w=t.el.offsetWidth,h=t.el.offsetHeight,left=on.length===1?t.x<W/2:i===0,up=on.length===3&&i===1,x=left?8:W-8-w,y=y0-(up?h+6:0);
+  t.el.style.left=x+'px';t.el.style.top=y+'px';const ex=Math.max(x+10,Math.min(x+w-10,t.x)),ey=y-h/2;
+  if(t.y<ey-4){const L=`x1="${t.x.toFixed(1)}" y1="${t.y.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"`;d+=`<line ${L} stroke="#0c1013" stroke-width="3.5" opacity=".55"/><line ${L} stroke="${t.col}" stroke-width="1.4"/>`}});
+ leadEl.innerHTML=d}
 
 // ---------- looks, toggles, selection ----------
 function applyMats(){for(const m of meshes){const b=st.look==='real'?REAL[m.userData.real]:PART[m.userData.part];m.material=st.sel===m.userData.part?hi(b):b}dirty=true}

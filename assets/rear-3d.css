@@ -12,7 +12,8 @@
 .r3d .tip{position:absolute;left:50%;top:56px;transform:translateX(-50%);max-width:calc(100% - 20px);padding:8px 12px;background:var(--g);border:1px solid var(--gl);border-left:4px solid #f36615;font-size:15px;pointer-events:none;z-index:2;transition:opacity .25s}
 @media(max-width:560px){.r3d .tip{top:104px}}
 .r3d .tip b{display:block}.r3d .tip span{color:var(--mute)}
-.r3d .tag{position:absolute;left:0;top:0;pointer-events:none;font:600 13px Barlow,sans-serif;padding:3px 8px;background:var(--g);border:1px solid var(--gl);white-space:nowrap;transform:translate(10px,-50%)}
+.r3d .tag{position:absolute;left:0;top:0;pointer-events:none;font:600 13px Barlow,sans-serif;padding:3px 8px;background:var(--g);border:1px solid var(--gl);white-space:nowrap;transform:translateY(-50%)}
+.r3d .lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .r3d .tag i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 .r3d .hint{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);padding:6px 12px;border-radius:20px;background:var(--g);border:1px solid var(--gl);font-size:13px;font-weight:600;width:max-content;max-width:calc(100% - 20px);text-align:center;pointer-events:none;transition:opacity .4s}
 .r3d .ctl3d{position:absolute;inset:0;pointer-events:none}
@@ -49,3 +50,4 @@
 .r3d .as i{display:block;font-style:normal;font-size:12px;color:#ced4d9}
 .r3d .as.ok{border-right-color:#ced4d9}.r3d .as.ok b{color:#fff}
 @media(max-width:560px){.r3d .as{top:8px;padding:4px 8px 5px}.r3d .as b{font-size:34px}}
+@media(max-width:639px){.r3d .tag{font-size:12px;padding:3px 6px}.r3d .tag i{margin-right:5px}}
