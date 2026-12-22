@@ -10,7 +10,6 @@
     words: ["Page wording", "Everything the headlights page says."],
     gallery: ["Before & after photos", "The sliders people drag."]
   };
-  var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   var STATUS = { "new": "New", confirmed: "Confirmed", done: "Done", cancelled: "Cancelled" };
   var WORDS = [
     ["Top of the page", [["areas", "Towns in the top strip"], ["kicker", "Script line"], ["headline", "Headline"], ["headlineRed", "Headline, red part"], ["lede", "Paragraph", 1], ["fact1", "Bullet 1"], ["fact2", "Bullet 2"], ["fact3", "Bullet 3"]]],
@@ -197,38 +196,55 @@
     }
 
     /* days & times */
-    var week = {}, blocked = [];
+    var week = {}, blocked = [], LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    var GAPS = [[60, "1 hour"], [90, "1½ hours"], [120, "2 hours"], [150, "2½ hours"], [180, "3 hours"], [240, "4 hours"]];
+    function startsText(d) {
+      var h = week[d], s = M.starts(h);
+      return !h.on ? "" : s.length ? "Customers can pick: " + s.map(M.time).join(", ") : "The last job needs to be the same as or later than the first.";
+    }
     function drawWeek() {
       $("#st-week").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(function (d) {
-        return '<div class="sm-day"><strong>' + DAYS[d] + '</strong><div class="sm-ts">' + (week[d].length ? week[d].map(function (t) {
-          return '<span class="sm-chip">' + M.time(t) + '<button type="button" data-tx="' + d + " " + t + '" aria-label="Remove ' + DAYS[d] + " " + M.time(t) + '">×</button></span>'; }).join("") : '<span class="muted">Closed</span>') +
-          '<input type="time" aria-label="New ' + DAYS[d] + ' start time" data-tn="' + d + '"><button class="btn ghost small" type="button" data-ta="' + d + '">Add</button></div></div>';
+        var h = week[d];
+        return '<div class="sm-day"><label class="switch"><input type="checkbox" data-hd="' + d + '" data-hf="on"' + (h.on ? " checked" : "") + "><span>" + LONG[d] + "</span>" + (h.on ? "" : '<span class="muted">Closed</span>') + "</label>" + (h.on ?
+          '<div class="sm-hrs"><label>First job<input type="time" data-hd="' + d + '" data-hf="first" value="' + esc(h.first) + '"></label><label>Last job<input type="time" data-hd="' + d + '" data-hf="last" value="' + esc(h.last) + '"></label><label>One every<select data-hd="' + d + '" data-hf="gap">' +
+          GAPS.map(function (g) { return '<option value="' + g[0] + '"' + (+h.gap === g[0] ? " selected" : "") + ">" + g[1] + "</option>"; }).join("") + '</select></label></div><p class="muted" data-hs="' + d + '">' + startsText(d) + "</p>" : "") + "</div>";
       }).join("");
+    }
+    function drawBlocked() {
       $("#st-blocked").innerHTML = blocked.length ? blocked.map(function (b) { return '<span class="sm-chip">' + esc(M.day(b, { weekday: "short", month: "short", day: "numeric", year: "numeric" })) + '<button type="button" data-bx="' + b + '" aria-label="Unblock ' + esc(M.day(b)) + '">×</button></span>'; }).join("") : '<span class="muted">None coming up.</span>';
     }
     function drawTimes() {
-      for (var d = 0; d < 7; d++) week[d] = ((cfg.schedule.days || {})[d] || []).slice().sort();
+      week = JSON.parse(JSON.stringify(cfg.schedule.hours));
       blocked = (cfg.schedule.blocked || []).filter(function (b) { return b >= today(); }).sort();
       $("#st-on").checked = cfg.booking.on !== false; $("#st-closed").value = cfg.booking.closedMessage || "";
       $("#st-lead").value = String(cfg.schedule.leadDays); $("#st-weeks").value = String(cfg.schedule.weeksOut); $("#st-bdate").min = today();
-      drawWeek();
+      drawWeek(); drawBlocked();
     }
-    function addTime(d) { var i = $('[data-tn="' + d + '"]'); if (!i.value) { i.focus(); return; } if (week[d].indexOf(i.value) < 0) week[d].push(i.value); week[d].sort(); drawWeek(); }
+    $("#st-week").addEventListener("input", function (e) {
+      var i = e.target, d = i.dataset.hd; if (!d) return;
+      if (i.dataset.hf === "on") { week[d].on = i.checked; drawWeek(); $('[data-hd="' + d + '"]').focus(); return; }
+      week[d][i.dataset.hf] = i.dataset.hf === "gap" ? +i.value : i.value;
+      $('[data-hs="' + d + '"]').textContent = startsText(d);
+    });
     $("#sm-times").addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.tx) { var p = b.dataset.tx.split(" "); week[p[0]] = week[p[0]].filter(function (t) { return t !== p[1]; }); drawWeek(); }
-      if (b.dataset.ta) addTime(b.dataset.ta);
-      if (b.dataset.bx) { blocked = blocked.filter(function (x) { return x !== b.dataset.bx; }); drawWeek(); }
-      if (b.id === "st-badd") { var v = $("#st-bdate").value; if (v && blocked.indexOf(v) < 0) blocked.push(v); blocked.sort(); $("#st-bdate").value = ""; drawWeek(); }
+      if (b.id === "st-same") {
+        var from = [1, 2, 3, 4, 5].filter(function (d) { return week[d].on; })[0];
+        if (!from) { A.toast("Turn on one weekday first."); return; }
+        [1, 2, 3, 4, 5].forEach(function (d) { week[d] = JSON.parse(JSON.stringify(week[from])); }); drawWeek(); A.toast("Mon to Fri now match " + LONG[from] + ". Save to keep it.");
+      }
+      if (b.dataset.bx) { blocked = blocked.filter(function (x) { return x !== b.dataset.bx; }); drawBlocked(); }
+      if (b.id === "st-badd") { var v = $("#st-bdate").value; if (v && blocked.indexOf(v) < 0) blocked.push(v); blocked.sort(); $("#st-bdate").value = ""; drawBlocked(); }
     });
     $("#sm-times").addEventListener("submit", function (e) {
       e.preventDefault();
-      // a time or day typed in but not added yet still counts
-      for (var d = 0; d < 7; d++) if ($('[data-tn="' + d + '"]').value) addTime(d);
-      if ($("#st-bdate").value) $("#st-badd").click();
+      if ($("#st-bdate").value) $("#st-badd").click(); // a day picked but not added yet still counts
+      var days = {}, bad = "";
+      for (var d = 0; d < 7; d++) { days[d] = M.starts(week[d]); if (week[d].on && !days[d].length) bad = bad || LONG[d]; }
+      if (bad) { A.setMsg(e.target.querySelector("[data-smst]"), "Check " + bad + "'s first and last job times.", true); return; }
       save(e.target, function (c) {
         c.booking = { on: $("#st-on").checked, closedMessage: $("#st-closed").value.trim() };
-        c.schedule = { days: JSON.parse(JSON.stringify(week)), blocked: blocked.slice(), leadDays: Number($("#st-lead").value), weeksOut: Number($("#st-weeks").value) };
+        c.schedule = { hours: JSON.parse(JSON.stringify(week)), days: days, blocked: blocked.slice(), leadDays: Number($("#st-lead").value), weeksOut: Number($("#st-weeks").value) };
       });
     });
 

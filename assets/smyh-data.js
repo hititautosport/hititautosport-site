@@ -20,7 +20,7 @@
       coat1: "Headlights go yellow when the factory UV coating wears off and the sun gets to the bare plastic. Sanding them clear is only half the job. If nothing goes back on, they fog right back up.",
       coat2: "I finish every lens with a GlasWeld UV hard coat, a pro-only product that puts back the kind of protection your headlights had from the factory.",
       step1: "Send a photo of your headlights by text or email.",
-      step2: "I'll text you back with a price and the days I'm open.",
+      step2: "Choose from my open days and times. I'll text you to confirm it and the price.",
       step3: "At home or at work, within about 20 miles of Trinity. Greensboro, High Point, Lexington and everywhere in between.",
       bookIntro: "Pick your package and a time that works. I'll text you to lock it in, and you'll know the price before I start.",
       fine: "Results vary. Restoration may not remove haze or moisture inside the lens, cracks or crazing, deep pitting, delamination or discoloration within the plastic. Final package and price are set after inspection."
@@ -31,8 +31,14 @@
       { name: "Bare It All", blurb: "The worst ones on the road", price: 230, warranty: "5 year warranty", star: false, bullets: ["Heavy oxidation or failed coating", "Coarse sanding and extra passes", "GlasWeld UV hard coat"] }
     ],
     extras: { fog: null, big: null },
-    /* days: 0 is Sunday. Times are 24-hour start times. */
+    /* hours: what's set in the portal, 0 is Sunday. days: the start times worked out from them. 24-hour times. */
     schedule: {
+      hours: {
+        "0": { on: false, first: "12:00", last: "16:00", gap: 120 }, "1": { on: false, first: "17:30", last: "19:00", gap: 90 },
+        "2": { on: true, first: "17:30", last: "19:00", gap: 90 }, "3": { on: true, first: "17:30", last: "19:00", gap: 90 },
+        "4": { on: true, first: "17:30", last: "19:00", gap: 90 }, "5": { on: true, first: "17:30", last: "19:00", gap: 90 },
+        "6": { on: true, first: "08:00", last: "14:00", gap: 120 }
+      },
       days: { "0": [], "1": [], "2": ["17:30", "19:00"], "3": ["17:30", "19:00"], "4": ["17:30", "19:00"], "5": ["17:30", "19:00"], "6": ["08:00", "10:00", "12:00", "14:00"] },
       blocked: ["2026-12-24", "2026-12-25", "2027-01-01"], leadDays: 1, weeksOut: 3
     },
@@ -54,6 +60,13 @@
       if (Array.isArray(live.packages) && live.packages.length) c.packages = live.packages;
       if (Array.isArray(live.gallery)) c.gallery = live.gallery;
       return copy(c);
+    },
+    // Start times for one day: first job, then every gap minutes up to the last.
+    starts: function (h) {
+      function m(t) { var p = String(t || "").split(":"); return p.length === 2 ? +p[0] * 60 + +p[1] : NaN; }
+      var out = [], a = m(h.first), z = m(h.last), g = Math.max(30, +h.gap || 90);
+      if (h.on) for (; a <= z; a += g) out.push(("0" + Math.floor(a / 60)).slice(-2) + ":" + ("0" + a % 60).slice(-2));
+      return out;
     },
     time: function (t) { var p = String(t || "").split(":"), h = +p[0]; return ((h % 12) || 12) + ":" + p[1] + (h < 12 ? " AM" : " PM"); },
     day: function (iso, opts) { var p = String(iso).split("-"); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString("en-US", opts || { weekday: "short", month: "short", day: "numeric" }); },
