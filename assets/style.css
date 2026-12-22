@@ -776,3 +776,7 @@ body::after {
 .post-img { margin: 0; }
 .post-img img { width: 100%; height: auto; display: block; }
 .post-img figcaption { margin-top: 8px; color: var(--muted); font-size: .95rem; }
+
+/* order page: download box */
+#files-note h2 { margin: 0 0 12px; }
+#files-note .btn { margin-bottom: 4px; }

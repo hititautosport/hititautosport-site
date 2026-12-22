@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800;900&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=20261221b">
+<link rel="stylesheet" href="assets/style.css?v=20261221c">
 <link rel="stylesheet" href="assets/admin.css?v=20261217a">
 </head>
 <body class="admin">
@@ -150,6 +150,16 @@
             <div class="m3d-prev" id="pf-3dprev" hidden></div>
             <input id="pf-model" type="hidden">
             <p class="muted" id="pf-model-hint" hidden>Run supabase/2026-12-part-3d-model.sql in Supabase once to turn this on.</p>
+          </div>
+          <div class="field m3d" id="pf-dl">
+            <span class="lbl">File buyers download <span class="muted">for digital parts only</span></span>
+            <p class="muted">Put "STL file" in the part's name and buyers get this file right after they pay. It's kept private until then.</p>
+            <p id="pf-dlname"></p>
+            <div class="m3d-row">
+              <label class="btn ghost small file-btn">Upload file<input id="pf-dlfile" type="file"></label>
+              <button type="button" class="btn ghost small" id="pf-dlremove" hidden>Remove file</button>
+            </div>
+            <p class="form-msg" id="pf-dlmsg" role="status" aria-live="polite"></p>
           </div>
           <div class="field" id="pf-guide-other" hidden><label for="pf-guide-url">Link to the guide</label><input id="pf-guide-url" maxlength="400" inputmode="url" placeholder="https://… or blog-my-post.html"></div>
         </div>
@@ -711,7 +721,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="assets/data.js?v=20261215r"></script>
-<script src="assets/admin.js?v=20261215n"></script>
+<script src="assets/admin.js?v=20261221c"></script>
 <script src="assets/admin-content.js?v=20261215d"></script>
 <script src="assets/admin-analytics.js?v=20261215c"></script>
 <script src="assets/admin-f2e.js?v=20261217a"></script>

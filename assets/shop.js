@@ -116,7 +116,7 @@
       row.insertAdjacentHTML("beforeend",
         '<div class="cl-main"><div class="cl-name">' + esc(it.name) + "</div>" +
         (it.detail ? '<div class="cl-detail">' + esc(it.detail) + "</div>" : "") +
-        '<div class="cl-kind">' + (it.kind === "merch" ? "Printed and shipped by Printify" : isFile(it.name, it.option) ? "STL file, sent by email" : "Ships from our shop") + "</div>" +
+        '<div class="cl-kind">' + (it.kind === "merch" ? "Printed and shipped by Printify" : isFile(it.name, it.option) ? "STL file, no shipping" : "Ships from our shop") + "</div>" +
         '<div class="qty" role="group" aria-label="Quantity for ' + esc(it.name) + '">' +
         '<button type="button" data-q="-1" data-i="' + idx + '" aria-label="One fewer">−</button><span>' + it.qty + '</span>' +
         '<button type="button" data-q="1" data-i="' + idx + '" aria-label="One more">+</button>' +
@@ -145,7 +145,7 @@
       codeHTML +
       (saved > 0 ? '<div class="cart-save"><span>You save</span><span>' + money(saved) + "</span></div>" : "") +
       '<div class="cart-total"><span>Subtotal</span><span>' + money(total()) + "</span></div>" +
-      '<p class="cart-note">' + (cart.every(function (i) { return i.kind === "part" && isFile(i.name, i.option); }) ? "No shipping. We email the file after you order." : freeShip ? "Free shipping with code " + esc(code.code) + "." : "Shipping is added at checkout.") + (cart.some(function (i) { return i.kind === "merch"; }) ? " Merch is printed when you order and usually ships within a week." : "") + "</p>" +
+      '<p class="cart-note">' + (cart.every(function (i) { return i.kind === "part" && isFile(i.name, i.option); }) ? "No shipping. STL files are digital." : freeShip ? "Free shipping with code " + esc(code.code) + "." : "Shipping is added at checkout.") + (cart.some(function (i) { return i.kind === "merch"; }) ? " Merch is printed when you order and usually ships within a week." : "") + "</p>" +
       '<button type="button" class="btn orange block" id="checkout-btn">Check out</button>' +
       '<p class="form-msg" id="cart-msg" role="status" aria-live="polite"></p>';
     $("#checkout-btn").addEventListener("click", checkout);
@@ -479,7 +479,7 @@
     return row;
   }
 
-  // "STL file" in the name or version means we email it, so no shipping (same rule as server/shop.js)
+  // "STL file" in the name or version means it's a download, so no shipping (same rule as server/shop.js)
   function isFile(name, label) { return /\bSTL files?\b/i.test(String(name || "") + " | " + String(label || "")); }
 
   function addPart(p, opt, n) {
@@ -724,7 +724,7 @@
         var ship = pick && typeof pick.shipping === "number" ? pick.shipping : p.shipping;
         $("#pp-price").innerHTML = priceHTML(Math.round(price * 100), p.wasPrice && !o ? Math.round(p.wasPrice * 100) : 0, "part");
         var vn = $("#pp-vname"); if (vn && pick) vn.textContent = pick.label;
-        $("#pp-ship").textContent = isFile(p.name, pick && pick.label) ? "This is a digital STL file you print yourself. We email it to you after you order. No shipping." : "Made and shipped from our shop in North Carolina. " + (ship ? "Shipping " + money(Math.round(ship * 100)) + " each, added at checkout." : "Free shipping.");
+        $("#pp-ship").textContent = isFile(p.name, pick && pick.label) ? "This is a digital STL file you print yourself. " + (p.hasFile ? "Download it right after you pay." : "We email it to you after you order.") + " No shipping." : "Made and shipped from our shop in North Carolina. " + (ship ? "Shipping " + money(Math.round(ship * 100)) + " each, added at checkout." : "Free shipping.");
         var q = $("#pp-qty"); if (q) q.textContent = n;
       }
       draw();
@@ -770,6 +770,33 @@
     });
   }
 
+  /* ---------- order page: download buttons for STL files ---------- */
+  function showDownloads(box) {
+    var S = window.HIA.settings || {}, sid = "", tries = 0;
+    try { sid = new URLSearchParams(location.search).get("session_id") || ""; } catch (e) {}
+    function byEmail(why) {
+      box.innerHTML = "<h2>Your STL file</h2><p>" + why + ' Email <a href="mailto:' + esc(S.email) + "?subject=" + encodeURIComponent("STL file from my order") + '">' + esc(S.email) + "</a> from the address you used at checkout and we'll send it to you.</p>";
+    }
+    function load() {
+      box.innerHTML = "<h2>Your STL file</h2><p>Getting your download ready…</p>";
+      fetch(S.supabaseUrl + "/functions/v1/part-files?session_id=" + encodeURIComponent(sid)).then(function (r) {
+        return r.json().then(function (d) { return { status: r.status, d: d }; });
+      }).then(function (r) {
+        if (r.status === 402 && tries++ < 4) { setTimeout(load, 2500); return; } // the payment can take a moment to show up
+        if (r.status === 410) { byEmail("This download page has expired."); return; }
+        var files = (r.d && r.d.files) || [];
+        if (r.status !== 200 || !files.length) { byEmail("The download isn't available on this page."); return; }
+        box.innerHTML = "<h2>Your STL file" + (files.length > 1 ? "s" : "") + "</h2>" +
+          files.map(function (f) { return '<p><a class="btn orange" href="' + esc(f.url) + '">Download ' + esc(f.file) + "</a></p>"; }).join("") +
+          "<p>Save the file before you leave. If you need it again, this page keeps working for 30 days, so bookmark it." +
+          (r.d.missing ? " One of your files isn't here yet. We'll email it to you." : "") + "</p>";
+      }).catch(function () {
+        byEmail("The download couldn't load.");
+      });
+    }
+    if (sid) load(); else byEmail("We couldn't find your order on this page.");
+  }
+
   /* ---------- go ---------- */
   updateCounts();
   renderCart();
@@ -780,7 +807,7 @@
   if (page === "order-complete") {
     cart = []; save();
     var fileNote = $("#files-note");
-    if (fileNote && /[?&]files=1/.test(location.search)) fileNote.hidden = false;
+    if (fileNote && /[?&]files=1/.test(location.search)) { fileNote.hidden = false; showDownloads(fileNote); }
   }
   if (location.hash === "#cart" && page !== "merch") openCart();
   window.addEventListener("hashchange", openFromHash);

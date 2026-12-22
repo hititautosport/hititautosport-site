@@ -26,7 +26,7 @@ export async function onRequestPost(context) {
   const lineItems = [];
   let hasMerch = false;
   let partShipping = 0;
-  let hasFiles = false, hasPhysical = false; // STL files are emailed, everything else ships
+  let hasFiles = false, hasPhysical = false, filesReady = true; // STL files are downloads, everything else ships
   const productCache = new Map();
 
   for (const it of items) {
@@ -65,7 +65,7 @@ export async function onRequestPost(context) {
       const priced = pricePart(catalog, it.id, it.option || "");
       if (!priced) return json({ error: "One of the hard parts in your cart changed. Remove it and add it again." }, 409);
       partShipping += priced.shipping * qty;
-      if (priced.digital) hasFiles = true; else hasPhysical = true;
+      if (priced.digital) { hasFiles = true; if (!priced.part.hasFile) filesReady = false; } else hasPhysical = true;
       const img = priced.part.image ? new URL(priced.part.image, site + "/").toString() : null;
       lineItems.push({
         quantity: qty,
@@ -125,7 +125,7 @@ export async function onRequestPost(context) {
         }
       }]
     } : {}),
-    ...(hasFiles ? { custom_text: { submit: { message: "We'll email your STL file to the email address you enter here." } } } : {}),
+    ...(hasFiles ? { custom_text: { submit: { message: filesReady ? "Your STL download appears as soon as you pay. Wait for the page to send you back to our site." : "We'll email your STL file to the email address you enter here." } } } : {}),
     billing_address_collection: "auto",
     success_url: `${site}/order-complete.html?session_id={CHECKOUT_SESSION_ID}${hasFiles ? "&files=1" : ""}`,
     cancel_url: `${site}/merch-tent.html#cart`,

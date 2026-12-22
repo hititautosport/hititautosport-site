@@ -174,7 +174,8 @@ export function partFromRow(r) {
     fitment: r.fitment || "",
     inBox: r.in_box || "",
     guideUrl: r.guide_url || "",
-    modelUrl: r.model_url || ""
+    modelUrl: r.model_url || "",
+    hasFile: !!r.file_name // a download file is loaded in /admin, so buyers get it right after paying
   };
 }
 
@@ -256,7 +257,7 @@ export function linePercent(kind, sale, code, codeOk = true) {
 }
 export const discounted = (unitCents, percent) => (percent > 0 ? Math.round(unitCents * (100 - percent) / 100) : unitCents);
 
-// A part (or version) with "STL file" in its name is a download we email, not something we ship.
+// A part (or version) with "STL file" in its name is a download, not something we ship.
 export const isDigital = (name, label) => /\bSTL files?\b/i.test(String(name || "") + " | " + String(label || ""));
 
 // Prices a hard part (with optional option label) from the catalog.

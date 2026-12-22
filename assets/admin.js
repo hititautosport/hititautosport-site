@@ -323,6 +323,42 @@
     setMsg($("#pf-3dmsg"), "3D model removed. Save the part to keep the change.");
   });
 
+  /* ---------- file buyers download after paying (private "part-files" bucket) ---------- */
+  function drawDl() {
+    var f = editing && editing.file_name;
+    $("#pf-dlname").innerHTML = f ? "<strong>" + esc(f) + "</strong> is loaded. Buyers get it right after they pay." : editing ? "No file yet." : "Save the part first, then open it again to add the file.";
+    $("#pf-dlfile").disabled = !editing;
+    $("#pf-dlfile").closest("label").hidden = !editing;
+    $("#pf-dlremove").hidden = !f;
+  }
+  function setDl(part, name) {
+    return sb.from("site_parts").update({ file_name: name }).eq("id", part.id).select().single().then(function (r) {
+      if (r.error) throw r.error;
+      var old = part.file_name;
+      part.file_name = name;
+      if (old && old !== name) sb.storage.from("part-files").remove([part.id + "/" + old]);
+      drawDl();
+    });
+  }
+  $("#pf-dlfile").addEventListener("change", function (e) {
+    var f = (e.target.files || [])[0], msg = $("#pf-dlmsg"), part = editing;
+    e.target.value = "";
+    if (!f || !part) return;
+    if (!/\.(stl|3mf|step|stp|zip)$/i.test(f.name)) { setMsg(msg, "Use an STL, 3MF, STEP or ZIP file.", true); return; }
+    if (f.size > 50 * 1024 * 1024) { setMsg(msg, "That file is over 50 MB. Zip it or make it smaller.", true); return; }
+    var name = f.name.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^[-.]+/, "").slice(-100) || "file.stl";
+    setMsg(msg, "Uploading…");
+    sb.storage.from("part-files").upload(part.id + "/" + name, f, { contentType: "application/octet-stream", upsert: true }).then(function (r) {
+      if (r.error) throw r.error;
+      return setDl(part, name);
+    }).then(function () { setMsg(msg, "Uploaded and saved."); }).catch(function (err) { setMsg(msg, friendly(err), true); });
+  });
+  $("#pf-dlremove").addEventListener("click", function () {
+    var msg = $("#pf-dlmsg"), part = editing;
+    if (!part) return;
+    setDl(part, "").then(function () { setMsg(msg, "File removed."); }).catch(function (err) { setMsg(msg, friendly(err), true); });
+  });
+
   function openEditor(p) {
     editing = p || null;
     photos = p ? (p.images || []).slice() : [];
@@ -353,6 +389,7 @@
     fillGuide(p ? p.guide_url || "" : "");
     $("#pf-model").value = p ? p.model_url || "" : "";
     last3D = null; setMsg($("#pf-3dmsg"), ""); draw3D();
+    setMsg($("#pf-dlmsg"), ""); drawDl();
     $("#pf-active").checked = p ? !!p.active : true;
     $("#pf-sold").checked = p ? !!p.sold_out : false;
     $("#pf-delete").hidden = !p;
@@ -462,6 +499,7 @@
     sb.from("site_parts").delete().eq("id", id).then(function (r) {
       if (r.error) { setMsg($("#pf-msg"), friendly(r.error), true); return; }
       cleanup(Array.from(new Set(imgs)));
+      if (editing.file_name) sb.storage.from("part-files").remove([id + "/" + editing.file_name]);
       toast("Part deleted");
       closeEditor();
       loadParts();
