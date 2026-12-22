@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800;900&display=swap">
 <link rel="stylesheet" href="assets/style.css?v=20261221c">
-<link rel="stylesheet" href="assets/admin.css?v=20261217a">
+<link rel="stylesheet" href="assets/admin.css?v=20261222a">
 </head>
 <body class="admin">
 <header class="ad-top">
@@ -53,6 +53,7 @@
   <div id="view-app" hidden>
     <nav class="ad-tabs" role="tablist" aria-label="Owner sections">
       <button role="tab" type="button" id="tab-parts" aria-controls="panel-parts" aria-selected="true">Parts</button>
+      <button role="tab" type="button" id="tab-smyh" aria-controls="panel-smyh" aria-selected="false">SMYH<span class="tab-n" id="sm-badge" hidden></span></button>
       <button role="tab" type="button" id="tab-builds" aria-controls="panel-builds" aria-selected="false">Builds</button>
       <button role="tab" type="button" id="tab-blog" aria-controls="panel-blog" aria-selected="false">Blog</button>
       <button role="tab" type="button" id="tab-team" aria-controls="panel-team" aria-selected="false">Team</button>
@@ -704,6 +705,92 @@
       </div>
     </section>
 
+    <!-- Show Me Your Headlights -->
+    <section role="tabpanel" id="panel-smyh" aria-labelledby="tab-smyh" hidden>
+      <div class="ad-head"><div><button class="linkish" type="button" id="sm-back" hidden>Back to SMYH</button><h1 id="sm-title">Show Me Your Headlights</h1><p class="muted" id="sm-sub">Bookings, open times, prices and everything on the headlights page.</p></div>
+        <a class="btn ghost small" href="/showmeyourheadlights" target="_blank" rel="noopener">View the page</a></div>
+      <p class="form-msg" id="sm-msg" role="status" aria-live="polite"></p>
+
+      <div class="an-kpis" id="sm-kpis">
+        <div class="an-kpi"><span>New</span><strong id="sm-k-new">–</strong></div>
+        <div class="an-kpi"><span>Coming up</span><strong id="sm-k-up">–</strong></div>
+        <div class="an-kpi"><span>Done this month</span><strong id="sm-k-money">–</strong></div>
+        <div class="an-kpi"><span>Page visits, 30 days</span><strong id="sm-k-visits">–</strong></div>
+      </div>
+      <nav class="an-menu" id="sm-menu" aria-label="Show Me Your Headlights sections">
+        <button type="button" class="an-row" data-smview="bookings"><span class="an-txt">Bookings</span><svg class="an-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="an-row" data-smview="times"><span class="an-txt">Days &amp; times</span><svg class="an-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="an-row" data-smview="packages"><span class="an-txt">Packages &amp; prices</span><svg class="an-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="an-row" data-smview="words"><span class="an-txt">Page wording</span><svg class="an-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="an-row" data-smview="gallery"><span class="an-txt">Before &amp; after photos</span><svg class="an-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </nav>
+
+      <div class="sm-view" data-sm="bookings" hidden>
+        <div class="sm-bar">
+          <div class="seg" role="group" aria-label="Which bookings">
+            <label><input type="radio" name="sm-f" value="open" checked>Open</label><label><input type="radio" name="sm-f" value="done">Done</label><label><input type="radio" name="sm-f" value="cancelled">Cancelled</label>
+          </div>
+          <button class="btn orange small" type="button" id="sm-add">Add a booking</button>
+        </div>
+        <form class="ad-card ad-form" id="sm-form" novalidate hidden>
+          <h2 id="sm-form-h">Add a booking</h2>
+          <div class="ad-grid2"><div class="field"><label for="sf-name">Name</label><input id="sf-name" maxlength="80"></div><div class="field"><label for="sf-phone">Cell</label><input id="sf-phone" type="tel" maxlength="20"></div></div>
+          <div class="ad-grid2"><div class="field"><label for="sf-date">Day</label><input id="sf-date" type="date"></div><div class="field"><label for="sf-time">Time</label><input id="sf-time" type="time"></div></div>
+          <div class="ad-grid2"><div class="field"><label for="sf-vehicle">Vehicle</label><input id="sf-vehicle" maxlength="100"></div><div class="field"><label for="sf-location">Where's the car?</label><input id="sf-location" maxlength="200"></div></div>
+          <div class="ad-grid2"><div class="field"><label for="sf-package">Package</label><select id="sf-package"></select></div><div class="field"><label for="sf-price">Price ($)</label><input id="sf-price" inputmode="decimal" maxlength="8"></div></div>
+          <label class="switch"><input type="checkbox" id="sf-fogs"><span>Fog lights too</span></label>
+          <div class="field"><label for="sf-status">Status</label><select id="sf-status"><option value="new">New</option><option value="confirmed">Confirmed</option><option value="done">Done</option><option value="cancelled">Cancelled</option></select></div>
+          <div class="field"><label for="sf-owner">My notes <span class="muted">only you see these</span></label><textarea id="sf-owner" class="sm-short" maxlength="3000"></textarea></div>
+          <div class="row-btns"><button class="btn orange" type="submit">Save booking</button><button class="btn ghost" type="button" id="sf-cancel">Close</button></div>
+          <p class="form-msg" id="sf-msg" role="status" aria-live="polite"></p>
+        </form>
+        <div class="ad-list" id="sm-list"></div>
+      </div>
+
+      <form class="sm-view ad-form" data-sm="times" id="sm-times" novalidate hidden>
+        <div class="ad-card ad-form">
+          <label class="switch"><input type="checkbox" id="st-on"><span>Taking bookings on the website</span></label>
+          <div class="field"><label for="st-closed">What the page says when that's off</label><input id="st-closed" maxlength="300"></div>
+        </div>
+        <div class="ad-card ad-form">
+          <h2>Weekly start times</h2>
+          <p class="muted">Each time is one job. When someone books it, it comes off the page. A day with no times is closed.</p>
+          <div id="st-week" class="sm-week"></div>
+        </div>
+        <div class="ad-card ad-form">
+          <h2>Days off</h2>
+          <div class="chips" id="st-blocked"></div>
+          <div class="m3d-row"><input id="st-bdate" type="date" aria-label="Day to block" class="sm-in"><button class="btn ghost small" type="button" id="st-badd">Block this day</button></div>
+          <div class="ad-grid2">
+            <div class="field"><label for="st-lead">Earliest someone can book</label><select id="st-lead"><option value="0">Same day</option><option value="1">The next day</option><option value="2">2 days out</option><option value="3">3 days out</option><option value="7">A week out</option></select></div>
+            <div class="field"><label for="st-weeks">How far ahead they can book</label><select id="st-weeks"><option value="1">1 week</option><option value="2">2 weeks</option><option value="3">3 weeks</option><option value="4">4 weeks</option><option value="6">6 weeks</option><option value="8">8 weeks</option></select></div>
+          </div>
+        </div>
+        <div class="ad-actions"><button class="btn orange" type="submit">Save days &amp; times</button><p class="form-msg" data-smst role="status" aria-live="polite"></p></div>
+      </form>
+
+      <form class="sm-view ad-form" data-sm="packages" id="sm-packs" novalidate hidden>
+        <div id="sp2-list" class="ad-list"></div>
+        <button class="btn ghost small" type="button" id="sp2-add">Add a package</button>
+        <div class="ad-card ad-form"><h2>Extras</h2><p class="muted">Leave blank to show "I'll quote that by text" instead of a price.</p>
+          <div class="ad-grid2"><div class="field"><label for="sp2-fog">Fog lights ($)</label><input id="sp2-fog" inputmode="decimal" maxlength="7"></div><div class="field"><label for="sp2-big">Big truck lights ($)</label><input id="sp2-big" inputmode="decimal" maxlength="7"></div></div></div>
+        <div class="ad-actions"><button class="btn orange" type="submit">Save packages</button><p class="form-msg" data-smst role="status" aria-live="polite"></p></div>
+      </form>
+
+      <form class="sm-view ad-form" data-sm="words" id="sm-words" novalidate hidden>
+        <div class="ad-card ad-form"><p class="muted">Clear a box and save to go back to the original wording.</p><div class="field"><label for="sw-phone">Phone number for texts</label><input id="sw-phone" type="tel" maxlength="20"></div></div>
+        <div id="sw-list" class="ad-list"></div>
+        <div class="ad-actions"><button class="btn orange" type="submit">Save wording</button><p class="form-msg" data-smst role="status" aria-live="polite"></p></div>
+      </form>
+
+      <form class="sm-view ad-form" data-sm="gallery" id="sm-gal" novalidate hidden>
+        <p class="muted">Each pair makes one slider. Wide photos taken from the same spot look best. With no pairs, that section hides.</p>
+        <div id="sg-list" class="ad-list"></div>
+        <button class="btn ghost small" type="button" id="sg-add">Add a pair</button>
+        <div class="ad-actions"><button class="btn orange" type="submit">Save photos</button><p class="form-msg" data-smst role="status" aria-live="polite"></p></div>
+      </form>
+    </section>
+
     <section role="tabpanel" id="panel-links" aria-labelledby="tab-links" hidden>
       <div class="ad-head"><div><h1>Orders &amp; links</h1><p class="muted">Where everything else lives.</p></div></div>
       <div class="ad-card ad-links">
@@ -725,6 +812,8 @@
 <script src="assets/admin-content.js?v=20261215d"></script>
 <script src="assets/admin-analytics.js?v=20261215c"></script>
 <script src="assets/admin-f2e.js?v=20261217a"></script>
+<script src="assets/smyh-data.js?v=1"></script>
+<script src="assets/admin-smyh.js?v=1"></script>
 <script src="assets/admin-refresh.js?v=20261217a"></script>
 <script src="assets/admin-blog.js?v=2"></script>
 <script src="assets/admin-discounts.js?v=20261215c"></script>

@@ -14,6 +14,7 @@ What it costs to run:
 Sign in with your Hit It HQ login (hititautosport@gmail.com). From your phone or computer you can edit:
 - **Parts:** hard parts with name, description, price, sale price, shipping, photos, versions (like 13" single / 14" dual caliper, each with its own price and shipping), sold out, order, categories, fits list, what's in the box and an install guide link.
 - **Part categories:** add, rename, reorder, hide or delete the category tiles that open the Hard Parts page, each with an optional photo.
+- **SMYH:** Show Me Your Headlights. Bookings (confirm, text, edit, done, cancel), open days and times, days off, packages and prices, page wording and before/after photos. Bookings come in through the `smyh-book` edge function (source in `supabase/smyh-book.edge-function.ts`) and need `supabase/2026-12-smyh-bookings.sql` run once.
 - **Builds:** add, edit, hide, reorder or delete cars. Name, description, spec sheet and photos. New builds get their own page and show in the menu.
 - **Team:** people on the Team page with role, bio, wins and a photo.
 - **Pages:** turn any page off or on, and edit the home page headline, About Us, the CAD page (intro, rate, services, photos) and the Coyote guides.
