@@ -130,9 +130,17 @@
     if (b.on && b.text) html = "<span>" + esc(b.text) + "</span>" + (b.link ? ' <a href="' + esc(b.link) + '">Learn more</a>' : "");
     else if (sale && sale.banner) html = "<span>" + esc(H.saleLine(sale)) + "</span>" +
       ' <a href="' + (sale.appliesTo === "merch" ? "merch-tent.html" : "hard-parts.html") + '">Shop now</a>';
+    var key = b.on && b.text ? b.text : sale ? H.saleLine(sale) : "", closed = "";
+    try { closed = localStorage.getItem("hia_banner_closed") || ""; } catch (e) {}
+    if (html && closed === key) html = ""; // closed by this visitor; a new message shows again
     if (html && main) {
       if (!bar) { bar = document.createElement("div"); bar.className = "site-banner"; bar.setAttribute("role", "status"); main.insertBefore(bar, main.firstChild); }
-      bar.innerHTML = html;
+      bar.classList.toggle("is-sale", !(b.on && b.text));
+      bar.innerHTML = html + '<button type="button" class="sb-x" aria-label="Close this message">×</button>';
+      $(".sb-x", bar).onclick = function () {
+        try { localStorage.setItem("hia_banner_closed", key); } catch (e) {}
+        bar.remove();
+      };
     } else if (bar) { bar.remove(); }
   }
   function gate() {

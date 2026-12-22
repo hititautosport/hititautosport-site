@@ -256,6 +256,9 @@ export function linePercent(kind, sale, code, codeOk = true) {
 }
 export const discounted = (unitCents, percent) => (percent > 0 ? Math.round(unitCents * (100 - percent) / 100) : unitCents);
 
+// A part (or version) with "STL file" in its name is a download we email, not something we ship.
+export const isDigital = (name, label) => /\bSTL files?\b/i.test(String(name || "") + " | " + String(label || ""));
+
 // Prices a hard part (with optional option label) from the catalog.
 export function pricePart(catalog, id, optionLabel) {
   const part = (catalog.parts || []).find((p) => p.id === id);
@@ -269,7 +272,8 @@ export function pricePart(catalog, id, optionLabel) {
     label = part.options.length > 1 || optionLabel ? opt.label : "";
   }
   if (typeof price !== "number" || !(price > 0)) return null;
-  return { part, unit: cents(price), label, shipping: cents(ship) };
+  const digital = isDigital(part.name, label);
+  return { part, unit: cents(price), label, digital, shipping: digital ? 0 : cents(ship) };
 }
 
 // Builds a Printify order body from a paid Stripe Checkout session + its line items.

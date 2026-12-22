@@ -26,6 +26,7 @@ export async function onRequestPost(context) {
   const lineItems = [];
   let hasMerch = false;
   let partShipping = 0;
+  let hasFiles = false, hasPhysical = false; // STL files are emailed, everything else ships
   const productCache = new Map();
 
   for (const it of items) {
@@ -43,6 +44,7 @@ export async function onRequestPost(context) {
       const v = (p.variants || []).find((x) => x.id === Number(it.variantId) && x.is_enabled && x.is_available !== false);
       if (!v) return json({ error: `${p.title} in that size or color sold out. Pick another and try again.` }, 409);
       hasMerch = true;
+      hasPhysical = true;
       const img = imageForVariant(p, v.id);
       lineItems.push({
         quantity: qty,
@@ -63,6 +65,7 @@ export async function onRequestPost(context) {
       const priced = pricePart(catalog, it.id, it.option || "");
       if (!priced) return json({ error: "One of the hard parts in your cart changed. Remove it and add it again." }, 409);
       partShipping += priced.shipping * qty;
+      if (priced.digital) hasFiles = true; else hasPhysical = true;
       const img = priced.part.image ? new URL(priced.part.image, site + "/").toString() : null;
       lineItems.push({
         quantity: qty,
@@ -72,7 +75,7 @@ export async function onRequestPost(context) {
           product_data: {
             name: priced.part.name + (priced.label ? ` (${priced.label})` : ""),
             ...(img && img.startsWith("https://") ? { images: [img] } : {}),
-            metadata: { kind: "part", part_id: priced.part.id, option: priced.label || "" }
+            metadata: { kind: "part", part_id: priced.part.id, option: priced.label || "", ...(priced.digital ? { delivery: "email_file" } : {}) }
           }
         }
       });
@@ -111,19 +114,22 @@ export async function onRequestPost(context) {
   const params = {
     mode: "payment",
     line_items: lineItems,
-    shipping_address_collection: { allowed_countries: ["US"] },
     phone_number_collection: { enabled: true },
-    shipping_options: [{
-      shipping_rate_data: {
-        type: "fixed_amount",
-        display_name: shipping ? "Standard shipping" : freeShip ? `Free shipping (${code.code})` : "Free shipping",
-        fixed_amount: { amount: shipping, currency: "usd" }
-      }
-    }],
+    ...(hasPhysical ? {
+      shipping_address_collection: { allowed_countries: ["US"] },
+      shipping_options: [{
+        shipping_rate_data: {
+          type: "fixed_amount",
+          display_name: shipping ? "Standard shipping" : freeShip ? `Free shipping (${code.code})` : "Free shipping",
+          fixed_amount: { amount: shipping, currency: "usd" }
+        }
+      }]
+    } : {}),
+    ...(hasFiles ? { custom_text: { submit: { message: "We'll email your STL file to the email address you enter here." } } } : {}),
     billing_address_collection: "auto",
-    success_url: `${site}/order-complete.html?session_id={CHECKOUT_SESSION_ID}`,
+    success_url: `${site}/order-complete.html?session_id={CHECKOUT_SESSION_ID}${hasFiles ? "&files=1" : ""}`,
     cancel_url: `${site}/merch-tent.html#cart`,
-    metadata: { source: "hititautosport.com", has_merch: String(hasMerch), has_parts: String(partShipping > 0 || lineItems.some((l) => l.price_data.product_data.metadata.kind === "part")),
+    metadata: { source: "hititautosport.com", has_files: String(hasFiles), has_merch: String(hasMerch), has_parts: String(partShipping > 0 || lineItems.some((l) => l.price_data.product_data.metadata.kind === "part")),
       discount_code: code && codeOk ? code.code : "", sale: sale ? `${sale.label} ${sale.percent}%` : "", discount_saved: (saved / 100).toFixed(2) }
   };
   if (env.STRIPE_AUTOMATIC_TAX === "true") params.automatic_tax = { enabled: true };
