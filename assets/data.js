@@ -85,7 +85,7 @@ window.HIA = {
       date: "2026-12-22",
       summary: "How width and offset move a wheel, why camber plates and camber bolts aren't the same at the strut, how to measure your car, and a free 3D fitment calculator for any car.",
       tags: ["Wheels", "Tires", "Camber", "Mustang", "Calculator"],
-      image: "images/blog/wheel-fitment-hero.jpg"
+      image: "images/blog/wheel-fitment-card.jpg"
     },
     {
       slug: "fleet-mechanic-toolbox",
