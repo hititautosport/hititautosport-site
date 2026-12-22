@@ -61,6 +61,7 @@ a{color:inherit}
 .strip{background:linear-gradient(180deg,#1f1414,#120b0b);color:#e9dccb;font-size:14px}
 .strip .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;height:40px}
 .strip a{text-decoration:none;opacity:.85}.strip a:hover{opacity:1}
+.strip .mob2{display:none}
 .strip .ph{font-weight:600;letter-spacing:.02em;color:#fff}
 
 /* hero */
@@ -263,7 +264,7 @@ footer a{color:#f4e8d8}
   .panel{padding:22px 16px;box-shadow:5px 5px 0 #1c1414}
   .rides{grid-template-columns:repeat(2,1fr)}
   .slots{grid-template-columns:repeat(3,1fr)}
-  .strip .loc{display:none}
+  .strip .loc,.strip .mob{display:none}.strip .mob2{display:inline}.strip span,.strip a{white-space:nowrap}.strip{font-size:13px}
   .float{display:flex;position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;gap:10px;
     transform:translateY(calc(100% + 40px));opacity:0;visibility:hidden;transition:transform .25s ease,opacity .2s,visibility 0s .25s}
   .float.on{transform:none;opacity:1;visibility:visible;transition:transform .25s ease,opacity .2s,visibility 0s}
@@ -277,7 +278,7 @@ footer a{color:#f4e8d8}
 
 <div class="strip">
   <div class="wrap">
-    <span>Mobile headlight restoration &middot; <b data-t="place">Triad, NC</b></span>
+    <span><span class="mob">Mobile headlight</span><span class="mob2">Headlight</span> restoration &middot; <b data-t="place">Triad, NC</b></span>
     <span class="loc" data-t="areas">Greensboro &middot; High Point &middot; Lexington &middot; Thomasville</span>
     <a class="ph sms-link" href="sms:+17043261245"><span data-phone>(704) 326-1245</span></a>
   </div>
