@@ -2,13 +2,13 @@
 import * as THREE from './vendor/three/three.module.min.js';
 import { OrbitControls } from './vendor/three/OrbitControls.js';
 import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
-import { REARS, LEVERS, BORES, START, EASY, solve, bores, allRears, rearOf, grade } from './handbrake-math.js';
+import { REARS, LEVERS, BORES, START, EASY, solve, bores, allRears, rearOf, grade } from './handbrake-math.js?v=20261223a';
 
 const root = document.getElementById('handbrake'), $ = id => document.getElementById(id), cp = o => JSON.parse(JSON.stringify(o)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const LIM = { ratio: [2, 20], stroke: [.3, 2], W: [1200, 7000], fs: [30, 75], h: [10, 40], L: [70, 160], grip: [.2, 1.8], mu: [.2, .7], rotor: [8, 16], pad: [20, 90], tw: [145, 355], ta: [20, 80], dia: [13, 24] };
 function clean(o) {
   const s = cp(START); if (!o) return s;
-  if (REARS.some(r => r.id === o.rear)) s.rear = o.rear; if (LEVERS.some(l => l.id === o.lever)) s.lever = o.lever;
+  if (REARS.some(r => r.id === o.rear)) s.rear = o.rear; const lv = LEVERS.find(l => l.id === o.lever); if (lv) { s.lever = lv.id; s.ratio = lv.ratio; }
   if (BORES.some(b => b[1] === +o.bore)) s.bore = +o.bore;
   for (const k in LIM) { const v = parseFloat(o[k]); if (isFinite(v)) s[k] = clamp(v, ...LIM[k]); }
   if (o.pistons) { const p = String(o.pistons).split(/[,;\s]+/).map(Number).filter(v => v >= 10 && v <= 80); if (p.length && p.length < 5) s.pistons = p; }
@@ -35,13 +35,13 @@ function form() {
    ${num('mu', 'Pad grip')}${chips('mu', [[.38, 'Street'], [.4, 'Sport'], [.48, 'Track']])}</div></section>
   <section class="card" style="--top:var(--steel-line)"><details id="more"${ui.more ? ' open' : ''}><summary>Car and tires</summary><div class="f">${num('W', 'Weight with driver (lb)')}${num('fs', 'Front weight (%)')}
    <div class="full"><span class="lb">Rear tire</span><div class="tire" style="grid-template-columns:1fr auto 1fr auto 1fr"><input type="text" inputmode="numeric" data-n="tw" value="${S.tw}" aria-label="Tire width">/<input type="text" inputmode="numeric" data-n="ta" value="${S.ta}" aria-label="Aspect ratio">R<input type="text" inputmode="numeric" data-n="dia" value="${S.dia}" aria-label="Wheel diameter"></div></div>
-   ${num('grip', 'Tire grip (g)')}${chips('grip', [[.6, 'Wet'], [1, 'Street'], [1.2, '200tw']])}${num('h', 'CG height (in)')}${num('L', 'Wheelbase (in)')}${num('stroke', 'Master stroke (in)')}</div></details></section>`;
+   ${num('grip', 'Tire grip (g)')}${chips('grip', [[.6, 'Wet'], [.7, 'Worn'], [.8, 'Cheap'], [1, 'Good street'], [1.2, '200tw']])}<p class="note full">Grip numbers are estimates, not test results for your tire. Old, cold or aired-up tires have less.</p>${num('h', 'CG height (in)')}${num('L', 'Wheelbase (in)')}${num('stroke', 'Master stroke (in)')}</div></details></section>`;
 }
 function results() {
   Q = solve(S); const g = grade(Math.round(Q.pull)), lb = Math.round(Q.pull) + ' lb', B = bores(S);
   $('hud').innerHTML = `<div style="--c:${COL[g]}"><small>Pull to lock the rears</small><b>${lb}</b></div><div style="--c:#f47a33"><small>Line pressure</small><b>${Math.round(Q.psi / 5) * 5} psi</b></div>`;
   const head = { light: 'Locks easy, maybe too easy', good: 'Good one-hand pull', heavy: 'Heavy pull', bad: 'Too much for one hand' }[g];
-  const t = [`It takes <b>${lb}</b> at the grip to lock both rears with a ${BORES.find(b => b[1] === S.bore)[0]} master. A comfortable one-hand pull is about ${EASY[0]} to ${EASY[1]} lb.`];
+  const t = [`It takes <b>${lb}</b> at the grip to lock both rears with a ${BORES.find(b => b[1] === S.bore)[0]} master. We aim for ${EASY[0]} to ${EASY[1]} lb, which is our own rule of thumb.`, `This uses ${S.grip} g of tire grip, which is an estimate. Change it under Car and tires.`];
   const best = B.filter(b => b.fits && grade(Math.round(b.pull)) === 'good');
   if (g !== 'good') t.push(best.length ? `<b>Try a ${best.map(b => b.n).join(' or ')} master.</b> ${g === 'light' ? 'The lever will feel firmer and move less.' : 'It takes less pull, and the lever moves more.'}` : g === 'light' ? 'Every common bore is light here. A lower-ratio lever would give you more feel.' : 'No common bore gets this into the easy range. More piston area, a bigger rotor, grippier pads or a longer lever would.');
   if (Q.stroke > S.stroke * .8) t.push(`<b>It may run out of stroke.</b> It needs about ${Q.stroke.toFixed(2)}" of the master\u2019s ${S.stroke}". Go up a bore size.`);
@@ -154,7 +154,7 @@ root.addEventListener('click', e => {
   else if (D.view) { ui.view = D.view; marks(); v3 && (v3.look(), v3.goView()); }
   else if (D.tg) { if (D.tg === 'look') { ui.look = ui.look === 'part' ? 'real' : 'part'; v3 && v3.look(); } else { ui.wheel = !ui.wheel; v3 && v3.build(); } marks(); }
   else if (D.act === 'reset') { S = cp(START); ui.pull = 0; stopYank(); form(); update(); }
-  else if (D.act === 'share') { const q = new URLSearchParams(); for (const k in S) if (S[k] != null && (k === 'rear' || String(S[k]) !== String(START[k]))) q.set(k, S[k]); const u = location.origin + location.pathname + '#' + q, m = $('shmsg'); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { m.textContent = 'Link copied.'; }, () => { m.textContent = u; }); }
+  else if (D.act === 'share') { const q = new URLSearchParams(); for (const k in S) if (S[k] != null && (k === 'rear' || k === 'grip' || String(S[k]) !== String(START[k]))) q.set(k, S[k]); const u = location.origin + location.pathname + '#' + q, m = $('shmsg'); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { m.textContent = 'Link copied.'; }, () => { m.textContent = u; }); }
 });
 root.addEventListener('toggle', e => { if (e.target.id === 'more') ui.more = e.target.open; }, true);
 root.addEventListener('change', e => {

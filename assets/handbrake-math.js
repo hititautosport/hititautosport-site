@@ -20,12 +20,14 @@ export const REARS = [
 export const LEVERS = [
   { id: 'wil', name: 'Wilwood 340-14768 / 14769 · 11:1', ratio: 11 },
   { id: 'sikky', name: 'Sikky pull-back · 9:1', ratio: 9 },
+  { id: 'ex6', name: 'Short lever example · 6:1 (measure yours)', ratio: 6 },
   { id: 'custom', name: 'Other: enter the ratio', ratio: 8 }
 ];
 export const BORES = [['5/8"', .625], ['.70"', .7], ['3/4"', .75], ['13/16"', .8125], ['7/8"', .875], ['1"', 1]];
-export const START = { rear: 's550r', lever: 'wil', ratio: 11, bore: .75, stroke: 1.25, W: 3200, fs: 56.5, h: 20, L: 101.3, tw: 265, ta: 35, dia: 18, grip: 1, mu: .4, pistons: null, pad: null, rotor: null };
-// Easy one-hand range we grade against, in lb at the grip
-export const EASY = [25, 60];
+export const START = { rear: 's550r', lever: 'wil', ratio: 11, bore: .75, stroke: 1.25, W: 3200, fs: 56.5, h: 20, L: 101.3, tw: 265, ta: 35, dia: 18, grip: .8, mu: .4, pistons: null, pad: null, rotor: null };
+// Good one-hand range we grade against, in lb at the grip. Our own rule of thumb, no published target exists.
+// Over HARD is too much to repeat: the best seated one-arm pull in a strength study was about 90 lb (400 N, PubMed 15028193).
+export const EASY = [20, 40], HARD = 60;
 export const clampArea = p => p.reduce((s, d) => s + Math.PI / 4 * d * d, 0) / 645.16;   // one side of one caliper, in²
 export const rearOf = s => { const r = REARS.find(x => x.id === s.rear) || REARS[0]; return r.id === 'custom' ? { ...r, pistons: s.pistons || r.pistons, pad: s.pad || r.pad, rotor: s.rotor || r.rotor } : r; };
 export const tireR = s => (s.dia * 25.4 + 2 * s.tw * s.ta / 100) / 2 / 25.4;
@@ -40,6 +42,6 @@ export function solve(s, over) {
   const vol = 2 * A * (.02 + .012 * psi / 1000), stroke = vol / bA;
   return { r, Rt, A, re, N, F, clamp, psi, pull, stroke, handle: stroke * s.ratio };
 }
-export const grade = lb => lb < EASY[0] ? 'light' : lb <= EASY[1] ? 'good' : lb <= 90 ? 'heavy' : 'bad';
+export const grade = lb => lb < EASY[0] ? 'light' : lb <= EASY[1] ? 'good' : lb <= HARD ? 'heavy' : 'bad';
 export const bores = s => BORES.map(([n, b]) => { const q = solve({ ...s, bore: b }); return { n, b, pull: q.pull, stroke: q.stroke, handle: q.handle, fits: q.stroke <= s.stroke * .8 }; });
 export const allRears = s => REARS.filter(r => r.id !== 'custom').map(r => { const q = solve(s, r); return { r, lb: q.pull, psi: q.psi }; });
