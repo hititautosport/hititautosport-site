@@ -80,6 +80,14 @@ window.HIA = {
 
   blog: [
     {
+      slug: "hydraulic-handbrake-setup",
+      title: "How Hard Do You Pull? Picking a Hydraulic Handbrake Setup That Locks",
+      date: "2026-12-23",
+      summary: "How many pounds it takes to lock the rears with a hydraulic handbrake, and how lever ratio, master cylinder, calipers and tires change it. Plus inline vs. standalone plumbing and a free calculator.",
+      tags: ["Brakes", "Drift", "Handbrake", "Mustang", "Calculator"],
+      image: "images/blog/handbrake-card.jpg"
+    },
+    {
       slug: "wheel-fitment-offset-camber",
       title: "Will Those Wheels Fit? Offset, Camber and Strut Clearance",
       date: "2026-12-22",
