@@ -134,7 +134,7 @@
     try { closed = localStorage.getItem("hia_banner_closed") || ""; } catch (e) {}
     if (html && closed === key) html = ""; // closed by this visitor; a new message shows again
     if (html && main) {
-      if (!bar) { bar = document.createElement("div"); bar.className = "site-banner"; bar.setAttribute("role", "status"); main.insertBefore(bar, main.firstChild); }
+      if (!bar) { bar = document.createElement("div"); bar.className = "site-banner"; bar.setAttribute("role", "status"); var top = $(".hx-top") || main; top.insertBefore(bar, top.firstChild); }
       bar.classList.toggle("is-sale", !(b.on && b.text));
       bar.innerHTML = html + '<button type="button" class="sb-x" aria-label="Close this message">×</button>';
       $(".sb-x", bar).onclick = function () {
@@ -349,8 +349,44 @@
   function renderHome() {
     var h = C("home") || {};
     setText("#hero-tagline", h.tagline);
-    setText("#hero-headline", h.headline);
     setText("#hero-lede", h.lede);
+    heroHeadline(h.headline);
+  }
+  // Headline from /admin: the last two short sentences go on the big line that tucks behind the car.
+  // Anything too wide for the photo is shrunk to fit.
+  function heroHeadline(text) {
+    var el = $("#hero-headline"), hx = $(".hx");
+    if (!el || !hx) return;
+    if (text && text !== el.textContent.replace(/\s+/g, " ").trim()) {
+      var s = (text.match(/[^.!?]+[.!?]*\s*/g) || [text]).map(function (t) { return t.trim(); }).filter(Boolean);
+      if (s.length === 1) { var w = s[0].split(/\s+/), n = Math.ceil(w.length / 2); s = w.length > 1 ? [w.slice(0, n).join(" "), w.slice(n).join(" ")] : w; }
+      var last = s.splice(s.length > 2 ? -2 : -1).join(" ");
+      el.innerHTML = (s.length ? '<span class="l1">' + s.map(function (t) { return "<span>" + esc(t) + "</span>"; }).join(" ") + "</span> " : "") + '<span class="l2">' + esc(last) + "</span>";
+    }
+    function fit() {
+      var room = hx.clientWidth - 2 * el.offsetLeft;
+      el.querySelectorAll(".l1, .l2").forEach(function (l) {
+        l.style.fontSize = ""; l.style.width = "max-content";
+        var need = l.offsetWidth;
+        if (need > room) l.style.fontSize = (parseFloat(getComputedStyle(l).fontSize) * room / need / hx.clientWidth * 100) + "cqw";
+      });
+    }
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    if (hx.dataset.on) return;
+    hx.dataset.on = "1";
+    window.addEventListener("resize", fit);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var busy = false;
+    window.addEventListener("scroll", function () { // headline sinks behind the car a little
+      if (busy) return;
+      busy = true;
+      requestAnimationFrame(function () {
+        busy = false;
+        var y = Math.max(0, -hx.getBoundingClientRect().top);
+        el.style.transform = "translate3d(0," + Math.min(y * .22, hx.offsetHeight * .16) + "px,0)";
+      });
+    }, { passive: true });
   }
   function renderAbout() {
     var a = C("about") || {}, el = $("#about-body");

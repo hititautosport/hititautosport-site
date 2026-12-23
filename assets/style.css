@@ -496,13 +496,13 @@ body.cart-open { overflow: hidden; }
 .sb-x:focus-visible { outline: 2px solid var(--on-orange); outline-offset: -2px; }
 /* phones: one slim line. The whole bar taps through to the link; the × closes it. */
 @media (max-width: 720px) {
-  .main-inner > .site-banner { position: relative; flex-wrap: nowrap; gap: 8px; padding: 0 0 0 12px; min-height: 44px; margin-bottom: 14px; font-size: .875rem; line-height: 1.25; }
-  .main-inner > .site-banner > span { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .main-inner > .site-banner.is-sale > span { white-space: normal; padding: 6px 0; }
-  .main-inner > .site-banner > a { flex: none; font-size: 0; text-decoration: none; }
-  .main-inner > .site-banner > a::before { content: "→"; font-size: 1.15rem; }
-  .main-inner > .site-banner > a::after { content: ""; position: absolute; inset: 0; }
-  .main-inner > .site-banner > .sb-x { position: relative; z-index: 1; width: 44px; height: 44px; margin-left: 0; }
+  :is(.main-inner, .hx-top) > .site-banner { position: relative; flex-wrap: nowrap; gap: 8px; padding: 0 0 0 12px; min-height: 44px; margin-bottom: 14px; font-size: .875rem; line-height: 1.25; }
+  :is(.main-inner, .hx-top) > .site-banner > span { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :is(.main-inner, .hx-top) > .site-banner.is-sale > span { white-space: normal; padding: 6px 0; }
+  :is(.main-inner, .hx-top) > .site-banner > a { flex: none; font-size: 0; text-decoration: none; }
+  :is(.main-inner, .hx-top) > .site-banner > a::before { content: "→"; font-size: 1.15rem; }
+  :is(.main-inner, .hx-top) > .site-banner > a::after { content: ""; position: absolute; inset: 0; }
+  :is(.main-inner, .hx-top) > .site-banner > .sb-x { position: relative; z-index: 1; width: 44px; height: 44px; margin-left: 0; }
 }
 .tag.dark { background: var(--ink); color: var(--plate); }
 .part.sold .photo img { filter: grayscale(1); opacity: .7; }
