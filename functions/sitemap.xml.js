@@ -1,6 +1,7 @@
 // GET /sitemap.xml — the fixed pages from sitemap.xml plus every hard part and part category,
 // built from the parts list so new parts get listed for Google automatically.
 import { loadCatalog } from "../server/shop.js";
+import { activeBuilds, buildHref } from "../server/pages-html.js";
 
 const SITE = "https://hititautosport.com";
 const xmlEsc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -14,6 +15,8 @@ export async function onRequestGet(context) {
     const cats = ((d.content && d.content.partCategories) || []).filter((c) => c && c.id && c.active !== false);
     const urls = cats.map((c) => SITE + "/hard-parts?cat=" + encodeURIComponent(c.id))
       .concat((d.parts || []).map((p) => SITE + "/part?id=" + encodeURIComponent(p.id)));
+    // builds added in /admin (the first three are already in sitemap.xml)
+    if (d.settings.pages.builds !== false) activeBuilds(d.content && d.content.builds).forEach((b) => { const h = buildHref(b.slug); if (h.startsWith("/build?")) urls.push(SITE + h); });
     const extra = urls.map((u) => "  <url><loc>" + xmlEsc(u) + "</loc></url>").join("\n");
     if (extra) xml = xml.replace("</urlset>", extra + "\n</urlset>");
     // leave out blog posts switched off in /admin > Blog

@@ -3,8 +3,10 @@
 // - An edited title, summary or body replaces the original, so link previews and Google see the edit.
 // Add ?raw=1 to get the original file (the portal uses this for "Restore original").
 // /policies: the text saved in /admin > Business > Policies replaces the built-in copy.
+// The blog list and the build pages get their posts, specs and photos written in (server/pages-html.js).
 // Every other top-level page passes straight through.
 import { supa } from "../server/shop.js";
+import { DRAWN, drawnPage } from "../server/pages-html.js";
 
 const SITE = "https://hititautosport.com";
 
@@ -105,6 +107,7 @@ export async function onRequestGet(context) {
   const page = String(context.params.page || "").replace(/\.html$/, "");
   const url = new URL(context.request.url);
   if (page === "policies" && !url.searchParams.has("raw")) return policies(context);
+  if (DRAWN.includes(page)) return drawnPage(context, page);
   const m = /^blog-([a-z0-9-]+)$/.exec(page);
   if (!m || url.searchParams.has("raw")) return context.next();
 

@@ -452,6 +452,7 @@
     var list = builds();
     var i = list.findIndex(function (x) { return x.slug === slug; });
     var b = list[i];
+    if (!b && !H.liveFresh) return; // newer builds are only in the live copy, so wait for it before saying "not found"
     if (!b) {
       setText("#build-name", "Build not found");
       var l = $("#build-lede"); if (l) l.textContent = "This build isn't posted right now.";
@@ -605,7 +606,7 @@
 
   document.addEventListener("hia:live", function (e) {
     if (pageOn(thisKey) !== startedOn) { location.reload(); return; }
-    if (e.detail && e.detail.changed === false) { applyLive(); return; }
+    if (e.detail && e.detail.changed === false) { applyLive(); if (startedOn && page === "build:") renderPage(); return; }
     syncBusiness();
     renderSide();
     applyLive();
