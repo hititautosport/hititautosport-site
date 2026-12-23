@@ -521,7 +521,8 @@
   function renderParts() {
     var el = $("#parts");
     if (!el) return;
-    el.innerHTML = '<div class="sk-list" aria-hidden="true">' + [0,1,2].map(function () { return '<div class="part sk-part"><div class="sk sk-img"></div><div class="sk-lines"><div class="sk sk-h"></div><div class="sk sk-l"></div><div class="sk sk-l short"></div></div><div class="sk sk-btn"></div></div>'; }).join('') + '</div><span class="sr-only">Loading parts</span>';
+    // The live site already wrote the parts in (functions/hard-parts.js), so keep them up instead of a loading screen
+    if (!el.hasAttribute("data-ready")) el.innerHTML = '<div class="sk-list" aria-hidden="true">' + [0,1,2].map(function () { return '<div class="part sk-part"><div class="sk sk-img"></div><div class="sk-lines"><div class="sk sk-h"></div><div class="sk sk-l"></div><div class="sk sk-l short"></div></div><div class="sk sk-btn"></div></div>'; }).join('') + '</div><span class="sr-only">Loading parts</span>';
     H.liveReady.then(function (d) {
       partsList = (d && d.parts) || [];
       el.innerHTML = "";
