@@ -290,7 +290,7 @@ function fixCfg(c){c.mods=Object.assign({},c.mods||{},{bal:false});c.tgt=migTgt(
   const os=ls.get('fl5.saves');if(Array.isArray(os)&&!ls.get('sar.saves'))ls.set('sar.saves',os.filter(s=>s&&s.name&&s.S).map(s=>({name:s.name,S:Object.assign({},D,s.S)})))}
  S=Object.assign(cp(D),FACT(),car||{});if(!LOCS[S.loc])S.loc='f4';if(!USES[S.use])S.use='drift';
 })();
-const UI=Object.assign({tab:'setup',step:0,mview:'steps',travel:0,zoom:'close',open:{locks:1}},ls.get('sar.ui')||{});UI.travel=0;UI.open=UI.open||{locks:1};
+const UI=Object.assign({tab:'report',step:0,mview:'steps',travel:0,zoom:'close',open:{locks:1}},ls.get('sar.ui')||{});UI.travel=0;UI.open=UI.open||{locks:1};
 const op=id=>`data-d="${id}" ${UI.open[id]?'open':''}`;
 // 3D view (assets/rear-3d.js, hand-written, not from build.py): on unless the visitor picked the side view or WebGL is missing
 const v3d=()=>UI.v3d!=='2d'&&window.HIA3D!==false;

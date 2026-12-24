@@ -1,0 +1,15 @@
+/* First-open example and the pulsing Setup tab (assets/rear-start.js). Hand-written, not from build.py. */
+.r3d-host:empty{height:clamp(360px,62vh,560px);background:radial-gradient(120% 90% at 50% 8%,#34434e,#10151a)}
+@media(max-width:639px){.r3d-host:empty{height:calc(clamp(320px,54vh,500px) + 112px)}}
+.exnote{border-left:4px solid #f36615;background:linear-gradient(180deg,#31404a,#242f36);padding:9px 12px;font-size:14px;line-height:1.35;color:#ced4d9}
+.exnote b{display:block;font-size:16px;color:#fff}
+.rear-example .sumbar{display:none}
+.rear-example .nav,.rear-example .nav .in{overflow:visible}
+.rear-example .nav [data-tab=setup]{color:#1a0d04;background:linear-gradient(180deg,#f8a676,#f36615 55%,#c8500b);animation:start-pulse 1.8s ease-in-out infinite}
+.rear-example .nav [data-tab=setup]::after{content:"Start Here";position:absolute;left:50%;bottom:calc(100% + 11px);transform:translateX(-50%);padding:7px 12px;white-space:nowrap;font:700 15px/1.1 Barlow,sans-serif;color:#1a0d04;background:linear-gradient(180deg,#f8a676,#f36615);box-shadow:0 4px 14px #000a;z-index:2;animation:start-bob 1.8s ease-in-out infinite}
+.rear-example .nav [data-tab=setup]::before{content:"";position:absolute;left:50%;top:auto;right:auto;bottom:calc(100% + 3px);width:0;height:0;margin-left:-8px;border:8px solid transparent;border-top-color:#f36615;border-bottom:0;background:none;z-index:2;animation:start-bob2 1.8s ease-in-out infinite}
+@keyframes start-pulse{0%,100%{box-shadow:0 0 0 0 #f3661500,inset 0 0 0 0 #fff0;filter:brightness(.88)}50%{box-shadow:0 0 20px 5px #f36615b0,inset 0 0 0 1px #ffffff55;filter:brightness(1.12)}}
+@keyframes start-bob{50%{transform:translate(-50%,-4px)}}
+@keyframes start-bob2{50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.rear-example .nav [data-tab=setup],.rear-example .nav [data-tab=setup]::before,.rear-example .nav [data-tab=setup]::after{animation:none}}
+@media(max-width:620px){.rear-example .nav [data-tab=setup]::after{margin-left:14px}}
