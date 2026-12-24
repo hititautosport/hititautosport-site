@@ -20,6 +20,11 @@
     s550r: "S550 13\" (45mm)", explorer20: "20+ Explorer EPB 41mm (12.6\")", explorer20hd: "20+ Explorer ST/PIU EPB 45mm (13.78\")",
     wil_cpb: "Wilwood CPB 12.88\"", baer6p_r13: "Baer Pro+ rear 6P 13\"", baer6s_r14: "Baer Extreme+ rear 6S 14\"", custom: "Custom rear"
   };
+  var HREAR = Object.assign({}, REAR, { d154_112: "Wilwood D154 dual 1.12\"", d154_162: "Wilwood D154 dual 1.62\"", d154_250: "Wilwood D154 single 2.50\"" });
+  var LEVER = { wil: "Wilwood, 11:1", sikky: "Sikky, 9:1", ex6: "Short lever, 6:1", custom: "Other ratio" };
+  var HBORE = { "0.625": "5/8\"", "0.7": ".70\"", "0.75": "3/4\"", "0.8125": "13/16\"", "0.875": "7/8\"", "1": "1\"" };
+  var SUSP = { mcp: "MacPherson strut", slat: "SLA, tall knuckle", slas: "SLA, short knuckle", sol: "Solid axle" };
+  var CALCS = [["brake", "Brake"], ["rear_calc", "Suspension"], ["handbrake", "Handbrake"], ["wheel_fit", "Wheel fitment"]];
   var LAYOUT = { f4: "Factory 4-link", ph: "5-link", p3: "3-link + panhard", wa: "Wishbone, point on axle", ta: "Torque arm + panhard", wc: "Wishbone, point on chassis" };
   var USE = { drift: "Drift", auto: "Autocross", road: "Road course", drag: "Drag" };
   var TAB = { setup: "Setup", measure: "Measure", tune: "Tune", report: "Report", settings: "Settings" };
@@ -142,6 +147,7 @@
           return [FRONT[r.front] || r.front, REAR[r.rear] || r.rear, nf(r.people), nf(r.runs), r.bias == null ? "–" : r.bias + "%", r.pedal == null ? "–" : r.pedal + " lb"];
         }));
         loadRear(n);
+        loadTools(n);
         bars($("#an-assist"), c.assist || [], function (r) { return ASSIST[r.assist] || r.assist; }, function (r) { return r.people; });
         bars($("#an-bores"), c.bores || [], function (r) { return bore(r.bore); }, function (r) { return r.people; });
         table($("#an-recent"), ["When", "Front", "Rear", "Setup", "Bias", "Pedal", "Page"], (c.recent || []).map(function (r) {
@@ -182,9 +188,41 @@
       });
     }
 
+    // Handbrake and wheel fitment calculators, plus the side-by-side table
+    function loadTools(n) {
+      sb.rpc("hq_tool_stats", { p_days: n }).then(function (r) {
+        if (r.error) { A.setMsg($("#an-msg"), A.friendly(r.error), true); return; }
+        var all = r.data || {};
+        table($("#an-all"), ["Calculator", "Visitors", "Used it", "Page views"], CALCS.map(function (c) {
+          var d = all[c[0]] || {};
+          return [c[1], nf(d.visitors), nf(d.users), nf(d.views)];
+        }));
+        function one(tool, p, lists) {
+          var d = all[tool] || {}, put = function (id, v) { var el = $("#an-" + p + "-" + id); if (el) el.textContent = v; };
+          var picks = function (key) {
+            return (d.picks || []).filter(function (x) { return x.pick.indexOf(key + ":") === 0; }).map(function (x) { return { k: x.pick.slice(key.length + 1), v: x.people }; });
+          };
+          put("visitors", nf(d.visitors)); put("views", nf(d.views) + " page views"); put("users", nf(d.users));
+          put("rate", d.users <= d.visitors ? pct(d.users, d.visitors) : "");
+          put("compares", nf(d.compares)); put("shares", nf(d.shares));
+          put("measured", nf((picks("meas").filter(function (x) { return x.k === "yes"; })[0] || {}).v));
+          Object.keys(lists).forEach(function (key) {
+            bars($("#an-" + p + "-" + key), picks(key).slice(0, 15), function (x) { return lists[key](x.k); }, function (x) { return x.v; });
+          });
+          var src = {};
+          (d.sources || []).forEach(function (x) { var k = source(x.source); src[k] = (src[k] || 0) + x.visitors; });
+          bars($("#an-" + p + "-sources"), Object.keys(src).map(function (k) { return { k: k, v: src[k] }; }).sort(function (a, b) { return b.v - a.v; }), function (x) { return x.k; }, function (x) { return x.v; });
+          bars($("#an-" + p + "-devices"), d.devices || [], function (x) { return x.device.charAt(0).toUpperCase() + x.device.slice(1); }, function (x) { return x.visitors; });
+        }
+        var same = function (k) { return k; };
+        one("handbrake", "h", { rear: function (k) { return HREAR[k] || k; }, lever: function (k) { return LEVER[k] || k; }, bore: function (k) { return HBORE[k] || k; } });
+        one("wheel_fit", "w", { size: same, tire: same, susp: function (k) { return SUSP[k] || k; } });
+      });
+    }
+
     // Which stats to show: website, brake calculator or suspension calculator (remembered on this device)
-    // Settings-style menu: Analytics shows three rows; tap one to open its stats.
-    var NAMES = { site: "Website visits", brake: "Brake calculator", rear: "Suspension calculator" };
+    // Settings-style menu: Analytics shows a row for each; tap one to open its stats.
+    var NAMES = { site: "Website visits", all: "All calculators", brake: "Brake calculator", rear: "Suspension calculator", hand: "Handbrake calculator", wheel: "Wheel fitment calculator" };
     function showView(v) {
       var open = !!NAMES[v];
       $("#an-menu").hidden = open;

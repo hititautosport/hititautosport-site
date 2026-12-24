@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800;900&display=swap">
 <link rel="stylesheet" href="assets/style.css?v=20261221c">
-<link rel="stylesheet" href="assets/admin.css?v=20261222a">
+<link rel="stylesheet" href="assets/admin.css?v=20261223a">
 </head>
 <body class="admin">
 <header class="ad-top">
@@ -516,11 +516,20 @@
         <button type="button" class="an-row" data-view="site">
           <span class="an-txt">Website visits</span><svg class="an-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </button>
+        <button type="button" class="an-row" data-view="all">
+          <span class="an-txt">All calculators</span><svg class="an-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
         <button type="button" class="an-row" data-view="brake">
           <span class="an-txt">Brake calculator</span><svg class="an-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </button>
         <button type="button" class="an-row" data-view="rear">
           <span class="an-txt">Suspension calculator</span><svg class="an-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button type="button" class="an-row" data-view="hand">
+          <span class="an-txt">Handbrake calculator</span><svg class="an-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button type="button" class="an-row" data-view="wheel">
+          <span class="an-txt">Wheel fitment calculator</span><svg class="an-chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </button>
       </nav>
 
@@ -594,6 +603,55 @@
         <p class="muted" id="an-r-extra"></p>
       </div>
 
+      </div>
+
+      <div class="an-view" data-an="all" hidden>
+      <div class="ad-card">
+        <h2>All calculators</h2>
+        <p class="muted">Visitors opened the page. "Used it" means they changed something, or pressed Calculate on the brake calculator. The brake count also includes the calculator inside the manual brake blog post.</p>
+        <div class="an-table" id="an-all"></div>
+        <p class="muted">Use tracking on the handbrake and wheel fitment calculators starts December 23, 2026. Visits before that are counted, use isn't.</p>
+      </div>
+      </div>
+
+      <div class="an-view" data-an="hand" hidden>
+      <div class="ad-card">
+        <h2>Handbrake calculator</h2>
+        <p class="muted">"Used it" means they changed something, and each person counts once per visit. The lists only show what people switched to, so the setup the page opens with is undercounted. Use tracking starts December 23, 2026.</p>
+        <div class="an-kpis">
+          <div class="an-kpi"><span>Visitors</span><strong id="an-h-visitors">–</strong><small id="an-h-views"></small></div>
+          <div class="an-kpi"><span>Used it</span><strong id="an-h-users">–</strong><small id="an-h-rate"></small></div>
+          <div class="an-kpi"><span>Saved to compare</span><strong id="an-h-compares">–</strong></div>
+          <div class="an-kpi"><span>Links copied</span><strong id="an-h-shares">–</strong></div>
+        </div>
+        <div class="an-grid2 flat">
+          <div><h3 class="an-h3">Rear brakes tried</h3><div id="an-h-rear"></div></div>
+          <div><h3 class="an-h3">Handbrake lever</h3><div id="an-h-lever"></div></div>
+          <div><h3 class="an-h3">Master cylinder bore</h3><div id="an-h-bore"></div></div>
+          <div><h3 class="an-h3">Where they came from</h3><div id="an-h-sources"></div></div>
+          <div><h3 class="an-h3">Devices</h3><div id="an-h-devices"></div></div>
+        </div>
+      </div>
+      </div>
+
+      <div class="an-view" data-an="wheel" hidden>
+      <div class="ad-card">
+        <h2>Wheel it Fit?</h2>
+        <p class="muted">"Used it" means they changed something, and each person counts once per visit. The lists only show what people switched to, so the setup the page opens with is undercounted. Use tracking starts December 23, 2026.</p>
+        <div class="an-kpis">
+          <div class="an-kpi"><span>Visitors</span><strong id="an-w-visitors">–</strong><small id="an-w-views"></small></div>
+          <div class="an-kpi"><span>Used it</span><strong id="an-w-users">–</strong><small id="an-w-rate"></small></div>
+          <div class="an-kpi"><span>Links copied</span><strong id="an-w-shares">–</strong></div>
+          <div class="an-kpi"><span>Measured their car</span><strong id="an-w-measured">–</strong></div>
+        </div>
+        <div class="an-grid2 flat">
+          <div><h3 class="an-h3">New wheel sizes tried</h3><div id="an-w-size"></div></div>
+          <div><h3 class="an-h3">New tire sizes tried</h3><div id="an-w-tire"></div></div>
+          <div><h3 class="an-h3">Suspension type</h3><div id="an-w-susp"></div></div>
+          <div><h3 class="an-h3">Where they came from</h3><div id="an-w-sources"></div></div>
+          <div><h3 class="an-h3">Devices</h3><div id="an-w-devices"></div></div>
+        </div>
+      </div>
       </div>
 
     </section>
@@ -811,7 +869,7 @@
 <script src="assets/data.js?v=20261223a"></script>
 <script src="assets/admin.js?v=20261221c"></script>
 <script src="assets/admin-content.js?v=20261215d"></script>
-<script src="assets/admin-analytics.js?v=20261222b"></script>
+<script src="assets/admin-analytics.js?v=20261223a"></script>
 <script src="assets/admin-f2e.js?v=20261217a"></script>
 <script src="assets/smyh-data.js?v=1"></script>
 <script src="assets/admin-smyh.js?v=1"></script>

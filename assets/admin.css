@@ -309,3 +309,6 @@ body.admin { overscroll-behavior-y: contain; }
 .sm-shot { display: grid; gap: 8px; align-content: start; justify-items: start; }
 .sm-shot .pv { width: 100%; aspect-ratio: 2 / 1; background: var(--plate) center / cover no-repeat; display: grid; place-items: center; color: var(--muted); font-weight: 600; }
 @media (max-width: 640px) { .sm-hrs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sm-hrs label:last-child { grid-column: 1 / -1; } }
+
+#an-all table { min-width: 0; }
+#an-all :is(th, td) { padding-right: 8px; white-space: normal; }

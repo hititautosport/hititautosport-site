@@ -1,5 +1,6 @@
 /* Hit It Autosport — handbrake lockup calculator. Numbers and compare table, no graphic. The math all comes from handbrake-math.js. */
 import { REARS, LEVERS, BORES, START, EASY, solve, bores, allRears, rearOf, grade } from './handbrake-math.js?v=20261223a';
+import { tracker } from './calc-track.js?v=20261223a';
 
 const root = document.getElementById('handbrake'), $ = id => document.getElementById(id), cp = o => JSON.parse(JSON.stringify(o)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const LIM = { ratio: [2, 20], stroke: [.3, 2], W: [1200, 7000], fs: [30, 75], h: [10, 40], L: [70, 160], grip: [.2, 1.8], mu: [.2, .7], rotor: [8, 16], pad: [20, 90], tw: [145, 355], ta: [20, 80], dia: [13, 24] };
@@ -91,13 +92,14 @@ const say = (t, link) => { $('cmsg').innerHTML = t + (link ? ' <button type="but
 function add() {
   const hit = C.find(c => same(c.s, S)); if (hit) return say(`Already saved as Setup ${hit.n}. Change something first.`, C.length > 1);
   if (C.length >= MAX) return say('That\u2019s four saved. Remove one to add another.', true);
-  const n = [...'ABCD'].find(x => !C.some(c => c.n === x)); C.push({ n, s: cp(S) }); C.sort((a, b) => a.n < b.n ? -1 : 1); store(); compare();
+  const n = [...'ABCD'].find(x => !C.some(c => c.n === x)); C.push({ n, s: cp(S) }); C.sort((a, b) => a.n < b.n ? -1 : 1); store(); compare(); log.event('setup_added');
   say(C.length > 1 ? `Saved as Setup ${n}.` : `Saved as Setup ${n}. Now change something and add it again.`, C.length > 1);
 }
 
 // ---------- wiring ----------
 const save = () => { try { sessionStorage.setItem('hia.handbrake', JSON.stringify(S)); } catch (e) {} };
-let pend = 0; function update() { save(); if (location.hash.includes('rear=')) history.replaceState(null, '', location.pathname + location.search); if (pend) return; pend = requestAnimationFrame(() => { pend = 0; results(); }); }
+const log = tracker('handbrake', () => ({ rear: S.rear, lever: S.lever, bore: S.bore }));
+let pend = 0; function update() { save(); log.changed(); if (location.hash.includes('rear=')) history.replaceState(null, '', location.pathname + location.search); if (pend) return; pend = requestAnimationFrame(() => { pend = 0; results(); }); }
 function setK(k, v) { if (k === 'bore' || LIM[k]) v = +v; S[k] = v; if (k === 'lever') S.ratio = LEVERS.find(l => l.id === v).ratio; form(); update(); $('cmsg').textContent = ''; }
 form(); results();
 { const tb = document.querySelector('.topbar'), f = () => root.style.setProperty('--wf-top', (tb && getComputedStyle(tb).display !== 'none' ? tb.offsetHeight : 0) + 'px'); f(); addEventListener('resize', f); setTimeout(f, 800); }
@@ -110,7 +112,7 @@ root.addEventListener('click', e => {
   else if (D.act === 'clear') { C = []; store(); compare(); $('cmsg').textContent = ''; $('cmp').focus({ preventScroll: true }); }
   else if (D.act === 'see') $('cmp').scrollIntoView({ block: 'start', behavior: 'smooth' });
   else if (D.act === 'reset') { S = cp(START); form(); update(); $('cmsg').textContent = ''; }
-  else if (D.act === 'share') { const q = new URLSearchParams(); for (const k in S) if (S[k] != null && (k === 'rear' || k === 'grip' || String(S[k]) !== String(START[k]))) q.set(k, S[k]); const u = location.origin + location.pathname + '#' + q, m = $('shmsg'); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { m.textContent = 'Link copied.'; }, () => { m.textContent = u; }); }
+  else if (D.act === 'share') { log.event('share'); const q = new URLSearchParams(); for (const k in S) if (S[k] != null && (k === 'rear' || k === 'grip' || String(S[k]) !== String(START[k]))) q.set(k, S[k]); const u = location.origin + location.pathname + '#' + q, m = $('shmsg'); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { m.textContent = 'Link copied.'; }, () => { m.textContent = u; }); }
 });
 root.addEventListener('toggle', e => { if (e.target.id === 'more') ui.more = e.target.open; }, true);
 root.addEventListener('change', e => {

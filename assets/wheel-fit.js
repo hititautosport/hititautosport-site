@@ -4,6 +4,7 @@ import { OrbitControls } from './vendor/three/OrbitControls.js';
 import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
 import { IN, TYPES, KING, LBJ, TOPY, dims, tireProfile, fit, offsetWindow, camberToTuck } from './wheel-fit-math.js';
 import { FACTORY, REPLICA } from './wheel-fit-data.js';
+import { tracker } from './calc-track.js?v=20261223a';
 
 const root = document.getElementById('wheel-fit');
 const START = { c: { dia: 17, wid: 8, et: 30, sp: 0, tw: 245, ta: 45, cam: 0 }, n: { dia: 18, wid: 9.5, et: 20, sp: 0, tw: 275, ta: 35, cam: 0 }, type: 'mcp', by: 'plate', unit: 'mm', m: { inner: null, outer: null, top: null, arch: null } };
@@ -292,8 +293,9 @@ function make3d(stage) {
 
 // ---------- wiring ----------
 function marks() { for (const [k, v] of [['view', ui.view], ['show', ui.show]]) for (const b of root.querySelectorAll(`[data-${k}]`)) b.setAttribute('aria-pressed', b.dataset[k] === v); for (const b of root.querySelectorAll('[data-tg]')) b.setAttribute('aria-pressed', b.dataset.tg === 'look' ? ui.look === 'part' : ui[b.dataset.tg]); }
+const log = tracker('wheel_fit', () => ({ susp: S.type, size: S.n.dia + 'x' + S.n.wid, tire: tireTxt(S.n), meas: Object.values(S.m).some(v => v != null) ? 'yes' : 'no' }));
 let pend = 0;
-function update() { save(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); if (pend) return; pend = requestAnimationFrame(() => { pend = 0; F = fit(S.c, S.n, S.type, S.m, S.by); results(); if (view3d) { view3d.build(); if (ui.view === 'gap') view3d.goView(); } }); }
+function update() { save(); log.changed(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); if (pend) return; pend = requestAnimationFrame(() => { pend = 0; F = fit(S.c, S.n, S.type, S.m, S.by); results(); if (view3d) { view3d.build(); if (ui.view === 'gap') view3d.goView(); } }); }
 const step = (id, k, d) => { const [lo, hi, st] = LIM[k]; setV(id, k, clamp(Math.round((S[id][k] + d * st) * 100) / 100, lo, hi)); };
 function setV(id, k, v) { S[id][k] = v; const el = document.getElementById(id + k); if (el) el.value = v; if (k === 'dia') document.getElementById(id + 'R').textContent = 'R' + v; document.getElementById(id + 'pick').value = ''; update(); }
 shell(); cards(); marks(); F = fit(S.c, S.n, S.type, S.m, S.by); results();
@@ -313,7 +315,7 @@ root.addEventListener('click', e => {
   else if (D.act === 'neg') { S.m.outer = -(S.m.outer || 0); document.getElementById('mouter').value = mv('outer'); update(); }
   else if (D.act === 'clr') { for (const k in S.m) S.m[k] = null; cards(); update(); }
   else if (D.act === 'reset') { S = cp(START); ui.steer = ui.bump = 0; ui.open = false; document.getElementById('st').value = document.getElementById('bu').value = 0; document.getElementById('typ').value = S.type; document.getElementById('by').value = S.by; document.getElementById('unit').value = S.unit; cards(); update(); }
-  else if (D.act === 'share') { const u = location.origin + location.pathname + toHash(), m = document.getElementById('shmsg'), ok = () => { m.textContent = 'Link copied.'; }; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(ok, () => { m.textContent = u; }); }
+  else if (D.act === 'share') { log.event('share'); const u = location.origin + location.pathname + toHash(), m = document.getElementById('shmsg'), ok = () => { m.textContent = 'Link copied.'; }; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(ok, () => { m.textContent = u; }); }
 });
 root.addEventListener('toggle', e => { if (e.target.id === 'mdet') ui.open = e.target.open; }, true);
 root.addEventListener('change', e => {
