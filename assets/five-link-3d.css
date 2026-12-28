@@ -1,0 +1,20 @@
+/* Steeda 5-Link 3D model (assets/five-link-3d.js) */
+.fl3{border:1px solid var(--line);background:#10151a;color:#e8edf0;overflow:hidden}
+.fl3-stage{position:relative;height:clamp(300px,56vw,500px);background:radial-gradient(120% 90% at 50% 8%,#3a4954,#10151a);overflow:hidden}
+.fl3-stage canvas{display:block;position:relative}
+.fl3-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fl3.ready .fl3-stage img{display:none}
+.fl3-row{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 0}
+.fl3 button{min-height:44px;padding:0 12px;border:1px solid #4a5d69;background:linear-gradient(180deg,#2b3943,#1b252c);color:#e8edf0;font:600 15px var(--f-body);cursor:pointer}
+.fl3 button[aria-pressed=true]{background:linear-gradient(180deg,#f58240,#c8500b);border-color:#f58240;color:#1a0d04}
+.fl3 button:focus-visible,.fl3 input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.article .fl3 p{font-size:1rem;line-height:1.5;margin:0;padding:10px 12px 0;color:#ced4d9}
+.article .fl3 p b{color:#ffb27f}
+.fl3-ui{position:relative}
+.article .fl3 .fl3-info{position:absolute;left:0;right:0;bottom:100%;padding:22px 12px 8px;font-size:.95rem;line-height:1.4;background:linear-gradient(transparent,#10151ae6 45%);pointer-events:none}
+.fl3 label{display:block;padding:10px 12px 0;font-weight:600}
+.fl3 label b{color:#ffb27f;font-variant-numeric:tabular-nums}
+.fl3 input{display:block;width:100%;height:36px;margin:0;accent-color:#f36615}
+.article .fl3 .fl3-note{font-size:.9rem;padding-bottom:14px;color:#a9b6bf}
+.fl3:not(.ready) .fl3-ui{display:none}
+@media(max-width:560px){.fl3-row{flex-wrap:nowrap}.fl3-row button{flex:1;padding:0 4px;font-size:14px}}
