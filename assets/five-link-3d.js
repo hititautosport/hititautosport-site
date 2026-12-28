@@ -9,7 +9,7 @@ import * as THREE from './vendor/three/three.module.min.js';
 import {OrbitControls} from './vendor/three/OrbitControls.js';
 import {RoomEnvironment} from './vendor/three/RoomEnvironment.js';
 
-const R=11.75, UZ=14, UA=[.5,7], ULEN=12, UANG=-6*Math.PI/180, UB=[UA[0]+ULEN*Math.cos(UANG),UA[1]+ULEN*Math.sin(UANG)];
+const R=11.75, UZ=14, UA=[.5,7], ULEN=12, UANG=-Math.asin(2.25/12), UB=[UA[0]+ULEN*Math.cos(UANG),UA[1]+ULEN*Math.sin(UANG)];
 const LA=[-.5,-3.625,21.25], LB=[16.9,-3.5,17.75], PX=-7.1, PZ=20.5, ZR=20;
 const INFO={
  housing:['Ford 8.8 rear end','Ours came out of a \'95. The empty ears on top are where the factory upper arms bolted.'],
