@@ -82,7 +82,7 @@ window.HIA = {
     {
       slug: "steeda-5-link",
       title: "Relic or Secret Weapon? Racing Steeda's Forgotten 5-Link",
-      date: "2026-12-29",
+      date: "2026-12-28",
       summary: "Steeda's original 5-Link never left the catalog, but almost nobody runs one. What it fixes, why it faded, how we put one under our '96 SN95, and a 3D model you can take apart.",
       tags: ["Suspension", "Autocross", "SN95", "Fox body", "3D"],
       image: "images/blog/steeda-5-link-card.jpg"
