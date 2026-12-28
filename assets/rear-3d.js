@@ -21,12 +21,12 @@ const keep=()=>{try{localStorage.setItem('sar.3d',JSON.stringify({look:st.look,v
 // Body frame: x forward, y up, z toward the passenger side. Axle-local points are measured
 // from the axle center at ride height. Inputs are each wheel's travel; out comes the axle's
 // full position and rotation, plus how far any link would have to stretch (bind).
-const ZU5=12,PHX=-6.6,TAZ=4.5;
+const PHX=-6.6,TAZ=4.5;
 function layout(){const R=S.R,L=S.loc,sg=S.phSide==='pass'?1:-1,out=[];
  const add=(id,kind,a,b,o)=>out.push(Object.assign({id,kind,a,b},o));
  for(const s of[-1,1])add('l'+s,'len',[S.lax,S.laz-R,s*S.lsp/2],[S.lcx,S.lcz,s*S.lspc/2],{part:'lca',side:s});
  if(L==='f4')for(const s of[-1,1])add('u'+s,'len',[S.uax,S.uaz-R,s*S.uya/2],[S.ucx,S.ucz,s*S.uyc/2],{part:'uca',side:s});
- if(L==='ph')for(const s of[-1,1])add('u'+s,'len',[S.uax,S.uaz-R,s*ZU5],[S.ucx,S.ucz,s*ZU5],{part:'uca',side:s});
+ if(L==='ph')for(const s of[-1,1])add('u'+s,'len',[S.uax,S.uaz-R,s*S.ups/2],[S.ucx,S.ucz,s*S.ups/2],{part:'uca',side:s});
  if(L==='p3')add('u0','len',[S.uax,S.uaz-R,0],[S.ucx,S.ucz,0],{part:'uca'});
  if(L==='wa')for(const s of[-1,1])add('w'+s,'len',[S.uax,S.uaz-R,0],[S.ucx,S.ucz,s*S.wsp/2],{part:'wish',side:s});
  if(L==='wc')for(const s of[-1,1])add('w'+s,'len',[S.uax,S.uaz-R,s*S.wsp/2],[S.ucx,S.ucz,0],{part:'wish',side:s});
