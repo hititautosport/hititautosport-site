@@ -109,6 +109,9 @@ const REAL={
  rubber:P({color:0x1b1c1e,metalness:0,roughness:.9}),
  rotor:P({color:0x868c91,metalness:.85,roughness:.42}),
  caliper:P({color:0xf36615,metalness:.15,roughness:.35,clearcoat:.8}),
+ pink:P({color:0xe87fc0,metalness:.05,roughness:.42,clearcoat:.7,clearcoatRoughness:.25}),
+ cover:P({color:0xb4babf,metalness:.9,roughness:.36}),
+ stamped:P({color:0x59626a,metalness:.6,roughness:.5,side:THREE.DoubleSide}),
  shock:P({color:0x24282c,metalness:.6,roughness:.3}),
  spring:P({color:0x1d2124,metalness:.3,roughness:.4,clearcoat:.6})};
 const PARTS={
@@ -119,6 +122,8 @@ const PARTS={
  wish:['Wishbone','Two legs to one ball joint',0xe8b23a],
  ta:['Torque arm','Bolted to the housing, front slides in its mount',0xe8b23a],
  ph:['Panhard bar','Chromoly tube, rod ends',0xc0504d],
+ phb:['Body-side panhard mount','Slotted, with a brace across to the other rail',0x4f7d8a],
+ pha:['Axle-side panhard mount','Ties into the diff cover bolts and the lower arm bracket',0x8e6bbf],
  chassis:['Frame rails and crossmembers','Body steel, painted',0x9aa5ad],
  floor:['Floor pan','Shown see-through',0xaab6bf],
  cbr:['Chassis brackets','Bolt-in, powder coat',0x4f7d8a],
@@ -131,6 +136,9 @@ const PARTS={
  tire:['Tires','275/35R18',0x3a3f44],
  brake:['Brakes','Rotor and caliper',0xb07a4f],
  ds:['Driveshaft','3.5″ aluminum',0x4aa3df]};
+// what a tap says when the Steeda kit is shown
+const KIT={abr:['Upper arm brackets','Split collars clamped on the axle tubes'],uca:['Upper control arms','Poly bushings, parallel'],lca:['Lower control arms','Factory stamped arms, rubber bushings'],
+ ph:['Panhard bar','The fifth link. Sets the roll center']};
 const PART={};for(const k in PARTS)PART[k]=new THREE.MeshStandardMaterial({color:PARTS[k][2],metalness:.08,roughness:.55});
 PART.floor=REAL.glass;
 const edgeMat=new THREE.LineBasicMaterial({color:0x0b0e10,transparent:true,opacity:.6});
@@ -160,7 +168,7 @@ function link(L,r,endA,endB,ax,part,m={}){const g=new THREE.Group(),EL=1.9,tube=
  const end=(type,y,flip)=>{const e=new THREE.Group();e.position.y=y;if(flip)e.rotation.x=Math.PI;
   if(type==='fork'){for(const d of[-1,1]){const h=new THREE.Shape();h.absarc(0,0,1,Math.PI,0,false);h.lineTo(.85,3);h.lineTo(-.85,3);const q=new THREE.ExtrudeGeometry(h,{depth:.16,bevelEnabled:false,curveSegments:16});q.translate(0,0,-.08);e.add(at(mk(q,part,tube),0,0,d*1.02))}
    e.add(at(mk(new THREE.BoxGeometry(1.7,1.3,2.2),part,tube),0,2.7,0),mk(cyl(.3,3,ax,16),'hw','zinc',{edge:false}),at(mk(hex(.5,.35,ax),'hw','zinc',{edge:false}),0,0,1.35),at(mk(hex(.5,.35,ax),'hw','zinc',{edge:false}),0,0,-1.35))}
-  else if(type==='bush'){e.add(mk(cyl(1.08,EL,ax),part,tube),mk(cyl(.76,EL+.16,ax),'bush',bush,{edge:false}),mk(cyl(.3,EL+1.2,ax,16),'hw','chrome',{edge:false}))}
+  else if(type==='bush'){e.add(mk(cyl(1.08,EL,ax),part,m.eye||tube),mk(cyl(.76,EL+.16,ax),'bush',bush,{edge:false}),mk(cyl(.3,EL+1.2,ax,16),'hw','chrome',{edge:false}))}
   else{const off=v=>ax==='z'?[0,0,v]:[v,0,0];e.add(mk(cyl(.92,1.05,ax),'hw','chrome'),mk(new THREE.SphereGeometry(.6,20,12),'hw','chrome',{edge:false}),
    at(mk(cyl(.38,2.2,'y',20),'hw','chrome',{edge:false}),0,1.7,0),at(mk(hex(.62,.5,'y'),'hw','zinc'),0,2.45,0),
    mk(cyl(.3,EL+1.4,ax,16),'hw','chrome',{edge:false}),at(mk(cyl(.55,.3,ax,20,.4),'hw','chrome',{edge:false}),...off(.75)),at(mk(cyl(.55,.3,ax,20,.4),'hw','chrome',{edge:false}),...off(-.75)))}
@@ -194,13 +202,13 @@ function loft(secs,seg=72){const pos=[],idx=[],N=seg;
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
 // flat web, drawn in x-y, t thick
 function web(pts,t){const h=new THREE.Shape(pts.map(q=>new THREE.Vector2(...q))),g=new THREE.ExtrudeGeometry(h,{depth:t,bevelEnabled:true,bevelThickness:.06,bevelSize:.06,bevelSegments:2});g.translate(0,0,-t/2);return g}
-function axle88(f4){const add=(...m)=>axle.add(...m),H=(g,o)=>mk(g,'housing','cast',o),B=(g,o)=>mk(g,'housing','housing',o);
+function axle88(f4){const add=(...m)=>axle.add(...m),H=(g,o)=>mk(g,'housing','cast',o),B=(g,o)=>mk(g,'housing','housing',o),CV=(g,o)=>mk(g,'housing',kitOn?'cover':'housing',o);
  // center section: square at the cover, necking down into the pinion snout
  add(at(H(loft([[-4.05,10.9,11,4],[-3.5,10.9,11,4],[-3.42,10,10.1,3.7],[-1.5,9.7,9.9,3.4],[.8,9.1,9.4,3,-.05],[2.4,7.9,8.4,2.7,-.2],[3.7,6.1,6.7,2.4,-.55],[4.8,4.7,5.1,2.2,-.95],[5.9,4,4.1,2,PY],[7.9,3.7,3.7,2,PY],[8.05,4.1,4.1,2,PY],[8.75,4.1,4.1,2,PY]]),{ang:35}),0,0,DZ));
  // ring gear side of the casting is fuller (driver side)
  {const m=H(new THREE.SphereGeometry(4.55,48,32),{edge:false});m.scale.set(1,1,.62);add(at(m,.45,0,DZ-1.9))}
  // stamped cover, bolts, ID tag
- add(at(B(loft([[-4.28,10.9,11,4],[-4.06,10.9,11,4]]),{ang:35}),0,0,DZ),at(B(loft([[-5.2,5.6,5.8,2.6],[-5.12,6.9,7.1,2.9],[-4.85,8,8.2,3.3],[-4.28,8.75,8.9,3.7]]),{edge:false}),0,0,DZ));
+ add(at(CV(loft([[-4.28,10.9,11,4],[-4.06,10.9,11,4]]),{ang:35}),0,0,DZ),at(CV(loft([[-5.2,5.6,5.8,2.6],[-5.12,6.9,7.1,2.9],[-4.85,8,8.2,3.3],[-4.28,8.75,8.9,3.7]]),{edge:false}),0,0,DZ));
  {const P=[],M=720;let L=0,q0=null;for(let i=0;i<=M;i++){const q=sq(Math.PI/2-i/M*Math.PI*2,9.95,10.05,4);if(q0)L+=Math.hypot(q[0]-q0[0],q[1]-q0[1]);P.push([L,q]);q0=q}
   for(let b=0;b<10;b++){const q=P.find(e=>e[0]>=L*(b+.5)/10)[1];add(at(mk(cyl(.42,.08,'x',20),'hw','moly',{edge:false}),-4.32,q[1],DZ+q[0]),at(mk(hex(.3,.3,'x'),'hw','moly',{edge:false}),-4.48,q[1],DZ+q[0]));
    if(b===1){const t=mk(new THREE.BoxGeometry(.05,.75,1.5),'hw','alum',{edge:false});add(at(t,-4.38,q[1]-.45,DZ+q[0]-.55))}}}
@@ -226,10 +234,55 @@ function axle88(f4){const add=(...m)=>axle.add(...m),H=(g,o)=>mk(g,'housing','ca
   const g=H(new THREE.BoxGeometry(1.1,2.2,Math.abs(d*z-DZ)-3.6));add(at(g,x,y*.45,(d*z+DZ+d*4)/2))}}
 const D88={uax:-1.25,y:3.875,z:6.625};
 
+// ---------- Steeda 5-Link kit ----------
+// Shapes scaled off a photo of the kit on our '96 (good to about an inch). Every piece is built from the
+// calculator's bolt locations, so it moves when they change. Looks only: nothing here feeds the numbers.
+let kitOn=false;
+const box=(x,y,z)=>new THREE.BoxGeometry(x,y,z);
+// flat plates with holes. plateYZ: points are [z,y], t thick along x. holes [z,y,r] round or [z,y0,y1,r] slot
+function plateYZ(pts,t,holes=[]){const h=new THREE.Shape(pts.map(q=>new THREE.Vector2(-q[0],q[1])));
+ for(const o of holes){const q=new THREE.Path(),z=-o[0];if(o.length===3)q.absarc(z,o[1],o[2],0,Math.PI*2,true);else{q.absarc(z,o[2],o[3],0,Math.PI,false);q.absarc(z,o[1],o[3],Math.PI,Math.PI*2,false);q.closePath()}h.holes.push(q)}
+ const g=new THREE.ExtrudeGeometry(h,{depth:t,bevelEnabled:false,curveSegments:20});g.translate(0,0,-t/2);g.rotateY(Math.PI/2);return g}
+function plateXY(pts,t,holes=[]){const h=new THREE.Shape(pts.map(q=>new THREE.Vector2(...q)));for(const o of holes){const q=new THREE.Path();q.absarc(o[0],o[1],o[2],0,Math.PI*2,true);h.holes.push(q)}
+ const g=new THREE.ExtrudeGeometry(h,{depth:t,bevelEnabled:false,curveSegments:20});g.translate(0,0,-t/2);return g}
+function bar(a,b,w,part,real){const L=a.distanceTo(b),m=mk(box(w,L,w),part,real);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(Y,b.clone().sub(a).normalize());return m}
+// clamp-on upper arm bracket at bolt [x,y,z] (axle frame)
+function kitCollar([x,y,z]){
+ for(const o of[-1.65,1.65]){const h=new THREE.Shape();h.absarc(0,0,2.05,0,Math.PI*2,false);const q=new THREE.Path();q.absarc(0,0,1.43,0,Math.PI*2,true);h.holes.push(q);
+  const g=new THREE.ExtrudeGeometry(h,{depth:.95,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelSegments:2,curveSegments:40});g.translate(0,0,-.475);
+  axle.add(at(mk(g,'abr','pink',{ang:40}),0,0,z+o),at(mk(box(4.35,.07,1.08),'abr','rubber',{edge:false}),0,-.35,z+o));
+  for(const q2 of[-1.72,1.72])axle.add(at(mk(cyl(.2,.9,'y',12),'hw','zinc',{edge:false}),q2,-1.35,z+o));
+  axle.add(at(mk(plateXY([[-1.55,1.35],[1.55,1.35],[x+1.1,y],[x+.75,y+.85],[x,y+1.15],[x-.75,y+.85],[x-1.1,y]],.25,[[x,y,.32]]),'abr','pink'),0,0,z+o*.82),at(mk(hex(.56,.42,'z'),'hw','zinc'),x,y,z+Math.sign(o)*1.72))}
+ const t=Math.max(3.4,y-1.9);axle.add(at(mk(plateYZ([[-1.5,1.7],[1.5,1.7],[1.5,t],[-1.5,t]],.22,t>4.2?[[0,(1.7+t)/2,.8]]:[]),'abr','pink'),-1.2,0,z))}
+// factory stamped lower arm, built along +y like link(); up is -x once it's in place
+function stampedArm(L){const g=new THREE.Group(),W=2.1;
+ for(const y of[0,L])g.add(at(mk(cyl(1.15,W,'z',36),'lca','stamped'),0,y,0),at(mk(cyl(.9,W+.12,'z',32),'bush','rubber',{edge:false}),0,y,0),at(mk(cyl(.3,W+1.2,'z',16),'hw','zinc',{edge:false}),0,y,0));
+ const N=24,pos=[],idx=[];for(let i=0;i<=N;i++){const t=.045+i/N*.91,pk=Math.exp(-(((t-.32)/.17)**2)),w=1.05+1.4*pk,top=.75-.55*Math.sin(Math.PI*t)*(1-pk)+.2*pk,h=1.7+.4*pk;
+  for(const[z,u]of[[-w-.35,top-h],[-w,top-h],[-w,top-.25],[-w+.25,top],[w-.25,top],[w,top-.25],[w,top-h],[w+.35,top-h]])pos.push(-u,t*L,z)}
+ for(let i=0;i<N;i++)for(let k=0;k<7;k++){const a=i*8+k;idx.push(a,a+1,a+8,a+1,a+9,a+8)}
+ const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));b.setIndex(idx);b.computeVertexNormals();g.add(mk(b,'lca','stamped',{edge:false}));return g}
+// slotted uprights both panhard bolts sit in. Slots cover Steeda's 8-12 in range, or stretch to reach the bolt
+const slot=h=>[Math.min(7.9,h-.1),Math.max(12.1,h+.1)];
+function upright(grp,part,z,lo,hi,bot,top,y,sd){for(const o of[-1.15,1.15])grp.add(at(mk(plateYZ([[z-1.35,bot],[z+1.35,bot],[z+1.35,top],[z-1.35,top]],.22,[[z,lo,hi,.34]]),part,'pink'),PHX+o,0,0),at(mk(cyl(.72,.12,'x',24),'hw','chrome',{edge:false}),PHX+o*1.15,y,z),at(mk(hex(.56,.42,'x'),'hw','zinc'),PHX+o*1.33,y,z));
+ grp.add(at(mk(box(2.5,top-bot,.22),part,'pink'),PHX,(top+bot)/2,z+sd*1.45))}
+function kitPanhard(c){const[,ya,za]=c.a,[,yb,zb]=c.b,sa=Math.sign(za),sb=Math.sign(zb),under=railY(PHX)-1.6;
+ // body side: hangs from the rail, braced across to the other one
+ {const[lo,hi]=slot(yb),bot=lo-1.15;upright(body,'phb',zb,lo,hi,bot,under,yb,sb);body.add(at(mk(box(3.4,.3,3.4),'phb','pink'),PHX,under,zb),
+   bar(V(PHX-2.05,bot+.5,zb+sb*1.4),V(PHX-2.05,under+.2,-sb*ZR),1.5,'phb','pink'),at(mk(box(3.4,.3,3.4),'phb','pink'),PHX-.6,under,-sb*ZR),at(mk(box(1.6,1.6,3),'phb','pink'),PHX-1.3,bot+.6,zb))}
+ // axle side: gussets to the lower arm bracket, plate under the cover bolts, tube between them
+ {const[l0,h0]=slot(ya+S.R),lo=l0-S.R,hi=h0-S.R,bot=lo-1.2,top=hi+1.45,lx=S.lax,ly=S.laz-S.R,m=q=>[sa>0?DZ+q:DZ-q];
+  upright(axle,'pha',za,lo,hi,bot,top,ya,sa);axle.add(at(mk(box(2.5,.22,2.7),'pha','pink'),PHX,top,za));
+  for(const o of[-1.72,1.72])axle.add(at(mk(plateXY([[PHX+1,bot],[lx-1.1,ly-1.4],[lx+.9,ly-1],[lx+.9,ly+.9],[lx-1.7,ly+2],[PHX+1,Math.max(bot+2,-.8)]],.22,[[lx,ly,.32]]),'pha','pink'),0,0,sa*S.lsp/2+o));
+  axle.add(at(mk(plateYZ([[2.3,5.2],[3.4,5.5],[4.6,4.8],[5.4,2.6],[7.8,.6],[8.2,-.5],[7.8,-1.7],[5.6,-3.1],[4.6,-4.9],[3.4,-5.5],[2.3,-5.2],[2.5,-4.4],[3.7,-3.6],[4.3,0],[3.7,3.6],[2.5,4.4]].map(([q,y])=>[...m(q),y]),.25),'pha','pink'),-4.58,0,0));
+  for(const[y,q]of[[4.9,3.1],[0,4.95],[-4.9,3.1]])axle.add(at(mk(hex(.36,.4,'x'),'hw','zinc',{edge:false}),-4.85,y,m(q)[0]));
+  axle.add(bar(V(-5.1,-.55,m(6.3)[0]),V(PHX+1.6,Math.max(bot+1,Math.min(top-1,-1.6)),za-sa*1.2),1.1,'pha','pink'))}}
+// Only draw the kit where it would physically go; odd measurements fall back to the plain brackets
+const kitFits=()=>S.loc==='ph'&&S.ups/2>=11.5&&S.ups/2<=19&&S.uaz-S.R>=3.5&&S.uaz-S.R<=11&&Math.abs(S.uax)<=4&&LAY.filter(c=>c.id==='ph').every(c=>Math.abs(Math.abs(c.a[2])-ZR)<=3&&Math.abs(Math.abs(c.b[2])-ZR)<=3&&c.a[2]*c.b[2]<0&&c.b[1]>5&&c.b[1]<17&&c.a[1]+S.R>5&&c.a[1]+S.R<17);
+
 // ---------- build ----------
 function build(){
  if(root){scene.remove(root);root.traverse(o=>{if(o.geometry)o.geometry.dispose()});meshes.length=0}
- crossX=[];LAY=layout();lastQ=null;
+ crossX=[];LAY=layout();lastQ=null;kitOn=kitFits();
  root=new THREE.Group();scene.add(root);body=new THREE.Group();axle=new THREE.Group();wheels=new THREE.Group();ov=new THREE.Group();
  for(const g of[body,axle,wheels,ov])g.matrixAutoUpdate=false;root.add(body,axle,wheels,ov);
  const R=S.R,f4=S.loc==='f4';
@@ -241,6 +294,7 @@ function build(){
  // links and their brackets
  links={};
  for(const c of LAY){const[a,b]=[c.a,c.b];
+  if(kitOn&&c.id==='ph'){kitPanhard(c);root.add(links.ph=link(c.L,.62,'rod','rod','x','ph'));continue}
   if(c.id==='ph'){clevisX(axle,PHX,a[1],a[1]-2.8,a[2],'abr');axle.add(at(mk(new THREE.BoxGeometry(5.6,1.6,3),'abr','powder'),PHX/2-.6,a[1]-2.1,a[2]));
    clevisX(body,PHX,b[1],bodyBase(PHX,b[1],b[2]),b[2],'cbr');root.add(links.ph=link(c.L,.68,'rod','rod','x','ph'));continue}
   if(c.kind==='y'){// torque arm: bolted to the housing, front end rides in a body mount
@@ -249,10 +303,12 @@ function build(){
    clevis(body,b[0],b[1],bodyBase(b[0],b[1],b[2]),b[2],2.4,'cbr','powder',4.2,1.6);continue}
   const gap=1.9,w=c.part==='lca'?3.4:3;
   // axle end
-  if(!(S.loc==='wa'&&c.side===1)&&!(f4&&c.part==='uca')){clevis(axle,a[0],a[1],0,a[2],gap,'abr','powder',w);if(Math.abs(a[2])>6.5)axle.add(at(mk(cyl(1.85,gap+1.4,'z',36),'abr','powder'),a[0],0,a[2]))}
+  if(kitOn&&c.part==='uca')kitCollar(a);
+  else if(!(S.loc==='wa'&&c.side===1)&&!(f4&&c.part==='uca')){clevis(axle,a[0],a[1],0,a[2],gap,'abr','powder',w);if(Math.abs(a[2])>6.5)axle.add(at(mk(cyl(1.85,gap+1.4,'z',36),'abr','powder'),a[0],0,a[2]))}
   // body end
   if(!(S.loc==='wc'&&c.side===1))clevis(body,b[0],b[1],bodyBase(b[0],b[1],b[2]),b[2],gap,'cbr','powder',w);
   const ends=c.part==='lca'?(f4?['bush','bush']:['bush','rod']):c.part==='wish'?(S.loc==='wa'?['rod','bush']:['bush','rod']):(f4?['fork','bush']:['rod','rod']);
+  if(kitOn){root.add(links[c.id]=c.part==='lca'?stampedArm(c.L):link(c.L,.72,'bush','bush','z','uca',{tube:'pink',eye:'alum'}));continue}
   const mat=f4?{tube:'powder',bush:'rubber'}:{};
   root.add(links[c.id]=link(c.L,c.part==='lca'?.64:.56,ends[0],ends[1],'z',c.part,mat))}
  // wishbone ball joint
@@ -335,7 +391,7 @@ function readouts(){const c=cur,pin=c.pin-ride.pin,steer=steerOf(K.q)*R2D,ratio=
  $('as').className='as '+(good?'ok':'out');
  $('as').innerHTML=`<span>Anti-squat</span><b>${isFinite(c.as)?Math.round(c.as):'—'}<small>%</small></b><i>${ride0?'at ride height':`${frac(Math.abs(hv))} ${hv>0?'bump':'droop'}`}</i><i>${far?`no target past ±${H.band}″`:`${good?'in target':c.as<lo?'low':'high'} · ${lo}–${hi}%`}</i>`;
  $('info').innerHTML=`<span>Rear steer <b>${Math.abs(steer).toFixed(2)}°</b> <i>${ratio.toFixed(3)}/deg ${us}</i></span><span class="${K.bind>.03?'bad':''}">Link bind <b>${K.bind.toFixed(3)}″</b></span><span>Axle shift <b>${frac(Math.abs(lat))}</b> <i>${Math.abs(lat)<.02?'centered':lat>0?'to passenger':'to driver'}</i></span>`+
-  (S.loc==='ph'?'<p>Four arms plus a panhard hold the axle one way too many, so in roll the rod ends and bushings have to give. Rear steer splits that fight evenly between them.</p>':S.loc==='f4'?'<p>Stock rubber bushings also twist in roll, which adds stiffness the link math doesn\'t count.</p>':'');
+  (S.loc==='ph'?'<p>Four arms plus a panhard hold the axle one way too many, so in roll the rod ends and bushings have to give. Rear steer splits that fight evenly between them.</p>'+(kitOn?'<p>Steeda kit shown. Bracket shapes are scaled off a photo of ours. Don\'t build parts from them.</p>':''):S.loc==='f4'?'<p>Stock rubber bushings also twist in roll, which adds stiffness the link math doesn\'t count.</p>':'');
  sides()}
 // Rear steer = where the axle's own centerline points, seen from above the ground. The yaw angle alone is
 // only right with the axle untilted, so it drifts off the calculator's number away from ride height.
@@ -389,7 +445,7 @@ function pick(e){const r=renderer.domElement.getBoundingClientRect();pt.set((e.c
 renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
 addEventListener('pointerup',e=>{if(!down)return;const tap=Math.hypot(e.clientX-down.x,e.clientY-down.y)<6;down=null;if(!tap){moved=true;return}
  const hit=pick(e),p=hit&&hit.object.userData.part;st.sel=p&&p!==st.sel?p:null;const tip=$('tip');
- if(st.sel){const[n,d]=PARTS[st.sel];tip.innerHTML=`<b>${n}</b><span>${d}</span>`;tip.hidden=false}else tip.hidden=true;applyMats()});
+ if(st.sel){const[n,d]=(kitOn&&KIT[st.sel])||PARTS[st.sel];tip.innerHTML=`<b>${n}</b><span>${d}</span>`;tip.hidden=false}else tip.hidden=true;applyMats()});
 ctl.addEventListener('start',()=>{moved=true;tween=null;orb=true;busy()});ctl.addEventListener('change',()=>{if(orb)busy()});ctl.addEventListener('end',()=>{orb=false;busy()});let orb=false;
 
 // ---------- yellow hands, roll arc and side readouts ----------
@@ -463,7 +519,7 @@ for(const b of wrap.querySelectorAll('[data-tg]'))b.onclick=()=>{const k=b.datas
 
 // ---------- talk to the calculator ----------
 let attached=null,sig='',where='',syncing=false;
-const GEOK=['loc','R','tr','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','wsp','phSide','phY','phLen','phCz','phAz','wb','hcg','use'];
+const GEOK=['loc','R','tr','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','ups','wsp','phSide','phY','phLen','phCz','phAz','wb','hcg','use'];
 const sigOf=o=>GEOK.map(k=>o[k]).join('|');
 function toCalc(){if(syncing||!attached||attached.dataset.where!=='report')return;syncing=true;try{H.setTravel((st.sL+st.sR)/2)}finally{syncing=false}}
 function sync(){const host=document.querySelector('.r3d-host');
