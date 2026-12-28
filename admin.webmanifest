@@ -1,0 +1,10 @@
+{
+  "name": "Hit It Autosport Owner Portal",
+  "short_name": "HIA Portal",
+  "start_url": "/admin",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1d2a34",
+  "theme_color": "#1d2a34",
+  "icons": [{ "src": "/images/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
+}

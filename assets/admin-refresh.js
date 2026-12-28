@@ -5,7 +5,7 @@
   var KEY = "adm_tab", NEED = 90, MAX = 140;
   var dirty = false, y0 = null, pull = 0, busy = false;
 
-  document.addEventListener("input", function (e) { if (e.target && e.target.closest && e.target.closest("#view-app")) dirty = true; }, true);
+  document.addEventListener("input", function (e) { if (e.target && e.target.closest && e.target.closest("#view-app") && !e.target.closest("#panel-dash")) dirty = true; }, true);
 
   var bar = document.createElement("div");
   bar.className = "ptr"; bar.setAttribute("role", "status"); bar.setAttribute("aria-live", "polite"); bar.hidden = true;

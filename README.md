@@ -12,6 +12,7 @@ What it costs to run:
 ## Owner portal: hititautosport.com/admin
 
 Sign in with your Hit It HQ login (hititautosport@gmail.com). From your phone or computer you can edit:
+- **Dashboard:** opens first. Visitors today and this week, new headlight bookings, and a to-do list. Check an item off to finish it, or tap **2 weeks** to hide it until then. Needs `supabase/2026-12-site-todos.sql` (already run on Hit It HQ).
 - **Parts:** hard parts with name, description, price, sale price, shipping, photos, versions (like 13" single / 14" dual caliper, each with its own price and shipping), sold out, order, categories, fits list, what's in the box and an install guide link.
 - **Part categories:** add, rename, reorder, hide or delete the category tiles that open the Hard Parts page, each with an optional photo.
 - **SMYH:** Show Me Your Headlights. Bookings (confirm, text, edit, done, cancel), open days and times, days off, packages and prices, page wording and before/after photos. Bookings come in through the `smyh-book` edge function (source in `supabase/smyh-book.edge-function.ts`) and need `supabase/2026-12-smyh-bookings.sql` run once.

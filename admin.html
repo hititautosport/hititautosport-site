@@ -8,11 +8,16 @@
 <meta name="theme-color" content="#1d2a34">
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="manifest" href="admin.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HIA Portal">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800;900&display=swap">
 <link rel="stylesheet" href="assets/style.css?v=20261221c">
-<link rel="stylesheet" href="assets/admin.css?v=20261223a">
+<link rel="stylesheet" href="assets/admin.css?v=20261228a">
 </head>
 <body class="admin">
 <header class="ad-top">
@@ -52,7 +57,8 @@
   <!-- Portal -->
   <div id="view-app" hidden>
     <nav class="ad-tabs" role="tablist" aria-label="Owner sections">
-      <button role="tab" type="button" id="tab-parts" aria-controls="panel-parts" aria-selected="true">Parts</button>
+      <button role="tab" type="button" id="tab-dash" aria-controls="panel-dash" aria-selected="true">Dashboard</button>
+      <button role="tab" type="button" id="tab-parts" aria-controls="panel-parts" aria-selected="false">Parts</button>
       <button role="tab" type="button" id="tab-builds" aria-controls="panel-builds" aria-selected="false">Builds</button>
       <button role="tab" type="button" id="tab-blog" aria-controls="panel-blog" aria-selected="false">Blog</button>
       <button role="tab" type="button" id="tab-team" aria-controls="panel-team" aria-selected="false">Team</button>
@@ -66,8 +72,36 @@
       <button role="tab" type="button" id="tab-links" aria-controls="panel-links" aria-selected="false">Links</button>
     </nav>
 
+    <!-- Dashboard -->
+    <section role="tabpanel" id="panel-dash" aria-labelledby="tab-dash">
+      <div class="ad-head"><div><h1>Dashboard</h1><p class="muted" id="ds-date"></p></div></div>
+      <p class="form-msg" id="ds-msg" role="status" aria-live="polite"></p>
+      <div class="an-kpis">
+        <div class="an-kpi"><span>Visitors today</span><strong id="ds-today">–</strong><small id="ds-yest"></small></div>
+        <div class="an-kpi"><span>Last 7 days</span><strong id="ds-week">–</strong><small id="ds-prev"></small></div>
+        <div class="an-kpi"><span>Page views</span><strong id="ds-views">–</strong><small>last 7 days</small></div>
+        <button class="an-kpi" type="button" id="ds-gobook"><span>New bookings</span><strong id="ds-book">–</strong><small>headlight jobs</small></button>
+      </div>
+      <div class="ad-card">
+        <div class="ad-head tight"><h2>To-do</h2><span class="muted" id="td-count"></span></div>
+        <form class="td-add" id="td-form" novalidate>
+          <input id="td-new" maxlength="160" aria-label="Add a to-do" placeholder="Add something" autocomplete="off">
+          <button class="btn orange small" type="submit" id="td-add">Add</button>
+        </form>
+        <p class="form-msg" id="td-msg" role="status" aria-live="polite"></p>
+        <ul class="td-list" id="td-list"><li class="muted">Loading…</li></ul>
+      </div>
+      <details class="td-more" id="td-snoozed" hidden><summary></summary><ul class="td-list"></ul></details>
+      <details class="td-more" id="td-done" hidden><summary></summary><ul class="td-list"></ul></details>
+      <div class="ad-card">
+        <h2>Visitors per day</h2>
+        <div class="an-days" id="ds-days" role="img" aria-label="Visitors per day"></div>
+        <div class="an-days-lbl"><span id="ds-day0"></span><span>Today</span></div>
+      </div>
+    </section>
+
     <!-- Hard parts -->
-    <section role="tabpanel" id="panel-parts" aria-labelledby="tab-parts">
+    <section role="tabpanel" id="panel-parts" aria-labelledby="tab-parts" hidden>
       <div id="parts-list-view">
         <div class="ad-head">
           <div><h1>Hard parts</h1><p class="muted">What shows on the Hard Parts page. Changes appear on the site within a minute.</p></div>
@@ -864,16 +898,18 @@
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="toast" id="td-undo" role="status" aria-live="polite" hidden><span></span><button type="button">Undo</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="assets/data.js?v=20261229a"></script>
 <script src="assets/admin.js?v=20261221c"></script>
+<script src="assets/admin-dash.js?v=20261228a"></script>
 <script src="assets/admin-content.js?v=20261215d"></script>
 <script src="assets/admin-analytics.js?v=20261223a"></script>
 <script src="assets/admin-f2e.js?v=20261217a"></script>
 <script src="assets/smyh-data.js?v=1"></script>
 <script src="assets/admin-smyh.js?v=1"></script>
-<script src="assets/admin-refresh.js?v=20261217a"></script>
+<script src="assets/admin-refresh.js?v=20261228a"></script>
 <script src="assets/admin-blog.js?v=2"></script>
 <script src="assets/admin-discounts.js?v=20261215c"></script>
 </body>
