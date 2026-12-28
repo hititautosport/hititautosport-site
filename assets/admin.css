@@ -312,3 +312,32 @@ body.admin { overscroll-behavior-y: contain; }
 
 #an-all table { min-width: 0; }
 #an-all :is(th, td) { padding-right: 8px; white-space: normal; }
+
+/* ---------- Dashboard tab ---------- */
+button.an-kpi { border: 0; border-radius: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; align-content: start; }
+button.an-kpi:hover { box-shadow: inset 0 3px 0 var(--orange), inset 0 0 0 1px var(--line); }
+#ds-days { height: 150px; gap: 4px; }
+#ds-days div { flex-direction: column; justify-content: flex-end; align-items: stretch; padding-top: 20px; position: relative; }
+#ds-days b { font-size: .75rem; font-weight: 600; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+#ds-days i { background: linear-gradient(180deg, #ff8a45, #d9540f); opacity: .6; flex: none; max-height: calc(100% - 18px); }
+#ds-days .now i { opacity: 1; } #ds-days .now b { color: var(--ink); }
+.td-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.td-add input { font: 1rem/1.4 var(--f-body); color: var(--ink); background: var(--plate); border: 1px solid var(--line); border-radius: 0; padding: 10px; min-width: 0; min-height: 44px; }
+.td-list { list-style: none; margin: 0; padding: 0; }
+.td { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.td:last-child { border-bottom: 0; }
+.td-check { display: grid; place-items: center start; width: 44px; height: 44px; margin-top: -8px; cursor: pointer; }
+.td-check input { width: 26px; height: 26px; margin: 0; accent-color: var(--orange); cursor: pointer; }
+.td-txt { display: grid; gap: 3px; justify-items: start; min-width: 0; overflow-wrap: anywhere; }
+.td-txt strong { line-height: 1.35; }
+.td-txt p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.45; }
+.td-txt a { font-size: .95rem; font-weight: 600; padding: 4px 0; }
+.td .btn { min-height: 40px; white-space: nowrap; }
+.td-more { background: var(--paper); padding: 0 20px; }
+.td-more summary { padding: 14px 0; font-weight: 700; cursor: pointer; }
+.td-more .td { grid-template-columns: minmax(0, 1fr) auto; }
+#td-done strong { font-weight: 600; text-decoration: line-through; color: var(--muted); }
+#td-undo { display: flex; align-items: center; gap: 14px; width: max-content; }
+#td-undo button { background: none; border: 0; padding: 6px; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+@media (max-width: 640px) { #panel-dash .ad-card { padding: 16px; } .td-more { padding: 0 16px; } #ds-days { gap: 2px; } #ds-days b { font-size: .68rem; } }
+#panel-dash .an-kpi { align-content: start; }
