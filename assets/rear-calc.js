@@ -17,22 +17,25 @@ const EX={
  p3:['3-link + panhard starting point',{loc:'p3',lax:.5,laz:8,lcx:18.17,lcz:9.67,lsp:40,lspc:40,uax:4,uaz:19,ucx:26,ucz:18,phCz:15,phAz:13,R:12.5,hcg:20}],
  wa:['Wishbone, point on axle, starting point',{loc:'wa',lax:.5,laz:8,lcx:18.17,lcz:9.67,lsp:40,lspc:40,uax:6,uaz:17,ucx:28,ucz:17,wsp:36,R:12.5,hcg:20}],
  wc:['Wishbone, point on chassis, starting point',{loc:'wc',lax:.5,laz:8,lcx:18.17,lcz:9.67,lsp:40,lspc:40,uax:0,uaz:17.5,ucx:22,ucz:17.5,wsp:30,R:12.5,hcg:20}],
- ta:['Torque arm + panhard starting point',{loc:'ta',lax:.5,laz:8,lcx:18.17,lcz:9.67,lsp:40,lspc:40,uax:0,uaz:12.5,ucx:52,ucz:12.5,phCz:13,phAz:11,R:12.5,hcg:20}],
+ ta:['Torque arm (Maximum Motorsports) starting point',{loc:'ta',uax:-1.25,uaz:15.625,ucx:41,ucz:12.5,phCz:7,phAz:7,phLen:37.5,phY:18.75,phSide:'pass',R:11.75}],
  drift:['Our drift 3-link (wishbone point on chassis, lower bolts 4″ back)',{loc:'wc',use:'drift',lax:-3.5,laz:8,lcx:18.17,lcz:9.67,lsp:40,lspc:40,uax:0,uaz:17.5,ucx:13,ucz:17.5,wsp:15,kb_r:0,mr_r:1,R:12.5,hcg:20}]};
-// Picking 5-link loads the kit's numbers over any factory ones that haven't been measured yet.
-// Steeda publishes the 12" uppers, 41" bar, 8-12" roll center and 65-98% anti-squat. The axle-end bolts, 28" spacing and
+// Picking 5-link or torque arm loads that kit's numbers over any that haven't been measured yet.
+// 5-link: Steeda publishes the 12" uppers, 41" bar, 8-12" roll center and 65-98% anti-squat. The axle-end bolts, 28" spacing and
 // bar side are scaled off a photo of our '96. With those, body bolts 16-17" up give 99-65%. Not tape-measured.
-const PH0={up:['uax','uaz','ucx','ucz'],bar:['phCz','phAz','phLen','phY','phSide']};
-function startPH(o,from,to){const F=Object.assign({},D,FACT()),K=EX.ph[1];if(from===to||(from!=='ph'&&to!=='ph'))return false;let did=false;
- const at=(src,base,k)=>typeof src[k]==='number'&&/(uaz|ucz|Cz|Az)$/.test(k)?src[k]+o.R-base:src[k],same=(a,b)=>typeof b==='number'?Math.abs(a-b)<1e-6:a===b;
- for(const g of Object.values(PH0)){const src=to==='ph'?[F,K]:[K,F],[a,b]=src;if(g.every(k=>same(o[k],a[k])||same(o[k],at(a,a.R,k)))){for(const k of g)o[k]=b===F&&g===PH0.bar?D[k]:at(b,b.R,k);did=true}}
+// Torque arm: Maximum Motorsports publishes a 37.5" panhard, a roll center about 9" under stock and just below the diff cover,
+// and about 130% anti-squat at stock height, 110% an inch lower. It doesn't publish the arm length: 41" is what gives both.
+// The front mount height is a placeholder. It doesn't change anti-squat, because only the lower arms set the meeting height.
+const KITG={up:['uax','uaz','ucx','ucz'],bar:['phCz','phAz','phLen','phY','phSide']},KITS={ph:'Steeda',ta:'Maximum Motorsports'};
+function startKit(o,from,to){const F=Object.assign({},D,FACT()),kit=k=>KITS[k]?EX[k][1]:F,a=kit(from),b=kit(to);if(from===to||a===b)return false;let did=false;
+ const at=(src,k)=>src!==F&&/(uaz|ucz|Cz|Az)$/.test(k)?src[k]+o.R-src.R:src[k],same=(x,y)=>typeof y==='number'?Math.abs(x-y)<1e-6:x===y;
+ for(const g of Object.values(KITG))if([F,a].some(src=>g.every(k=>same(o[k],at(src,k))))){for(const k of g)o[k]=at(b,k);did=true}
  return did}
 const LOCS={
  f4:{n:'Factory 4-link',s:'Fox / SN95 stock layout',up:'Upper arms',d:'Two parallel lower arms and two short upper arms angled toward the middle of the axle. The angled uppers hold the axle side to side, so there is no panhard bar. Stock rubber bushings bind in roll, which adds stiffness this app doesn\'t count.'},
  ph:{n:'5-link',s:'4 arms + panhard bar',up:'Upper arms',d:'Two lower arms, two parallel upper arms and a panhard bar (Steeda and similar kits). The panhard bar holds the axle side to side and sets the roll center. Starts with the Steeda kit: 12″ uppers and a 41″ bar are Steeda\'s numbers, and the bolt heights are estimates. Measure yours before you trust the report.'},
  p3:{n:'3-link + panhard',s:'One center upper link',up:'Third link',d:'Two lower arms, one upper link in the middle and a panhard bar. Roll steer comes from the lower arms only.'},
  wa:{n:'Wishbone, point on axle',s:'Single joint on the axle',up:'Wishbone',d:'Two lower arms and a wishbone on top. Its single joint is on the axle and the two legs go to the frame. The wishbone holds the axle side to side, so there is no panhard bar.'},
- ta:{n:'Torque arm + panhard',s:'Long arm fixed to the axle',up:'Torque arm',d:'Two lower arms, a long torque arm bolted solid to the axle housing, and a panhard bar. The arm\'s front end rides in a mount that lets it slide fore-aft, so the arm lines meet straight under that mount: the meeting point can\'t move fore-aft, and nothing binds in roll.'},
+ ta:{n:'Torque arm + panhard',s:'Long arm fixed to the axle',up:'Torque arm',d:'Two lower arms, a long torque arm bolted solid to the axle housing, and a panhard bar. The arm\'s front end rides in a mount that lets it slide fore-aft, so the arm lines meet straight under that mount: the meeting point can\'t move fore-aft, and nothing binds in roll. Starts with a Maximum Motorsports setup: the 37.5″ panhard is their number, and the 41″ arm is worked out from the anti-squat they publish. Measure yours before you trust the report.'},
  wc:{n:'Wishbone, point on chassis',s:'Single joint on the frame',up:'Wishbone',d:'Two lower arms and a wishbone on top. Its single joint is on the frame and the two legs go to the axle tubes. No panhard bar. In corners the lower arms push and pull against each other, so build them and the torque boxes stout.'}};
 const USES={drift:['Drift','Bite that stays steady while the car is sideways'],auto:['Autocross','Hard launches out of slow corners'],road:['Road course','Smooth power-down mid-corner'],drag:['Drag','Maximum launch, watch for hop']};
 // Starting windows from the Solid-Axle Rear Geometry Study (Dec 2026). Editable per profile in Settings.
@@ -277,7 +280,7 @@ function conflicts(c){const tr=c.filter(x=>x.trait&&!x.ok).map(x=>x.lab.replace(
  if(has('rs'))o.push('Roll steer comes from the lower arm angle (and the upper/wishbone on some setups). Front bolt lower than the rear gives roll understeer.');
  if(tr.length)o.push(`Couldn't get this trait along with everything else: ${tr.join(', ')}. Unlock more bolts, raise how far a bolt can move, or drop a trait.`);
  return o}
-if(typeof module!=='undefined')module.exports={get S(){return S},set S(v){S=v},get CFG(){return CFG},set CFG(v){CFG=v},D,FACT0,EX,startPH,calc,evalCar,checks,bestMoves,autoFix,withS,cp,len3,setV,getV,score,conflicts,T};
+if(typeof module!=='undefined')module.exports={get S(){return S},set S(v){S=v},get CFG(){return CFG},set CFG(v){CFG=v},D,FACT0,EX,startKit,calc,evalCar,checks,bestMoves,autoFix,withS,cp,len3,setV,getV,score,conflicts,T};
 // ===== UI =====
 const MEM={};let DIRTY=false;
 const ls={get(k){return k in MEM?JSON.parse(MEM[k]):null},set(k,v){MEM[k]=JSON.stringify(v);if(k!=='sar.ui')DIRTY=true}};
@@ -742,7 +745,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-clo
  if('close' in d&&!d.go){closeSheet();return}
  if(d.go){closeSheet();return setTab(d.go)}
  if(d.sheet)return openSheet(d.sheet);
- if(d.loc){const was=S.loc,kit=startPH(S,was,d.loc);startPH(BASE,was,d.loc);S.loc=d.loc;BASE.loc=d.loc;if(kit&&d.loc==='ph')toast('Started with the Steeda kit. Measure yours.');saveBase();changed();render();return}
+ if(d.loc){const was=S.loc,kit=startKit(S,was,d.loc);startKit(BASE,was,d.loc);S.loc=d.loc;BASE.loc=d.loc;if(kit&&KITS[d.loc])toast('Started with '+KITS[d.loc]+' numbers. Measure yours.');saveBase();changed();render();return}
  if(d.use){S.use=d.use;changed();render();return}
  if(d.tuse){flushActive();UI.tuse=d.tuse;render();return}
  if(d.mview){UI.mview=d.mview;render();return}
