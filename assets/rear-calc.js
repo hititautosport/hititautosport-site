@@ -6,22 +6,30 @@ const SCROLLTOP=()=>{const s=document.getElementById('scroller');if(s)s.scrollTo
 const R2D=180/Math.PI,D2R=Math.PI/180;
 const D={name:'My car',loc:'f4',use:'drift',wb:101.3,R:11.75,hcg:19.5,launch:.6,
  lax:-.5,laz:8.125,lcx:16.9,lcz:8.25,lsp:42.5,lspc:35.5,
- uax:-1.25,uaz:15.625,ucx:6.59,ucz:14.625,uya:13.25,uyc:22.875,wsp:30,
+ uax:-1.25,uaz:15.625,ucx:6.59,ucz:14.625,uya:13.25,uyc:22.875,ups:28,wsp:30,
  phSide:'pass',phY:19,phLen:36,phCz:15,phAz:13,
  lf:877,rf:877,lr:662,rr:661,tf:60.6,tr:59.1,ks_f:425,mr_f:.62,kb_f:250,ks_r:210,mr_r:.69,kb_r:0,rcF:2,lat:1.1,dsL:46};
 // Measured factory SN95 4-link (editable in Settings)
 const FACT0={loc:'f4',wb:101.3,R:11.75,tf:60.6,tr:59.1,lax:-.5,laz:8.125,lcx:16.9,lcz:8.25,lsp:42.5,lspc:35.5,uax:-1.25,uaz:15.625,ucx:6.59,ucz:14.625,uya:13.25,uyc:22.875,lf:877,rf:877,lr:662,rr:661,hcg:19.5,ks_r:210,mr_r:.69,kb_r:0};
-const GEO=['R','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','wsp','phSide','phY','phLen','phCz','phAz','hcg','wb','mr_r','kb_r','ks_f','ks_r','kb_f','mr_f'];
+const GEO=['R','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','ups','wsp','phSide','phY','phLen','phCz','phAz','hcg','wb','mr_r','kb_r','ks_f','ks_r','kb_f','mr_f'];
 const EX={
- ph:['5-link (Steeda-style) starting point',{loc:'ph',lax:.5,laz:8,lcx:18.17,lcz:9.67,lsp:40,lspc:40,uax:3.5,uaz:18.5,ucx:13,ucz:17.5,phCz:15,phAz:13,R:12.5,hcg:20}],
+ ph:['5-link (Steeda) starting point',{loc:'ph',uax:.5,uaz:18.75,ucx:12.287,ucz:16.5,ups:28,phCz:10,phAz:10,phLen:41,phY:20.5,phSide:'drv',R:11.75}],
  p3:['3-link + panhard starting point',{loc:'p3',lax:.5,laz:8,lcx:18.17,lcz:9.67,lsp:40,lspc:40,uax:4,uaz:19,ucx:26,ucz:18,phCz:15,phAz:13,R:12.5,hcg:20}],
  wa:['Wishbone, point on axle, starting point',{loc:'wa',lax:.5,laz:8,lcx:18.17,lcz:9.67,lsp:40,lspc:40,uax:6,uaz:17,ucx:28,ucz:17,wsp:36,R:12.5,hcg:20}],
  wc:['Wishbone, point on chassis, starting point',{loc:'wc',lax:.5,laz:8,lcx:18.17,lcz:9.67,lsp:40,lspc:40,uax:0,uaz:17.5,ucx:22,ucz:17.5,wsp:30,R:12.5,hcg:20}],
  ta:['Torque arm + panhard starting point',{loc:'ta',lax:.5,laz:8,lcx:18.17,lcz:9.67,lsp:40,lspc:40,uax:0,uaz:12.5,ucx:52,ucz:12.5,phCz:13,phAz:11,R:12.5,hcg:20}],
  drift:['Our drift 3-link (wishbone point on chassis, lower bolts 4″ back)',{loc:'wc',use:'drift',lax:-3.5,laz:8,lcx:18.17,lcz:9.67,lsp:40,lspc:40,uax:0,uaz:17.5,ucx:13,ucz:17.5,wsp:15,kb_r:0,mr_r:1,R:12.5,hcg:20}]};
+// Picking 5-link loads the kit's numbers over any factory ones that haven't been measured yet.
+// Steeda publishes the 12" uppers, 41" bar, 8-12" roll center and 65-98% anti-squat. The axle-end bolts, 28" spacing and
+// bar side are scaled off a photo of our '96. With those, body bolts 16-17" up give 99-65%. Not tape-measured.
+const PH0={up:['uax','uaz','ucx','ucz'],bar:['phCz','phAz','phLen','phY','phSide']};
+function startPH(o,from,to){const F=Object.assign({},D,FACT()),K=EX.ph[1];if(from===to||(from!=='ph'&&to!=='ph'))return false;let did=false;
+ const at=(src,base,k)=>typeof src[k]==='number'&&/(uaz|ucz|Cz|Az)$/.test(k)?src[k]+o.R-base:src[k],same=(a,b)=>typeof b==='number'?Math.abs(a-b)<1e-6:a===b;
+ for(const g of Object.values(PH0)){const src=to==='ph'?[F,K]:[K,F],[a,b]=src;if(g.every(k=>same(o[k],a[k])||same(o[k],at(a,a.R,k)))){for(const k of g)o[k]=b===F&&g===PH0.bar?D[k]:at(b,b.R,k);did=true}}
+ return did}
 const LOCS={
  f4:{n:'Factory 4-link',s:'Fox / SN95 stock layout',up:'Upper arms',d:'Two parallel lower arms and two short upper arms angled toward the middle of the axle. The angled uppers hold the axle side to side, so there is no panhard bar. Stock rubber bushings bind in roll, which adds stiffness this app doesn\'t count.'},
- ph:{n:'5-link',s:'4 arms + panhard bar',up:'Upper arms',d:'Two lower arms, two parallel upper arms and a panhard bar (Steeda and similar kits). The panhard bar holds the axle side to side and sets the roll center.'},
+ ph:{n:'5-link',s:'4 arms + panhard bar',up:'Upper arms',d:'Two lower arms, two parallel upper arms and a panhard bar (Steeda and similar kits). The panhard bar holds the axle side to side and sets the roll center. Starts with the Steeda kit: 12″ uppers and a 41″ bar are Steeda\'s numbers, and the bolt heights are estimates. Measure yours before you trust the report.'},
  p3:{n:'3-link + panhard',s:'One center upper link',up:'Third link',d:'Two lower arms, one upper link in the middle and a panhard bar. Roll steer comes from the lower arms only.'},
  wa:{n:'Wishbone, point on axle',s:'Single joint on the axle',up:'Wishbone',d:'Two lower arms and a wishbone on top. Its single joint is on the axle and the two legs go to the frame. The wishbone holds the axle side to side, so there is no panhard bar.'},
  ta:{n:'Torque arm + panhard',s:'Long arm fixed to the axle',up:'Torque arm',d:'Two lower arms, a long torque arm bolted solid to the axle housing, and a panhard bar. The arm\'s front end rides in a mount that lets it slide fore-aft, so the arm lines meet straight under that mount: the meeting point can\'t move fore-aft, and nothing binds in roll.'},
@@ -36,7 +44,7 @@ const TGT0={
 // Earlier defaults: a stored profile still equal to these was never edited, so it takes the new ones.
 const TGT_OLD={drift:{asLo:70,asHi:85,bandLo:55,bandHi:100,pin:5,rcLo:14,rcHi:16,rsLo:0,rsHi:.08},auto:{asLo:60,asHi:90,bandLo:45,bandHi:105,pin:5,rcLo:11,rcHi:13,rsLo:0,rsHi:.08},road:{asLo:50,asHi:65,bandLo:35,bandHi:80,pin:5,rcLo:10,rcHi:12,rsLo:0,rsHi:.08},drag:{asLo:100,asHi:130,bandLo:85,bandHi:145,pin:4,rcLo:11,rcHi:13,rsLo:0,rsHi:.08}};
 function migTgt(tg){tg=tg||{};for(const u of Object.keys(TGT_OLD)){const s=tg[u];if(!s)continue;const o=TGT_OLD[u],nw=TGT0[u];if(Object.keys(o).every(k=>s[k]===o[k])&&Object.keys(s).every(k=>k in o||s[k]===nw[k]))delete tg[u];else if(Object.keys(s).every(k=>s[k]===nw[k]))delete tg[u]}return tg}
-const CFG0={range:4,band:2,mv:2,mods:{bal:false,guide:true},traits:{},tgt:{},fact:{},lock:{lsp:1,lspc:1,uya:1,uyc:1,wsp:1,lax:1,uax:1}};
+const CFG0={range:4,band:2,mv:2,mods:{bal:false,guide:true},traits:{},tgt:{},fact:{},lock:{lsp:1,lspc:1,uya:1,uyc:1,ups:1,wsp:1,lax:1,uax:1}};
 let S=JSON.parse(JSON.stringify(D)),CFG=JSON.parse(JSON.stringify(CFG0));
 const FACT=()=>Object.assign({},FACT0,CFG.fact||{});
 const T=()=>Object.assign({},TGT0[S.use]||TGT0.drift,(CFG.tgt||{})[S.use]||{});
@@ -74,7 +82,6 @@ function roll(rcR){const w=wts(),a=S.wb*w.Wf/w.W,rcA=rcR+(S.rcF-rcR)*(a/S.wb),am
  return{rcA,am,dWf,dWr,tl:dWf/(dWf+dWr)*100,tgt:w.fr+5,grad:w.W*am/K*R2D,inR:w.Wr/2-dWr,inF:w.Wf/2-dWf}}
 // Travel means the rear moves and the front stays at ride height, so the body tips nose-up as the rear
 // compresses. Everything measured against the ground (anti-squat, meeting point, roll axis) needs that tip.
-const UPZ=12;// 5-link: upper arms taken as 12" each side of center (not measured), same as the 3D view
 function tip(k,s){const p=s/S.wb,c=Math.cos(p),n=Math.sin(p),g=q=>({x:k.dx+(q.x-k.dx)*c-(q.z-S.R)*n,z:S.R+(q.x-k.dx)*n+(q.z-S.R)*c});
  return Object.assign({},k,{tip:p,la:g(k.la),ua:g(k.ua),lc:g(k.lc),uc:g(k.uc)})}
 // U-joint angle change at the pinion: the axle's rotation less the driveshaft's own change in angle.
@@ -93,7 +100,7 @@ function calc(s){
  const LX=lowPar?NaN:k.la.x+ly*dl/(ly-lyc),LZ=lowPar?NaN:k.la.z+sl*(LX-k.la.x);
  const axis=(ax,az)=>{const m=lowPar||Math.abs(LX-ax)<.5?sl:(LZ-az)/(LX-ax);return{rc:az+m*(k.dx-ax),rs:-m}};
  if(S.loc==='ph'){p=phb(s);// four arms want different steer in roll: least-squares split, equal stiffness, as in the 3D view
-  let AA=0,AB=0;for(const[q,b,y,yb]of[[k.la,k.lc,ly,lyc],[k.ua,k.uc,UPZ,UPZ]]){const dx=b.x-q.x,dy=yb-y,dz=b.z-q.z,L=Math.hypot(dx,dy,dz),A=(dy*(q.x-k.dx)-dx*y)/L,B=(dz*y-dy*(q.z-p.rc))/L;AA+=A*A;AB+=A*B}
+  let AA=0,AB=0;for(const[q,b,y,yb]of[[k.la,k.lc,ly,lyc],[k.ua,k.uc,S.ups/2,S.ups/2]]){const dx=b.x-q.x,dy=yb-y,dz=b.z-q.z,L=Math.hypot(dx,dy,dz),A=(dy*(q.x-k.dx)-dx*y)/L,B=(dz*y-dy*(q.z-p.rc))/L;AA+=A*A;AB+=A*B}
   rs=AB/AA}
  else if(S.loc==='p3'||S.loc==='ta'){p=phb(s);rs=axis(k.dx,p.rc).rs}
  else if(S.loc==='f4'){const ya=S.uya/2,yc=S.uyc/2,du=k.uc.x-k.ua.x;
@@ -179,6 +186,7 @@ function VARS(){const L=S.loc,w=L==='wa'||L==='wc',up=LOCS[L].up,ae=L==='wa'?'Po
  const v=[['laz','Lower arm axle bolt height'],['lax','Lower arm axle bolt fore-aft'],['lcz','Lower arm body bolt height'],['lcx','Lower arm body bolt fore-aft'],['lsp','Lower arms apart at axle'],['lspc','Lower arms apart at body'],
   ...(L==='ta'?[]:[['uaz',up+' '+ae.toLowerCase()+' height'],['uax',up+' '+ae.toLowerCase()+' fore-aft']]),['ucz',up+' '+be.toLowerCase()+' height'],['ucx',up+' '+be.toLowerCase()+' fore-aft']];
  if(L==='f4')v.push(['uya','Upper arms apart at axle'],['uyc','Upper arms apart at body']);
+ if(L==='ph')v.push(['ups','Upper arms apart']);
  if(w)v.push(['wsp','Wishbone legs apart']);
  if(L==='ph'||L==='p3'||L==='ta')v.push(['phCz','Panhard body bolt height'],['phAz','Panhard axle bolt height']);
  return v}
@@ -269,7 +277,7 @@ function conflicts(c){const tr=c.filter(x=>x.trait&&!x.ok).map(x=>x.lab.replace(
  if(has('rs'))o.push('Roll steer comes from the lower arm angle (and the upper/wishbone on some setups). Front bolt lower than the rear gives roll understeer.');
  if(tr.length)o.push(`Couldn't get this trait along with everything else: ${tr.join(', ')}. Unlock more bolts, raise how far a bolt can move, or drop a trait.`);
  return o}
-if(typeof module!=='undefined')module.exports={get S(){return S},set S(v){S=v},get CFG(){return CFG},set CFG(v){CFG=v},D,FACT0,EX,calc,evalCar,checks,bestMoves,autoFix,withS,cp,len3,setV,getV,score,conflicts,T};
+if(typeof module!=='undefined')module.exports={get S(){return S},set S(v){S=v},get CFG(){return CFG},set CFG(v){CFG=v},D,FACT0,EX,startPH,calc,evalCar,checks,bestMoves,autoFix,withS,cp,len3,setV,getV,score,conflicts,T};
 // ===== UI =====
 const MEM={};let DIRTY=false;
 const ls={get(k){return k in MEM?JSON.parse(MEM[k]):null},set(k,v){MEM[k]=JSON.stringify(v);if(k!=='sar.ui')DIRTY=true}};
@@ -331,6 +339,7 @@ function STEPS(){const n=NM(),L=S.loc,st=[
  {id:'lc',t:'Lower arm · body bolt',d:{v:'side',hl:'lc'},how:'<b>Height</b>: floor to the bolt center. <b>Length</b>: straight line, bolt center to bolt center. The app works out how far ahead it sits. If you\'d rather plumb-bob it, enter "inches ahead" and the length updates.',f:[['lcz','Height','in',.125],['Llen','Length, bolt to bolt','in',.125],['lcx','Inches ahead of axle','in',.125]]},
  ...(L==='ta'?[]:[{id:'ua',t:n.up+' · '+n.ae,d:{v:'side',hl:'ua'},how:'<b>Height</b>: floor to the center of the '+(n.w&&L==='wa'?'joint':'bolt')+'. '+PLUMB,f:[['uaz','Height','in',.125],['uax','Inches ahead of axle','in',.125]]}])];
  if(L==='f4')st.push({id:'usp',t:'Upper arms · how far apart',d:{v:'top',hl:'u'},how:'The factory uppers angle toward the middle of the axle. Across the car, center to center: at the axle bracket bolts, then at the body bolts.',f:[['uya','Apart at the axle','in',.25],['uyc','Apart at the body','in',.25]]});
+ if(L==='ph')st.push({id:'usp',t:'Upper arms · how far apart',d:{v:'top',hl:'u'},how:'Across the car, center of one upper arm to center of the other. They run parallel, so one number covers both ends.',f:[['ups','Apart, center to center','in',.25]]});
  if(n.w)st.push({id:'usp',t:'Wishbone · legs apart',d:{v:'top',hl:'u'},how:'Across the car, center to center of the two leg mounts '+(L==='wa'?'on the frame':'on the axle tubes')+'. Spreading them makes the legs longer; the leg length updates.',f:[['wsp','Leg mounts apart','in',.5]]});
  st.push({id:'uc',t:n.up+' · '+n.be,d:{v:'side',hl:'uc'},how:'<b>Height</b>: floor to the center. <b>Length</b>: '+(n.w?'leg length, joint center to joint center':'bolt center to bolt center')+'. The app works out how far ahead it sits, or enter "inches ahead" and the length updates.',f:[['ucz','Height','in',.125],['Ulen',n.w?'Leg length, joint to joint':'Length, bolt to bolt','in',.125],['ucx','Inches ahead of axle','in',.125]]});
  if(L==='ta')st.splice(st.findIndex(x=>x.id==='uc'),1,{id:'uc',t:'Torque arm · front mount',d:{v:'side',hl:'uc'},how:'<b>Height</b>: floor to the center of the front mount pivot. <b>Inches ahead of axle</b>: plumb bob from the axle tube center and from the mount, measured along the floor. The arm itself is bolted solid to the axle, so this mount is the only point to measure.',f:[['ucz','Height','in',.125],['ucx','Inches ahead of axle','in',.25],['Ulen','Arm length, axle center to mount','in',.25]]});
@@ -397,7 +406,7 @@ function topSVG(W,H,loc,opt={}){const g=opt.g||S,L=loc||g.loc,tr=58,R=12;
  for(const sgn of[-1,1])o.push(ar(P(sgn*ly,lax),P(sgn*lyc,lcx),'#f0f2f3',lw));
  const uc='#62b0ff';
  if(L==='f4')for(const sgn of[-1,1])o.push(ar(P(sgn*g.uya/2,uax),P(sgn*g.uyc/2,ucx),uc,lw));
- else if(L==='ph')for(const sgn of[-1,1])o.push(ar(P(sgn*(ly-5),uax),P(sgn*(ly-5),ucx),uc,lw));
+ else if(L==='ph')for(const sgn of[-1,1])o.push(ar(P(sgn*g.ups/2,uax),P(sgn*g.ups/2,ucx),uc,lw));
  else if(L==='p3')o.push(ar(P(0,uax),P(0,ucx),uc,lw));
  else if(L==='ta')o.push(ar(P(4,0),P(0,ucx),uc,lw+1));
  else if(L==='wa')for(const sgn of[-1,1])o.push(ar(P(0,uax),P(sgn*g.wsp/2,ucx),uc,lw));
@@ -406,6 +415,7 @@ function topSVG(W,H,loc,opt={}){const g=opt.g||S,L=loc||g.loc,tr=58,R=12;
  if(!sm){for(const[y,x]of[[ly,lax],[-ly,lax],[lyc,lcx],[-lyc,lcx]])o.push(`<circle cx="${X(y)}" cy="${Z(x)}" r="3.5" ${ST.bu}/>`);
   const hd=(y1,y2,x,lab,col)=>{o.push(`<line x1="${X(y1)}" y1="${Z(x)}" x2="${X(y2)}" y2="${Z(x)}" stroke="${col}" stroke-width="1.6" marker-start="url(#ar)" marker-end="url(#ar)"/>`,txt(X(0),Z(x)-6,lab,'middle',col,13))};
   if(opt.hl==='l'){hd(-ly,ly,lax-4,'At axle '+frac(g.lsp),'#ffd166');hd(-lyc,lyc,lcx+2.5,'At body '+frac(g.lspc),'#ffd166')}
+  if(opt.hl==='u'&&L==='ph')hd(-g.ups/2,g.ups/2,uax-3,'Apart '+frac(g.ups),'#ffd166');
   if(opt.hl==='u'&&L==='f4'){hd(-g.uya/2,g.uya/2,uax-3,'At axle '+frac(g.uya),'#ffd166');hd(-g.uyc/2,g.uyc/2,ucx+2.5,'At body '+frac(g.uyc),'#ffd166')}
   if(opt.hl==='u'&&(L==='wa'||L==='wc'))hd(-g.wsp/2,g.wsp/2,(L==='wa'?ucx:uax)+(L==='wa'?2.5:-3),'Legs apart '+frac(g.wsp),'#ffd166');
   o.push(txt(X(0),Z(top)+2,'FRONT ↑','middle','#afb9c0',11))}
@@ -442,7 +452,7 @@ function chartSVG(rows,key,o={}){const W=340,H=170,L=38,Rr=10,Tp=10,B=26,r=CFG.r
 
 // ----- saved setups belong to a car -----
 function curCar(){const c=(ls.get('sar.saves')||[])[0];if(c){c.setups=c.setups||[];c.name=S.name}return c||null}
-const GK=['R','wb','hcg','dsL','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','wsp','phCz','phAz','phLen','phY','phSide','loc'];
+const GK=['R','wb','hcg','dsL','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','ups','wsp','phCz','phAz','phLen','phY','phSide','loc'];
 function diffs(a,b){const o=[];for(const k of GK){if(a[k]===b[k]||(typeof a[k]==='number'&&Math.abs(a[k]-b[k])<1e-6))continue;if(k==='loc')o.push('Layout: '+LOCS[a.loc].n+' → '+LOCS[b.loc].n);else if(k==='phSide')o.push('Panhard side changed');else o.push(withS(b,()=>vname(k))+': '+frac(a[k])+' → '+frac(b[k]))}return o}
 function saveSetupSheet(){const c=curCar(),n=(c?c.setups.length:0)+1,d=new Date(),def=`Setup ${n} · ${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
  $('#shBox').innerHTML=`<div class="hd"><h2 id="shT">Add this setup</h2><button type="button" class="x" data-close aria-label="Close">×</button></div><p class="note" style="font-size:16px">Adds the current geometry to the setups for <b>${esc(S.name||'My car')}</b> so you can compare it. Setups stay until you leave the page, and every one goes in your exported .txt file.</p><div class="fld" style="margin-top:12px"><label for="setname">Setup name</label><input id="setname" class="txt" maxlength="60" value="${esc(def)}" autocomplete="off"></div>${hist.length&&c?'':''}<div class="row" style="margin-top:16px"><button type="button" class="btn grow" data-close>Cancel</button><button type="button" class="btn pri grow" data-act="dosavesetup">Add setup</button></div>`;
@@ -533,7 +543,7 @@ function pSetup(){const t=T(),sv=ls.get('sar.saves')||[];
  <button type="button" class="btn pri wide" data-go="measure">Next: measure →</button>`}
 
 function fieldHTML([k,l,u,st,help]){const v=getV(k);return`<div class="fld"><label for="f-${k}">${l}${u?` <i>${u}</i>`:''}</label><div class="stp"><button type="button" data-k="${k}" data-st="${-st}" aria-label="Less ${l}">−</button><input id="f-${k}" data-k="${k}" inputmode="text" autocomplete="off" value="${isFinite(v)?+(+v).toFixed(3):''}"><button type="button" data-k="${k}" data-st="${st}" aria-label="More ${l}">+</button></div>${help?`<div class="calc">${help}</div>`:''}${/len$/.test(k)?`<div class="calc" id="calc-${k}">${lenNote(k)}</div>`:''}${SPK[k]?`<div class="calc" id="calc-${k}">${lenNote(k)}</div>`:''}</div>`}
-const SPK={lsp:'l',lspc:'l',uya:'u',uyc:'u',wsp:'u'};
+const SPK={lsp:'l',lspc:'l',uya:'u',uyc:'u',ups:'u',wsp:'u'};
 function lenNote(k){if(SPK[k]){const p=SPK[k];return`${p==='l'?'Lower arm':NM().w?'Wishbone leg':'Upper arm'} length now ${frac(len3(p))} bolt to bolt (side view stays ${frac(arm(p).len)})`}const p=k[0].toLowerCase(),a=arm(p),dy=dyA(p);return`Side view ${f(a.len,2)}″ at ${fs(a.ang,1)}° ${Math.abs(dy)>.05?`· ${f(Math.abs(dy),2)}″ sideways`:''}`}
 function measDiag(st){if(!st.d)return'';const W=360,H=st.d.v==='top'?260:230;
  const svg=st.d.v==='top'?topSVG(W,H,null,{hl:st.d.hl}):st.d.v==='rear'?rearSVG(W,H,0):sideSVG(W,H,0,{dims:st.d.hl,lines:false}).svg;return`<div class="diag"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Where to measure">${svg}</svg></div>`}
@@ -615,7 +625,7 @@ const TXT={
   how:{ph:'Set by the panhard bar height. Move both bolts the same amount and keep the bar close to level at ride height so it doesn\'t push the axle sideways as it moves.',p3:'Set by the panhard bar height. Move both bolts the same amount and keep the bar close to level at ride height.',f4:'On the factory 4-link it comes from where the angled upper arms point. Their height and angle also change anti-squat, so the two trade off.',wa:'Follows the wishbone point height (with a little help from the lower arms\' angle).',wc:'Follows the wishbone point height (with a little help from the lower arms\' angle).'},
   use:{drift:'Drift cars usually want it a bit higher so the rear transitions quickly, but too high and the rear gets snappy.'}},
  rs:{t:'Roll steer',what:'When the body leans, the arms steer the rear axle a little. The number is degrees of rear steer per degree of body roll. Plus = roll understeer (the rear follows the front, more stable). Minus = roll oversteer (the rear steps out easier).',
-  how:'Mostly the lower arm angle in side view. Front bolt lower than the rear = understeer. Front bolt higher = oversteer. On the factory 4-link and wishbones the upper adds to it. On a 5-link the uppers and lowers want different steer, so the bushings split it; that number assumes equal stiffness and uppers 24″ apart.',use:{drift:'A little understeer keeps the rear predictable once it\'s sideways. Oversteer helps initiation but makes the rear nervous.'}},
+  how:'Mostly the lower arm angle in side view. Front bolt lower than the rear = understeer. Front bolt higher = oversteer. On the factory 4-link and wishbones the upper adds to it. On a 5-link the uppers and lowers want different steer, so the bushings split it; that number assumes equal stiffness.',use:{drift:'A little understeer keeps the rear predictable once it\'s sideways. Oversteer helps initiation but makes the rear nervous.'}},
  safe:{t:'Safety checks',what:'Checked over the whole chart travel. The must-pass checks are build-or-don\'t-build. The heads-up checks are things to look at, not deal-breakers.',
   how:'<b>Anti-squat never goes negative.</b> Negative means the rear squats harder under throttle. <b>Links don\'t bind.</b> If the arms can\'t reach a point in travel, the suspension binds there. <b>Arm lines cross behind / near parallel.</b> With nearly parallel arms the meeting point runs off toward infinity and can flip behind the axle, but anti-squat % stays smooth. It only matters if anti-squat goes negative or jumps, which the checks above catch.'},
  bal:{t:'Balance',what:'Weight split and how the cornering load splits front to rear.',how:'The front share of load transfer aims for about the front weight % + 5. More front share = more push. Springs, bars and roll centers move it.'}};
@@ -633,7 +643,7 @@ const ADJ={
 const SENS={ic:[['Distance ahead',M=>M.par?NaN:M.icL,0,'″',(M,t)=>M.par?99:Math.abs(M.icL-(t.icLo+t.icHi)/2)]],ll:[['Lower arm rise toward the axle',M=>M.lslope,2,'″',(M,t)=>Math.abs(M.lslope-(t.llLo+t.llHi)/2)]],as:[['Anti-squat at ride height',M=>M.asRide,0,'%',(M,t)=>Math.abs(M.asRide-(t.asLo+t.asHi)/2)],['Anti-squat change through travel',M=>M.asMax-M.asMin,0,' pts',M=>M.asMax-M.asMin]],
  pin:[['Pinion change, worst point',M=>M.pinMax,1,'°',M=>M.pinMax]],rc:[['Roll center height',M=>M.rc,1,'″',(M,t)=>Math.abs(M.rc-(t.rcLo+t.rcHi)/2)]],
  rs:[['Roll steer',M=>M.rs,3,'',(M,t)=>Math.abs(M.rs-(t.rsLo+t.rsHi)/2)]],safe:[['Smallest angle between the arm lines',M=>M.gapMin,1,'°',M=>-M.gapMin]]};
-const dirW=(k,d)=>/^(lsp|lspc|uya|uyc|wsp)$/.test(k)?(d>0?'Wider':'Narrower'):/z$/.test(k)?(d>0?'Raise':'Lower'):(d>0?'Forward':'Back');
+const dirW=(k,d)=>/^(lsp|lspc|uya|uyc|ups|wsp)$/.test(k)?(d>0?'Wider':'Narrower'):/z$/.test(k)?(d>0?'Raise':'Lower'):(d>0?'Forward':'Back');
 function sensHTML(id){const L=SENS[id];if(!L)return'';const base=cp(S),M0=evalCar(),t=T(),step=.5;
  const rows=VARS().map(([k,l])=>{const r={k,l,v:[]};for(const d of[step,-step]){const o=cp(base);o[k]+=d;const M=withS(o,()=>evalCar());r.v.push({d,M})}return r});
  return L.map(([lab,get,dd,u,bad])=>{const b0=get(M0),bd0=bad(M0,t);
@@ -672,7 +682,7 @@ function effChips(M0,M1){const o=[],add=(lab,a,b,d,u,better)=>{if(Math.abs(a-b)<
  if(isFinite(M0.rc))add('Roll center',M0.rc,M1.rc,1,'″',dist(M1.rc,t.rcLo,t.rcHi)<dist(M0.rc,t.rcLo,t.rcHi)?true:dist(M1.rc,t.rcLo,t.rcHi)>dist(M0.rc,t.rcLo,t.rcHi)?false:null);
  add('Roll steer',M0.rs,M1.rs,3,'',dist(M1.rs,t.rsLo,t.rsHi)<dist(M0.rs,t.rsLo,t.rsHi)?true:dist(M1.rs,t.rsLo,t.rsHi)>dist(M0.rs,t.rsLo,t.rsHi)?false:null);
  return o.join('')}
-function moveText(k,d){const z=/z$/.test(k),x=/x$/.test(k)||/^(lsp|lspc|uya|uyc|wsp)$/.test(k);const dir=/^(lsp|lspc|uya|uyc|wsp)$/.test(k)?(d>0?'Wider by ':'Narrower by '):z?(d>0?'Raise ':'Lower '):(d>0?'Forward ':'Back ');return dir+frac(Math.abs(d))}
+function moveText(k,d){const z=/z$/.test(k),x=/x$/.test(k)||/^(lsp|lspc|uya|uyc|ups|wsp)$/.test(k);const dir=/^(lsp|lspc|uya|uyc|ups|wsp)$/.test(k)?(d>0?'Wider by ':'Narrower by '):z?(d>0?'Raise ':'Lower '):(d>0?'Forward ':'Back ');return dir+frac(Math.abs(d))}
 function traitHTML(){const on=CFG.traits;
  return`<section class="card" id="traits"><h3>Traits you want</h3><p>Optional. Tap any you'd like and Auto fix aims for them on top of your targets. A trait can cost you one of the softer targets, never a required safety check. Tap again to clear.</p>${TRAITS.filter(([n])=>n!=='Rear roll center'||!noRCt(T())).map(([n,g])=>`<div class="sec"><h4>${n}</h4><div class="locks">${Object.entries(g).map(([k,v])=>`<button type="button" class="lock" data-trait="${k}" aria-pressed="${!!on[k]}">${v[0]}</button>`).join('')}</div>${Object.entries(g).filter(([k])=>on[k]).map(([,v])=>`<p class="note" style="font-size:14px">${v[1]}</p>`).join('')}</div>`).join('')}</section>`}
 function pTune(){const M=evalCar(),ch=checks(M),bad=ch.filter(c=>!c.ok&&!c.info),free=VARS();
@@ -732,7 +742,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-clo
  if('close' in d&&!d.go){closeSheet();return}
  if(d.go){closeSheet();return setTab(d.go)}
  if(d.sheet)return openSheet(d.sheet);
- if(d.loc){S.loc=d.loc;BASE.loc=d.loc;saveBase();changed();render();return}
+ if(d.loc){const was=S.loc,kit=startPH(S,was,d.loc);startPH(BASE,was,d.loc);S.loc=d.loc;BASE.loc=d.loc;if(kit&&d.loc==='ph')toast('Started with the Steeda kit. Measure yours.');saveBase();changed();render();return}
  if(d.use){S.use=d.use;changed();render();return}
  if(d.tuse){flushActive();UI.tuse=d.tuse;render();return}
  if(d.mview){UI.mview=d.mview;render();return}
