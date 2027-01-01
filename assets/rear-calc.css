@@ -227,3 +227,8 @@ body{padding-bottom:0;display:flex;flex-direction:column;height:100vh;height:100
 .lim label{font-size:13px;color:var(--mute)}
 .lim input.txt{min-height:44px;margin-top:3px;padding:0 10px}
 .lim input.txt::placeholder,.angrow input.txt::placeholder{color:#82909a}
+/* Watts link card on Setup: its follow-up questions sit right under it */
+.wpick{grid-column:1/-1;border:1px solid #f47a33;border-top:0;margin-top:-10px;padding:16px 12px 12px;background:#1f292f}
+.wpick h4{font-size:16px;margin:0 0 8px}.wpick .seg+.note{margin:8px 0 0}.wpick .note+h4{margin-top:16px}.wpick .note+.note{margin-top:8px}
+.slab{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}.slab b{color:var(--ink,#fff)}#uofr{margin-top:8px}
+.prelim{border:1px solid #ffb547;border-left-width:1px;background:#3a2c12;color:#ffe2b0;padding:10px 12px;font-size:15px;line-height:1.45}.prelim b{color:#ffc978}.wpick .prelim{margin-bottom:14px}

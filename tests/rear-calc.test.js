@@ -27,11 +27,29 @@ for(const l of['f4','ph','p3','wa','wc','ta'])for(const h of[-1.5,-.5,1]){const 
  const b=m.toHeight(n,o,0);for(const k in m.D)if(typeof m.D[k]==='number')near(l+' back to '+k,b[k],o[k],1e-6);
  const mv=Object.assign(m.cp(o),{ucz:o.ucz+1}),q=m.toHeight(mv,o,h),ref=m.toHeight(o,o,h);near(l+' moved bolt stays moved',q.ucz-ref.ucz,1,1e-9);near(l+' other bolts stay put',q.laz-ref.laz,0,1e-9);
  const g=m.heightForAngle(o,o,m.upAng(n));near(l+' height for angle',g.h,h,.07)}
+// Watts link, checked against the 3D view's own link solver (it only knows "the pivot can't move sideways"): roll the axle a
+// hair and see what height it turns about and how much it steers. Pivot over the axle, and 6.5" behind it.
+// The 5-link gets the same extra room as it does with a panhard: its arms fight in roll, so the solver splits the difference.
+{const t=fs.readFileSync(path.join(__dirname,'../assets/rear-3d.js'),'utf8'),i=t.indexOf('const PHX='),j=t.indexOf('let LAY=layout()');
+ const K=new Function('S','phb',t.slice(i,j).replace('PHX=-6.6','PHX=0')+';return{kin,layout,rot}');
+ for(const l of['ph','p3','ta'])for(const wl of[1,2])for(const wpx of[0,6.5])for(const z of[9,13]){const o=Object.assign(m.cp(m.D),m.EX[l][1],{wl,wpz:z,wpx});m.S=o;const k=K(o,m.phb),C=k.layout();
+  for(const s of[-2,0,1.5]){const d=.02,h=o.tr/2,a=k.kin(s-d,s+d,C).q,b=k.kin(s+d,s-d,C).q,e=k.kin(s,s,C).q,ro=(a[3]-b[3])/2,c=m.calc(s),n=l+' wl'+wl+' z'+z+' at '+s;
+   near(n+' pushed sideways',e[2],0,1e-5);near(n+' roll center',e[1]-(a[2]-b[2])/2/ro-s,c.p.rc,l==='ph'?.7:.06);if(!wpx&&s===0)near(n+' rc rule',c.p.rc,z,1e-9);
+   if(s===0){const st=q=>{const M=k.rot(q[3],q[4],q[5]);return Math.atan2(M[0][2],M[2][2])};near(n+' roll steer',Math.abs((st(a)-st(b))/2/ro),Math.abs(c.rs),.004)}}
+  const n=m.toHeight(o,o,-1);near(l+' pivot after lowering',n.wpz,wl===1?z:z-1,wl===1?.35:1e-9);m.S=o;const c1=m.calc(1);m.S=n;near(l+' roll center after lowering',m.calc(0).p.rc,c1.p.rc,l==='ph'?.3:.25);m.S=o;const v=m.VARS().map(x=>x[0]);if(!v.includes('wpz')||v.includes('phCz')){bad++;console.log('FAIL Watts moves',v.join())}}}
+// single center links must not start inside the diff, Tune must not put them there, and going back to the factory 4-link restores it
+for(const l of['p3','wa']){const o=m.cp(m.D);if(!m.inDiff(Object.assign(m.cp(o),{loc:l}))){bad++;console.log('FAIL factory bolts should read as inside the diff',l)}
+ m.startKit(o,'f4',l);o.loc=l;if(m.inDiff(o)){bad++;console.log('FAIL starts inside the diff',l)}m.startKit(o,l,'f4');for(const k in m.D)if(typeof m.D[k]==='number')near(l+' back to factory '+k,o[k],m.D[k],1e-6)}
+// third link offset: the 3D solver must agree that it leaves pinion and roll steer alone
+{const t=fs.readFileSync(path.join(__dirname,'../assets/rear-3d.js'),'utf8'),K=new Function('S','phb',t.slice(t.indexOf('const PHX='),t.indexOf('let LAY=layout()')).replace('PHX=-6.6','PHX=0')+';return{kin,layout,rot}');
+ const at=u=>{const o=m.cp(m.D);m.startKit(o,'f4','p3');Object.assign(o,{loc:'p3',wl:1,wpz:12,uof:u});m.S=o;const k=K(o,m.phb),C=k.layout(),h=o.tr/2*Math.PI/180,y=q=>{const M=k.rot(q[3],q[4],q[5]);return Math.atan2(M[0][2],M[2][2])},a=k.kin(h,-h,C).q,b=k.kin(-h,h,C).q;return{rs:(y(a)-y(b))/(a[3]-b[3]),pin:k.kin(2,2,C).q[5]}};
+ const c=at(0);for(const u of[-6,3,9]){const d=at(u);near('offset '+u+' roll steer',d.rs,c.rs,.003);near('offset '+u+' pinion',d.pin,c.pin,1e-6)}}
 // limits count from the measured car, and holes are real holes
 {const o=m.cp(m.D);m.S=o;m.ORG=()=>o;const C=m.CFG;C.lim={laz:{lo:2,hi:0,st:1},ucz:{lo:.5,hi:.5}};C.lock=Object.assign({},C.lock);let n=0,mv=m.bestMoves();
  while(mv.length&&n++<80){const x=mv[0];m.S=Object.assign(m.cp(m.S),{[x.k]:x.S[x.k]});mv=m.bestMoves()}
  const legal=(t,S)=>{for(const k of['laz','lcz','lcx','uaz','ucz','ucx']){const d=S[k]-o[k],L=C.lim[k]||{};if(d<-(L.lo??C.mv)-1e-6||d>(L.hi??C.mv)+1e-6||(L.st&&Math.abs(d/L.st-Math.round(d/L.st))>1e-6)){bad++;console.log('FAIL limits',t,k,d)}}};
  legal('single moves',m.S);global.legal=legal;global.LO=o}
-(async()=>{{m.S=m.cp(LO);const r=await m.autoFix();legal('auto fix',r.S);m.CFG.lim={};m.S=m.cp(LO);m.ORG=()=>m.S;}
+(async()=>{{const o=m.cp(m.D);m.startKit(o,'f4','p3');o.loc='p3';m.ORG=()=>o;m.CFG.lim={};for(const use of['drift','auto']){m.S=Object.assign(m.cp(o),{use});const q=await m.autoFix();console.log('3-link auto fix',use,'misses:',q.c1.filter(x=>!x.info&&!x.ok).map(x=>x.id).join()||'none');if(m.inDiff(q.S)){bad++;console.log('FAIL auto fix put the third link in the diff')}}
+ m.CFG.lim={laz:{lo:2,hi:0,st:1},ucz:{lo:.5,hi:.5}};m.ORG=()=>LO;m.S=m.cp(LO);const r=await m.autoFix();legal('auto fix',r.S);m.CFG.lim={};m.S=m.cp(LO);m.ORG=()=>m.S;}
  m.S=m.cp(m.D);const r=await m.autoFix(),f=r.c1.filter(x=>!x.info&&!x.ok).map(x=>x.id);if(f.length){bad++;console.log('FAIL auto fix on the factory car misses',f.join())}
  console.log(bad?bad+' failed':ref.length+' positions and Auto fix pass');process.exit(bad?1:0)})();
