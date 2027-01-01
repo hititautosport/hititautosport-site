@@ -27,6 +27,16 @@ for(const l of['f4','ph','p3','wa','wc','ta'])for(const h of[-1.5,-.5,1]){const 
  const b=m.toHeight(n,o,0);for(const k in m.D)if(typeof m.D[k]==='number')near(l+' back to '+k,b[k],o[k],1e-6);
  const mv=Object.assign(m.cp(o),{ucz:o.ucz+1}),q=m.toHeight(mv,o,h),ref=m.toHeight(o,o,h);near(l+' moved bolt stays moved',q.ucz-ref.ucz,1,1e-9);near(l+' other bolts stay put',q.laz-ref.laz,0,1e-9);
  const g=m.heightForAngle(o,o,m.upAng(n));near(l+' height for angle',g.h,h,.07)}
+// Watts link, checked against the 3D view's own link solver (it only knows "the pivot can't move sideways"): roll the axle a
+// hair and see what height it turns about and how much it steers. The 3D view hangs the link behind the axle; 0 here to match the calculator.
+// The 5-link gets the same extra room as it does with a panhard: its arms fight in roll, so the solver splits the difference.
+{const t=fs.readFileSync(path.join(__dirname,'../assets/rear-3d.js'),'utf8'),i=t.indexOf('const PHX='),j=t.indexOf('let LAY=layout()');
+ const K=new Function('S','phb',t.slice(i,j).replace('PHX=-6.6','PHX=0')+';return{kin,layout,rot}');
+ for(const l of['ph','p3','ta'])for(const wl of[1,2])for(const z of[9,13]){const o=Object.assign(m.cp(m.D),m.EX[l][1],{wl,wpz:z});m.S=o;const k=K(o,m.phb),C=k.layout();
+  for(const s of[-2,0,1.5]){const d=.02,h=o.tr/2,a=k.kin(s-d,s+d,C).q,b=k.kin(s+d,s-d,C).q,e=k.kin(s,s,C).q,ro=(a[3]-b[3])/2,c=m.calc(s),n=l+' wl'+wl+' z'+z+' at '+s;
+   near(n+' pushed sideways',e[2],0,1e-5);near(n+' roll center',e[1]-(a[2]-b[2])/2/ro-s,c.p.rc,l==='ph'?.7:.05);near(n+' rc rule',c.p.rc,wl===1?z:z-s,1e-9);
+   if(s===0){const st=q=>{const M=k.rot(q[3],q[4],q[5]);return Math.atan2(M[0][2],M[2][2])};near(n+' roll steer',Math.abs((st(a)-st(b))/2/ro),Math.abs(c.rs),.004)}}
+  const n=m.toHeight(o,o,-1);near(l+' pivot after lowering',n.wpz,wl===1?z:z-1,1e-9);m.S=o;const v=m.VARS().map(x=>x[0]);if(!v.includes('wpz')||v.includes('phCz')){bad++;console.log('FAIL Watts moves',v.join())}}}
 // limits count from the measured car, and holes are real holes
 {const o=m.cp(m.D);m.S=o;m.ORG=()=>o;const C=m.CFG;C.lim={laz:{lo:2,hi:0,st:1},ucz:{lo:.5,hi:.5}};C.lock=Object.assign({},C.lock);let n=0,mv=m.bestMoves();
  while(mv.length&&n++<80){const x=mv[0];m.S=Object.assign(m.cp(m.S),{[x.k]:x.S[x.k]});mv=m.bestMoves()}

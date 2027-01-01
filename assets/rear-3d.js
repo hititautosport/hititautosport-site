@@ -21,7 +21,7 @@ const keep=()=>{try{localStorage.setItem('sar.3d',JSON.stringify({look:st.look,v
 // Body frame: x forward, y up, z toward the passenger side. Axle-local points are measured
 // from the axle center at ride height. Inputs are each wheel's travel; out comes the axle's
 // full position and rotation, plus how far any link would have to stretch (bind).
-const PHX=-6.6,TAZ=4.5;
+const PHX=-6.6,TAZ=4.5,WC=2.75,WL=19;// Watts link: bell crank half height, link end to center. Drawing sizes, not measured
 function layout(){const R=S.R,L=S.loc,sg=S.phSide==='pass'?1:-1,out=[];
  const add=(id,kind,a,b,o)=>out.push(Object.assign({id,kind,a,b},o));
  for(const s of[-1,1])add('l'+s,'len',[S.lax,S.laz-R,s*S.lsp/2],[S.lcx,S.lcz,s*S.lspc/2],{part:'lca',side:s});
@@ -31,7 +31,9 @@ function layout(){const R=S.R,L=S.loc,sg=S.phSide==='pass'?1:-1,out=[];
  if(L==='wa')for(const s of[-1,1])add('w'+s,'len',[S.uax,S.uaz-R,0],[S.ucx,S.ucz,s*S.wsp/2],{part:'wish',side:s});
  if(L==='wc')for(const s of[-1,1])add('w'+s,'len',[S.uax,S.uaz-R,s*S.wsp/2],[S.ucx,S.ucz,0],{part:'wish',side:s});
  if(L==='ta')add('ta','y',[S.ucx,S.ucz-R,TAZ],[S.ucx,S.ucz,TAZ],{part:'ta'});
- if(L==='ph'||L==='p3'||L==='ta'){const yA=sg*(S.phY-phb(0).span);add('ph','len',[PHX,S.phAz-R,yA],[PHX,S.phCz,sg*S.phY],{part:'ph'})}
+ // Watts link: its pivot can't move sideways between body and axle. wl 1 = pivot on the axle, 2 = on the chassis
+ if(S.wl&&(L==='ph'||L==='p3'||L==='ta'))add('wt',S.wl===1?'za':'zb',[PHX,S.wpz-R,0],[PHX,S.wpz,0],{part:'wt'});
+ else if(L==='ph'||L==='p3'||L==='ta'){const yA=sg*(S.phY-phb(0).span);add('ph','len',[PHX,S.phAz-R,yA],[PHX,S.phCz,sg*S.phY],{part:'ph'})}
  for(const c of out)c.L=Math.hypot(c.b[0]-c.a[0],c.b[1]-c.a[1]-R,c.b[2]-c.a[2]);
  return out}
 const mul3=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
@@ -39,7 +41,8 @@ function rot(f,p,t){const cf=Math.cos(f),sf=Math.sin(f),cp=Math.cos(p),sp=Math.s
  return mul3([[cp,0,sp],[0,1,0],[-sp,0,cp]],mul3([[ct,-st,0],[st,ct,0],[0,0,1]],[[1,0,0],[0,cf,-sf],[0,sf,cf]]))}
 function xf(q,a){const M=rot(q[3],q[4],q[5]);return[0,1,2].map(i=>q[i]+M[i][0]*a[0]+M[i][1]*a[1]+M[i][2]*a[2])}
 function resid(q,sL,sR,C){const h=S.tr/2,W=60,r=[W*(xf(q,[0,0,-h])[1]-S.R-sL),W*(xf(q,[0,0,h])[1]-S.R-sR)];
- for(const c of C){const p=xf(q,c.a);r.push(c.kind==='y'?p[1]-c.b[1]:Math.hypot(c.b[0]-p[0],c.b[1]-p[1],c.b[2]-p[2])-c.L)}return r}
+ for(const c of C){if(c.kind==='zb'){const M=rot(q[3],q[4],q[5]);r.push([0,1,2].reduce((t,i)=>t+M[i][2]*(c.b[i]-q[i]),0));continue}
+  const p=xf(q,c.a);r.push(c.kind==='za'?p[2]-c.b[2]:c.kind==='y'?p[1]-c.b[1]:Math.hypot(c.b[0]-p[0],c.b[1]-p[1],c.b[2]-p[2])-c.L)}return r}
 function gauss(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);
  for(let i=0;i<n;i++){let p=i;for(let k=i+1;k<n;k++)if(Math.abs(M[k][i])>Math.abs(M[p][i]))p=k;[M[i],M[p]]=[M[p],M[i]];
   const d=M[i][i]||1e-12;for(let k=i+1;k<n;k++){const f=M[k][i]/d;for(let j=i;j<=n;j++)M[k][j]-=f*M[i][j]}}
@@ -122,6 +125,8 @@ const PARTS={
  wish:['Wishbone','Two legs to one ball joint',0xe8b23a],
  ta:['Torque arm','Bolted to the housing, front slides in its mount',0xe8b23a],
  ph:['Panhard bar','Chromoly tube, rod ends',0xc0504d],
+ wt:['Watts link bars','One to each side, rod ends',0xc0504d],
+ wtc:['Bell crank','Turns on the center pivot. That pivot is the roll center',0xffd166],
  phb:['Body-side panhard mount','Slotted, with a brace across to the other rail',0x4f7d8a],
  pha:['Axle-side panhard mount','Ties into the diff cover bolts and the lower arm bracket',0x8e6bbf],
  chassis:['Frame rails and crossmembers','Body steel, painted',0x9aa5ad],
@@ -277,7 +282,21 @@ function kitPanhard(c){const[,ya,za]=c.a,[,yb,zb]=c.b,sa=Math.sign(za),sb=Math.s
   for(const[y,q]of[[4.9,3.1],[0,4.95],[-4.9,3.1]])axle.add(at(mk(hex(.36,.4,'x'),'hw','zinc',{edge:false}),-4.85,y,m(q)[0]));
   axle.add(bar(V(-5.1,-.55,m(6.3)[0]),V(PHX+1.6,Math.max(bot+1,Math.min(top-1,-1.6)),za-sa*1.2),1.1,'pha','pink'))}}
 // Only draw the kit where it would physically go; odd measurements fall back to the plain brackets
-const kitFits=()=>S.loc==='ph'&&S.ups/2>=11.5&&S.ups/2<=19&&S.uaz-S.R>=3.5&&S.uaz-S.R<=11&&Math.abs(S.uax)<=4&&LAY.filter(c=>c.id==='ph').every(c=>Math.abs(Math.abs(c.a[2])-ZR)<=3&&Math.abs(Math.abs(c.b[2])-ZR)<=3&&c.a[2]*c.b[2]<0&&c.b[1]>5&&c.b[1]<17&&c.a[1]+S.R>5&&c.a[1]+S.R<17);
+const kitFits=()=>S.loc==='ph'&&!S.wl&&S.ups/2>=11.5&&S.ups/2<=19&&S.uaz-S.R>=3.5&&S.uaz-S.R<=11&&Math.abs(S.uax)<=4&&LAY.filter(c=>c.id==='ph').every(c=>Math.abs(Math.abs(c.a[2])-ZR)<=3&&Math.abs(Math.abs(c.b[2])-ZR)<=3&&c.a[2]*c.b[2]<0&&c.b[1]>5&&c.b[1]<17&&c.a[1]+S.R>5&&c.a[1]+S.R<17);
+
+// Watts link: bell crank on one side, two bars out to the other side. Bolts run fore-aft.
+function wattsBuild(c){const R=S.R,y=S.wpz,on1=S.wl===1,car=on1?axle:body,out=on1?body:axle,y0=on1?y-R:y,yo=on1?y:y-R,x=PHX-1;
+ const ends=[[yo+WC,-WL],[yo-WC,WL]];
+ for(const[h,z]of ends){if(on1)clevisX(body,x,h,bodyBase(x,h,z),z,'cbr');else{const b=h>0?Math.max(0,h-2.8):Math.min(0,h+2.8);clevisX(axle,x,h,b,z,'abr');axle.add(at(mk(box(-x+1.2,1.6,3),'abr','powder'),x/2-.6,b,z))}}
+ if(on1)axle.add(at(mk(box(3.2,Math.max(3,Math.abs(y0)+2.4),3),'abr','powder'),x+2.3,y0/2,0));
+ else{const t=railY(x)-1.6;body.add(at(mk(box(2.6,2.2,2*ZR),'chassis','paint'),x+1.9,t,0),at(mk(box(2,Math.max(1.5,t-y+1.6),3.2),'cbr','powder'),x+1.9,(t+y-1.6)/2,0))}
+ const g=new THREE.Group();g.add(mk(plateYZ([[-.9,-WC-.9],[.9,-WC-.9],[1.5,0],[.9,WC+.9],[-.9,WC+.9],[-1.5,0]],.5,[[0,WC,WC,.34],[0,-WC,-WC,.34]]),'wtc','anod'),mk(cyl(.95,2.4,'x',28),'wtc','alum'),at(mk(hex(.7,.5,'x'),'hw','zinc'),-1.35,0,0));
+ g.matrixAutoUpdate=false;root.add(g);const bars=ends.map(()=>{const l=link(WL,.56,'rod','rod','x','wt');root.add(l);return l});dyn.watts={g,bars,ends,on1,p:[x,y0,0],x}}
+// Turn the bell crank to the angle where both bars keep their length, then hang the bars on it
+function wattsPose(Aw,Bw){const w=dyn.watts;if(!w||!w.g.parent)return;const car=w.on1?Aw:Bw,oth=w.on1?Bw:Aw,O=w.ends.map(([h,z])=>V(w.x,h,z).applyMatrix4(oth)),tip=(a,k)=>V(w.p[0],w.p[1]+k*WC*Math.cos(a),k*WC*Math.sin(a)).applyMatrix4(car),err=a=>tip(a,1).distanceTo(O[0])+tip(a,-1).distanceTo(O[1])-2*WL;
+ let lo=-1.3,hi=1.3;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(err(m)>0)hi=m;else lo=m}const a=(lo+hi)/2;
+ w.g.matrix.copy(car).multiply(new THREE.Matrix4().makeTranslation(...w.p)).multiply(new THREE.Matrix4().makeRotationX(a));w.g.matrixWorldNeedsUpdate=true;
+ w.bars.forEach((l,i)=>orient(l,tip(a,i?-1:1),O[i]))}
 
 // ---------- build ----------
 function build(){
@@ -292,11 +311,12 @@ function build(){
  // axle housing
  axle88(f4);
  // links and their brackets
- links={};
+ links={};dyn.watts=null;
  for(const c of LAY){const[a,b]=[c.a,c.b];
   if(kitOn&&c.id==='ph'){kitPanhard(c);root.add(links.ph=link(c.L,.62,'rod','rod','x','ph'));continue}
   if(c.id==='ph'){clevisX(axle,PHX,a[1],a[1]-2.8,a[2],'abr');axle.add(at(mk(new THREE.BoxGeometry(5.6,1.6,3),'abr','powder'),PHX/2-.6,a[1]-2.1,a[2]));
    clevisX(body,PHX,b[1],bodyBase(PHX,b[1],b[2]),b[2],'cbr');root.add(links.ph=link(c.L,.68,'rod','rod','x','ph'));continue}
+  if(c.id==='wt'){wattsBuild(c);continue}
   if(c.kind==='y'){// torque arm: bolted to the housing, front end rides in a body mount
    axle.add(boxBetween(V(3.5,1.2,0),V(a[0]-1.2,a[1],0),2.6,1.8,'ta','powder').translateZ(a[2]));
    axle.add(at(mk(new THREE.BoxGeometry(3,4.2,2.6),'ta','powder'),3.2,.4,a[2]),at(mk(cyl(1.25,2.2,'z',28),'ta','powder'),a[0],a[1],a[2]),at(mk(cyl(.85,2.4,'z',24),'bush','poly',{edge:false}),a[0],a[1],a[2]));
@@ -366,6 +386,7 @@ function pose(){if(!K)return;const q=K.q,Arel=M4(q),Ag=M4([q[0],S.R,q[2],0,q[4],
  const gy=(1-anchorT)*Math.min(st.sL,st.sR);ground.position.y=gy;grid.position.y=gy+.01;
  const AW=a=>new THREE.Vector3(...a).applyMatrix4(Aw),BW=b=>new THREE.Vector3(...b).applyMatrix4(Bw);
  for(const c of LAY){const l=links[c.id];if(l)orient(l,AW(c.a),BW(c.b))}
+ wattsPose(Aw,Bw);
  for(const sp of dyn.springs){const a=AW(sp.c.a),b=BW(sp.c.b),s=a.clone().lerp(b,sp.t);s.y+=1.3;const L=orient(sp.g,s,sp.top.clone().applyMatrix4(Bw));sp.sp.scale.y=L/sp.L0}
  for(const sh of dyn.shocks){const a=AW([-3.2,-2.8,sh.z]),b=sh.top.clone().applyMatrix4(Bw);orient(sh.lo,a,b);orient(sh.up,b,a)}
  {const a=AW([9.65,PY,DZ]),b=BW([60.5,13.5,DZ]),L=orient(dyn.ds,a,b);dyn.dsTube.scale.y=L;dyn.dsTube.position.y=L/2}
@@ -380,7 +401,7 @@ function update(){const prev=K,r=kin(st.sL,st.sR,LAY,lastQ);
  ov.clear();const c=cur,k=c.k,flat=Math.abs(rollDeg)<.15,v=(x,y)=>V(x,y,0);
  if(flat&&c.ic){ov.add(seg(v(k.la.x,k.la.z),v(c.ic.x,c.ic.z),OVM.arm),seg(v(k.ua.x,k.ua.z),v(c.ic.x,c.ic.z),OVM.arm),dot(v(c.ic.x,c.ic.z),OVM.ic))}
  if(flat&&isFinite(c.tan)){const xe=S.wb;ov.add(seg(v(k.dx,0),v(xe,c.tan*(xe-k.dx)),OVM.as,.13),seg(v(xe,0),v(xe,c.h),OVM.ref,.1),dot(v(xe,c.h),OVM.ref,.55),dot(v(k.dx,0),OVM.as,.5))}
- const rcP=isFinite(c.p.rc)&&flat?v(k.dx+(LAY.some(l=>l.id==='ph')?PHX:0),c.p.rc):null;if(rcP)ov.add(dot(rcP,OVM.rc,.75));
+ const rcP=isFinite(c.p.rc)&&flat?v(k.dx+(LAY.some(l=>l.id==='ph'||l.id==='wt')?PHX:0),c.p.rc):null;if(rcP)ov.add(dot(rcP,OVM.rc,.75));
  dyn.tagPts={ic:flat&&c.ic?v(c.ic.x,c.ic.z):null,rc:rcP,as:flat&&isFinite(c.tan)?v(S.wb,c.tan*(S.wb-k.dx)):null};
  ov.visible=st.lines;pose();readouts();return true}
 
@@ -391,7 +412,7 @@ function readouts(){const c=cur,pin=c.pin-ride.pin,steer=steerOf(K.q)*R2D,ratio=
  $('as').className='as '+(good?'ok':'out');
  $('as').innerHTML=`<span>Anti-squat</span><b>${isFinite(c.as)?Math.round(c.as):'—'}<small>%</small></b><i>${ride0?'at ride height':`${frac(Math.abs(hv))} ${hv>0?'bump':'droop'}`}</i><i>${far?`no target past ±${H.band}″`:`${good?'in target':c.as<lo?'low':'high'} · ${lo}–${hi}%`}</i>`;
  $('info').innerHTML=`<span>Rear steer <b>${Math.abs(steer).toFixed(2)}°</b> <i>${ratio.toFixed(3)}/deg ${us}</i></span><span class="${K.bind>.03?'bad':''}">Link bind <b>${K.bind.toFixed(3)}″</b></span><span>Axle shift <b>${frac(Math.abs(lat))}</b> <i>${Math.abs(lat)<.02?'centered':lat>0?'to passenger':'to driver'}</i></span>`+
-  (S.loc==='ph'?'<p>Four arms plus a panhard hold the axle one way too many, so in roll the rod ends and bushings have to give. Rear steer splits that fight evenly between them.</p>'+(kitOn?'<p>Steeda kit shown. Bracket shapes are scaled off a photo of ours. Don\'t build parts from them.</p>':''):S.loc==='f4'?'<p>Stock rubber bushings also twist in roll, which adds stiffness the link math doesn\'t count.</p>':'');
+  (S.loc==='ph'?'<p>Four arms plus '+(S.wl?'a Watts link':'a panhard')+' hold the axle one way too many, so in roll the rod ends and bushings have to give. Rear steer splits that fight evenly between them.</p>'+(kitOn?'<p>Steeda kit shown. Bracket shapes are scaled off a photo of ours. Don\'t build parts from them.</p>':''):S.loc==='f4'?'<p>Stock rubber bushings also twist in roll, which adds stiffness the link math doesn\'t count.</p>':'');
  sides()}
 // Rear steer = where the axle's own centerline points, seen from above the ground. The yaw angle alone is
 // only right with the axle untilted, so it drifts off the calculator's number away from ride height.
@@ -519,7 +540,7 @@ for(const b of wrap.querySelectorAll('[data-tg]'))b.onclick=()=>{const k=b.datas
 
 // ---------- talk to the calculator ----------
 let attached=null,sig='',where='',syncing=false;
-const GEOK=['loc','R','tr','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','ups','wsp','phSide','phY','phLen','phCz','phAz','wb','hcg','use'];
+const GEOK=['loc','R','tr','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','ups','wsp','phSide','phY','phLen','phCz','phAz','wl','wpz','wb','hcg','use'];
 const sigOf=o=>GEOK.map(k=>o[k]).join('|');
 function toCalc(){if(syncing||!attached||attached.dataset.where!=='report')return;syncing=true;try{H.setTravel((st.sL+st.sR)/2)}finally{syncing=false}}
 function sync(){const host=document.querySelector('.r3d-host');
