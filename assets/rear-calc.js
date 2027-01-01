@@ -8,7 +8,8 @@ const D={name:'My car',loc:'f4',use:'drift',wb:101.3,R:11.75,hcg:19.5,launch:.6,
  lax:-.5,laz:8.125,lcx:16.9,lcz:8.25,lsp:42.5,lspc:35.5,
  uax:-1.25,uaz:15.625,ucx:6.59,ucz:14.625,uya:13.25,uyc:22.875,ups:28,wsp:30,
  phSide:'pass',phY:19,phLen:36,phCz:15,phAz:13,
- lf:877,rf:877,lr:662,rr:661,tf:60.6,tr:59.1,ks_f:425,mr_f:.62,kb_f:250,ks_r:210,mr_r:.69,kb_r:0,rcF:2,lat:1.1,dsL:46};
+ lf:877,rf:877,lr:662,rr:661,tf:60.6,tr:59.1,ks_f:425,mr_f:.62,kb_f:250,ks_r:210,mr_r:.69,kb_r:0,rcF:2,lat:1.1,dsL:46,
+ rh:0,dh:0};// rh = base ride height (fender lip, 0 = not entered). dh = how far this setup sits above (+) or below (-) where it was measured.
 // Measured factory SN95 4-link (editable in Settings)
 const FACT0={loc:'f4',wb:101.3,R:11.75,tf:60.6,tr:59.1,lax:-.5,laz:8.125,lcx:16.9,lcz:8.25,lsp:42.5,lspc:35.5,uax:-1.25,uaz:15.625,ucx:6.59,ucz:14.625,uya:13.25,uyc:22.875,lf:877,rf:877,lr:662,rr:661,hcg:19.5,ks_r:210,mr_r:.69,kb_r:0};
 const GEO=['R','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','ups','wsp','phSide','phY','phLen','phCz','phAz','hcg','wb','mr_r','kb_r','ks_f','ks_r','kb_f','mr_f'];
@@ -47,7 +48,7 @@ const TGT0={
 // Earlier defaults: a stored profile still equal to these was never edited, so it takes the new ones.
 const TGT_OLD={drift:{asLo:70,asHi:85,bandLo:55,bandHi:100,pin:5,rcLo:14,rcHi:16,rsLo:0,rsHi:.08},auto:{asLo:60,asHi:90,bandLo:45,bandHi:105,pin:5,rcLo:11,rcHi:13,rsLo:0,rsHi:.08},road:{asLo:50,asHi:65,bandLo:35,bandHi:80,pin:5,rcLo:10,rcHi:12,rsLo:0,rsHi:.08},drag:{asLo:100,asHi:130,bandLo:85,bandHi:145,pin:4,rcLo:11,rcHi:13,rsLo:0,rsHi:.08}};
 function migTgt(tg){tg=tg||{};for(const u of Object.keys(TGT_OLD)){const s=tg[u];if(!s)continue;const o=TGT_OLD[u],nw=TGT0[u];if(Object.keys(o).every(k=>s[k]===o[k])&&Object.keys(s).every(k=>k in o||s[k]===nw[k]))delete tg[u];else if(Object.keys(s).every(k=>s[k]===nw[k]))delete tg[u]}return tg}
-const CFG0={range:4,band:2,mv:2,mods:{bal:false,guide:true},traits:{},tgt:{},fact:{},lock:{lsp:1,lspc:1,uya:1,uyc:1,ups:1,wsp:1,lax:1,uax:1}};
+const CFG0={range:4,band:2,mv:2,mods:{bal:false,guide:true},traits:{},tgt:{},fact:{},lim:{},lock:{lsp:1,lspc:1,uya:1,uyc:1,ups:1,wsp:1,lax:1,uax:1}};
 let S=JSON.parse(JSON.stringify(D)),CFG=JSON.parse(JSON.stringify(CFG0));
 const FACT=()=>Object.assign({},FACT0,CFG.fact||{});
 const T=()=>Object.assign({},TGT0[S.use]||TGT0.drift,(CFG.tgt||{})[S.use]||{});
@@ -77,6 +78,24 @@ function solve(s){
  if(TA){const f=g(P(uo,dx,th));return{ok,dx,th,ta:1,ax:{x:dx,z:R},la:g(P(lo,dx,th)),ua:{x:dx,z:R},lc:{x:Lc.x,z:Lc.z-s},uc:f}}
  return{ok,dx,th,ax:{x:dx,z:R},la:g(P(lo,dx,th)),ua:g(P(uo,dx,th)),lc:{x:Lc.x,z:Lc.z-s},uc:{x:Uc.x,z:Uc.z-s}};
 }
+// The same car sitting h inches higher (+) or lower (-), front and rear together. Body mounts and CG move with the
+// body; the arms swing the axle fore-aft and rotate it, so its bolts move a little too. Link lengths don't change.
+const DHMAX=6;
+function atHeight(o,h){if(!h)return cp(o);return withS(o,()=>{const k=solve(-h);if(!k.ok)return null;const n=cp(S),pb=phb(-h);
+ const put=(p,a,c)=>{if(a){n[p+'ax']=a.x-k.dx;n[p+'az']=a.z}n[p+'cx']=c.x-k.dx;n[p+'cz']=c.z};
+ put('l',k.la,k.lc);put('u',k.ta?null:k.ua,k.uc);
+ n.phLen=pb.span;n.phCz=S.phCz+h;n.hcg=S.hcg+h;n.wb=S.wb-k.dx;n.dh=(S.dh||0)+h;return n})}
+// Same setup at another ride height. Bolts already moved on the car stay moved by the same amount.
+function toHeight(cur,base,h){const was=cur.dh||0;if(base.loc!==cur.loc)return atHeight(cur,h-was);
+ const a=atHeight(base,was),b=atHeight(base,h);if(!a||!b)return null;const n=cp(cur);
+ for(const k of['lax','laz','lcx','lcz','uax','uaz','ucx','ucz','phCz','phAz','phLen','hcg','wb'])n[k]=cur[k]+b[k]-a[k];n.dh=h;
+ return withS(n,()=>[-1,0,1].every(s=>solve(s).ok))?n:null}
+// Lower arm angle in degrees, + = uphill toward the axle. Finds the ride height that gives it.
+const upAng=o=>-withS(o,()=>arm('l').ang);
+function heightForAngle(cur,base,deg){let pts=[];for(let h=-DHMAX;h<=DHMAX+1e-9;h+=.25){const o=toHeight(cur,base,h);if(o)pts.push([h,upAng(o)])}
+ let best=null;for(let i=1;i<pts.length;i++){let[a,x]=pts[i-1],[b,y]=pts[i];if(b-a>.26||(x-deg)*(y-deg)>0)continue;for(let j=0;j<30;j++){const m=(a+b)/2,z=upAng(toHeight(cur,base,m));if((x-deg)*(z-deg)<=0){b=m;y=z}else{a=m;x=z}}
+  const h=Math.round((a+b)/2*16)/16;if(best===null||Math.abs(h-(cur.dh||0))<Math.abs(best-(cur.dh||0)))best=h}
+ return{h:best,lo:pts.length?Math.min(...pts.map(q=>q[1])):NaN,hi:pts.length?Math.max(...pts.map(q=>q[1])):NaN}}
 function phb(s){const Lt=Math.hypot(S.phLen,S.phCz-S.phAz),zc=S.phCz-s,dz=zc-S.phAz,span=Math.sqrt(Math.max(Lt*Lt-dz*dz,1e-6)),sign=S.phSide==='pass'?1:-1;
  return{span,rc:zc+(S.phAz-zc)*(S.phY/span),ang:Math.atan2(dz,span)*R2D,shift:sign*(S.phLen-span),sign}}
 function roll(rcR){const w=wts(),a=S.wb*w.Wf/w.W,rcA=rcR+(S.rcF-rcR)*(a/S.wb),am=S.hcg-rcA;
@@ -88,7 +107,7 @@ function roll(rcR){const w=wts(),a=S.wb*w.Wf/w.W,rcA=rcR+(S.rcF-rcR)*(a/S.wb),am
 function tip(k,s){const p=s/S.wb,c=Math.cos(p),n=Math.sin(p),g=q=>({x:k.dx+(q.x-k.dx)*c-(q.z-S.R)*n,z:S.R+(q.x-k.dx)*n+(q.z-S.R)*c});
  return Object.assign({},k,{tip:p,la:g(k.la),ua:g(k.ua),lc:g(k.lc),uc:g(k.uc)})}
 // U-joint angle change at the pinion: the axle's rotation less the driveshaft's own change in angle.
-function ujoint(k,s){const X=9.9,Z=-1.3,zf=13.5,L=S.dsL||46,z0=S.R+Z,xf=X+Math.sqrt(Math.max(L*L-(zf-z0)**2,1)),x=k.dx+X*Math.cos(k.th)-Z*Math.sin(k.th),z=S.R+s+X*Math.sin(k.th)+Z*Math.cos(k.th);
+function ujoint(k,s){const X=9.9,Z=-1.3,zf=13.5+(S.dh||0),L=S.dsL||46,z0=S.R+Z,xf=X+Math.sqrt(Math.max(L*L-(zf-z0)**2,1)),x=k.dx+X*Math.cos(k.th)-Z*Math.sin(k.th),z=S.R+s+X*Math.sin(k.th)+Z*Math.cos(k.th);
  return(k.th-(Math.atan2(zf-z,xf-x)-Math.atan2(zf-z0,xf-X)))*R2D}
 function calc(s){
  const k=tip(solve(s),s),w=wts(),a=S.wb*w.Wf/w.W,h=S.hcg-s*(1-a/S.wb);
@@ -193,6 +212,12 @@ function VARS(){const L=S.loc,w=L==='wa'||L==='wc',up=LOCS[L].up,ae=L==='wa'?'Po
  if(w)v.push(['wsp','Wishbone legs apart']);
  if(L==='ph'||L==='p3'||L==='ta')v.push(['phCz','Panhard body bolt height'],['phAz','Panhard axle bolt height']);
  return v}
+// How far each bolt may go. Always counted from where it was measured, so moves can't add up past the limit.
+// CFG.lim[k] = {lo,hi,st}: inches down/back, inches up/forward, hole spacing. Anything left out uses the move limit, any spot.
+let ORG=()=>S;
+function boltRange(keys){const o=ORG(),R={};for(const k of keys){const L=(CFG.lim||{})[k]||{};R[k]={o:o[k],lo:o[k]-(L.lo??CFG.mv),hi:o[k]+(L.hi??CFG.mv),st:L.st||0}}return R}
+function fit(k,v,R){const q=R[k];if(!q.st)return Math.min(q.hi,Math.max(q.lo,v));
+ return q.o+Math.min(Math.floor((q.hi-q.o)/q.st+1e-6),Math.max(-Math.floor((q.o-q.lo)/q.st+1e-6),Math.round((v-q.o)/q.st)))*q.st}
 const vname=k=>(VARS().find(v=>v[0]===k)||[k,k])[1];
 
 // ----- scoring -----
@@ -209,17 +234,19 @@ function score(M,base,keys){const t=T();let e=0;
 const scoreNow=(base,keys)=>score(evalCar(),base,keys);
 
 // ----- single best moves: one bolt at a time -----
-function bestMoves(){const base=cp(S),s0=scoreNow(),free=VARS().map(v=>v[0]).filter(k=>!CFG.lock[k]),out=[];
- for(const k of free){let best=null;for(let d=-CFG.mv;d<=CFG.mv+1e-9;d+=.125){if(Math.abs(d)<1e-9)continue;const o=cp(base);o[k]=base[k]+d;const sc=withS(o,()=>scoreNow(base,[k]));if(!best||sc<best.sc-1e-9||(Math.abs(sc-best.sc)<1e-9&&Math.abs(d)<Math.abs(best.d)))best={k,d,sc}}
+function bestMoves(){const base=cp(S),s0=scoreNow(),free=VARS().map(v=>v[0]).filter(k=>!CFG.lock[k]),R=boltRange(free),out=[];
+ for(const k of free){let best=null;const q=R[k],ds=[];if(q.st)for(let n=-Math.floor((q.o-q.lo)/q.st+1e-6);q.o+n*q.st<=q.hi+1e-6;n++)ds.push(q.o+n*q.st-base[k]);
+  else for(let n=Math.ceil((q.lo-base[k])/.125-1e-6);base[k]+n*.125<=q.hi+1e-6;n++)ds.push(n*.125);
+  for(const d of ds){if(Math.abs(d)<1e-6)continue;const o=cp(base);o[k]=base[k]+d;const sc=withS(o,()=>scoreNow(base,[k]));if(!best||sc<best.sc-1e-9||(Math.abs(sc-best.sc)<1e-9&&Math.abs(d)<Math.abs(best.d)))best={k,d,sc}}
   if(best&&best.sc<s0-1e-6){const o=cp(base);o[k]+=best.d;best.S=o;best.gain=s0-best.sc;out.push(best)}}
  return out.sort((a,b)=>b.gain-a.gain)}
 
 // ----- full search: fewest changes that meet the targets -----
-function psearch(keys,start,base,iters){return withS(cp(start),()=>{const mv=CFG.mv,lim=k=>[base[k]-mv,base[k]+mv];
+function psearch(keys,start,base,iters,R){return withS(cp(start),()=>{const go=(k,v,d)=>fit(k,v+(d<0?-1:1)*Math.max(Math.abs(d),R[k].st),R);
  let best=scoreNow(base,keys);const st=keys.map(()=>.5);
  for(let it=0;it<iters;it++){let imp=false;
-  for(let i=0;i<keys.length&&!imp;i++){const k=keys[i],[lo,hi]=lim(k);for(const dir of[1,-1]){const old=S[k],nv=Math.min(hi,Math.max(lo,old+dir*st[i]));if(Math.abs(nv-old)<1e-9)continue;S[k]=nv;const s2=scoreNow(base,keys);if(s2<best-1e-9){best=s2;imp=true;break}S[k]=old}}
-  if(!imp&&keys.length>1)pair:for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++)for(const di of[1,-1])for(const dj of[1,-1]){const ki=keys[i],kj=keys[j],[li,hi_]=lim(ki),[lj,hj]=lim(kj),oi=S[ki],oj=S[kj];S[ki]=Math.min(hi_,Math.max(li,oi+di*st[i]));S[kj]=Math.min(hj,Math.max(lj,oj+dj*st[j]));const s2=scoreNow(base,keys);if(s2<best-1e-9){best=s2;imp=true;break pair}S[ki]=oi;S[kj]=oj}
+  for(let i=0;i<keys.length&&!imp;i++){const k=keys[i];for(const dir of[1,-1]){const old=S[k],nv=go(k,old,dir*st[i]);if(Math.abs(nv-old)<1e-9)continue;S[k]=nv;const s2=scoreNow(base,keys);if(s2<best-1e-9){best=s2;imp=true;break}S[k]=old}}
+  if(!imp&&keys.length>1)pair:for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++)for(const di of[1,-1])for(const dj of[1,-1]){const ki=keys[i],kj=keys[j],oi=S[ki],oj=S[kj];S[ki]=go(ki,oi,di*st[i]);S[kj]=go(kj,oj,dj*st[j]);const s2=scoreNow(base,keys);if(s2<best-1e-9){best=s2;imp=true;break pair}S[ki]=oi;S[kj]=oj}
   if(!imp){let done=true;for(let i=0;i<st.length;i++){st[i]/=2;if(st[i]>.03)done=false}if(done)break}}
  return{S:cp(S),score:best}})}
 let AUTO_STARTS=12,AUTO_SAMPLES=3000,REQW=30;
@@ -231,26 +258,26 @@ async function autoFix(prog){const safe=r=>r.c1.every(c=>!c.req||c.ok),r=await a
  const C=CFG,tr=C.traits;let r3;C.traits={};try{r3=await autoSearch(prog)}finally{C.traits=tr}
  r3.c0=checks(r3.M0);r3.c1=checks(r3.M1);if(!safe(r3))return r;r3.dropped=true;return r3}
 async function autoSearch(prog){prog=prog||(()=>{});const tick=()=>new Promise(r=>setTimeout(r,0));
- const base=cp(S),free=VARS().map(v=>v[0]).filter(k=>!CFG.lock[k]),ev=o=>withS(cp(o),()=>evalCar()),met=o=>allOk(checks(ev(o)));
+ const base=cp(S),free=VARS().map(v=>v[0]).filter(k=>!CFG.lock[k]),R=boltRange(free),ev=o=>withS(cp(o),()=>evalCar()),met=o=>allOk(checks(ev(o)));
  const bad=o=>withS(cp(o),()=>scoreNow()),moved=o=>free.filter(k=>Math.abs(o[k]-base[k])>1e-6);
  let cur={S:base,score:bad(base)},chosen=[];
  // 1) add one bolt at a time, the one that helps most. No cap on how many.
  while(!met(cur.S)&&chosen.length<free.length){let bc=null;const cands=free.filter(k=>!chosen.includes(k));
   for(let i=0;i<cands.length;i++){prog(`Trying ${chosen.length+1} change${chosen.length?'s':''}: ${i+1} of ${cands.length}`);await tick();
-   const r=psearch([...chosen,cands[i]],cur.S,base,40);if(!bc||r.score<bc.r.score)bc={k:cands[i],r}}
+   const r=psearch([...chosen,cands[i]],cur.S,base,40,R);if(!bc||r.score<bc.r.score)bc={k:cands[i],r}}
   if(!bc||bad(bc.r.S)>=bad(cur.S)-1e-6)break;chosen.push(bc.k);cur={S:bc.r.S,score:bad(bc.r.S)}}
  // 2) still not there: open up every free bolt at once, from many starting points
  if(!met(cur.S)&&free.length>1){let seed=12345;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,N=AUTO_STARTS;
   const starts=[cur.S,base],t0=Date.now();
   // sample the whole range first, then only climb from the most promising spots
   let pool=[];for(let i=0;i<AUTO_SAMPLES;i++){if(i%100===0){prog(`Sampling setups: ${Math.round(i/AUTO_SAMPLES*100)}%`);await tick();if(Date.now()-t0>4000)break}
-   const o=cp(base);for(const k of free)o[k]=base[k]+(rnd()*2-1)*CFG.mv;pool.push({o,v:bad(o)})}
+   const o=cp(base);for(const k of free)o[k]=fit(k,R[k].lo+rnd()*(R[k].hi-R[k].lo),R);pool.push({o,v:bad(o)})}
   pool.sort((a,b)=>a.v-b.v);for(const p of pool){if(starts.length>=N+2)break;if(starts.slice(2).every(q=>free.some(k=>Math.abs(q[k]-p.o[k])>CFG.mv*.25)))starts.push(p.o)}
   for(let i=0;i<starts.length;i++){if(i>=2&&Date.now()-t0>12000)break;prog(`Opening up every free bolt: try ${i+1} of ${starts.length}`);await tick();
-   const r=psearch(free,starts[i],base,300),rm=met(r.S),cm=met(cur.S);if((rm&&!cm)||(rm===cm&&bad(r.S)<bad(cur.S)-1e-6))cur={S:r.S,score:bad(r.S)};if(met(cur.S)&&i>=2)break}
+   const r=psearch(free,starts[i],base,300,R),rm=met(r.S),cm=met(cur.S);if((rm&&!cm)||(rm===cm&&bad(r.S)<bad(cur.S)-1e-6))cur={S:r.S,score:bad(r.S)};if(met(cur.S)&&i>=2)break}
   // close but not there: nudge every free bolt together. Bolt-by-bolt climbing can stall in a corner this gets out of.
   if(!met(cur.S)){const t1=Date.now();let hit=null;for(const s0 of[cur.S,...starts.slice(2,10)]){let o=cp(s0),v=bad(o),st=.4,n=0;prog('Fine-tuning all bolts together');
-    while(st>.01&&Date.now()-t1<4000){let imp=false;for(let i=0;i<50;i++){if(++n%100===0)await tick();const q=cp(o);for(const k of free)q[k]=Math.max(base[k]-CFG.mv,Math.min(base[k]+CFG.mv,q[k]+(rnd()*2-1)*st));const x=bad(q);if(x<v){v=x;o=q;imp=true}}if(!imp)st/=1.6}
+    while(st>.01&&Date.now()-t1<4000){let imp=false;for(let i=0;i<50;i++){if(++n%100===0)await tick();const q=cp(o);for(const k of free)q[k]=fit(k,q[k]+(rnd()*2-1)*Math.max(st,R[k].st),R);const x=bad(q);if(x<v){v=x;o=q;imp=true}}if(!imp)st/=1.6}
     if(met(o)){hit=o;break}if(v<bad(cur.S)-1e-6)cur={S:o,score:v}}
    if(hit)cur={S:hit,score:bad(hit)}}
   chosen=moved(cur.S)}
@@ -259,13 +286,13 @@ async function autoSearch(prog){prog=prog||(()=>{});const tick=()=>new Promise(r
   for(let i=0;i<order.length;i++){const k=order[i];prog(`Trying to leave ${i+1} of ${order.length} bolts alone`);await tick();
    const t=cp(cur.S);t[k]=base[k];const rest=chosen.filter(x=>x!==k);
    if(met(t)){cur.S=t;chosen=rest;continue}
-   if(rest.length){const r=psearch(rest,t,base,60);if(met(r.S)){cur.S=r.S;chosen=rest}}}}
- if(chosen.length){prog('Polishing');await tick();{const was=cur,r=psearch(chosen,cur.S,base,150);cur=met(was.S)&&!met(r.S)?was:r}cur.S=cp(cur.S);// never trade a met target for smaller moves
-  for(const k of chosen)cur.S[k]=Math.round(cur.S[k]*16)/16;
+   if(rest.length){const r=psearch(rest,t,base,60,R);if(met(r.S)){cur.S=r.S;chosen=rest}}}}
+ if(chosen.length){prog('Polishing');await tick();{const was=cur,r=psearch(chosen,cur.S,base,150,R);cur=met(was.S)&&!met(r.S)?was:r}cur.S=cp(cur.S);// never trade a met target for smaller moves
+  for(const k of chosen)if(Math.abs(cur.S[k]-base[k])>1e-6)cur.S[k]=fit(k,Math.round(cur.S[k]*16)/16,R);
   const sc=o=>withS(cp(o),()=>scoreNow(base,chosen));let b=sc(cur.S);
-  const cl=(k,v)=>Math.min(base[k]+CFG.mv,Math.max(base[k]-CFG.mv,v));
-  for(let pass=0;pass<40;pass++){let imp=false;const ok0=met(cur.S);for(const k of chosen)for(const d of[1,-1]){const t=cp(cur.S);t[k]=cl(k,t[k]+d/16);const v=sc(t);if(v<b-1e-9&&(!ok0||met(t))){b=v;cur.S=t;imp=true}}
-   if(!imp&&!met(cur.S))pair:for(let i=0;i<chosen.length;i++)for(let j=i+1;j<chosen.length;j++)for(const di of[1,-1,2,-2])for(const dj of[1,-1,2,-2]){const t=cp(cur.S),ki=chosen[i],kj=chosen[j];t[ki]=cl(ki,t[ki]+di/16);t[kj]=cl(kj,t[kj]+dj/16);if(met(t)){cur.S=t;b=sc(t);imp=true;break pair}}
+  const cl=(k,v,n)=>fit(k,v+n*(R[k].st||1/16),R);
+  for(let pass=0;pass<40;pass++){let imp=false;const ok0=met(cur.S);for(const k of chosen)for(const d of[1,-1]){const t=cp(cur.S);t[k]=cl(k,t[k],d);const v=sc(t);if(v<b-1e-9&&(!ok0||met(t))){b=v;cur.S=t;imp=true}}
+   if(!imp&&!met(cur.S))pair:for(let i=0;i<chosen.length;i++)for(let j=i+1;j<chosen.length;j++)for(const di of[1,-1,2,-2])for(const dj of[1,-1,2,-2]){const t=cp(cur.S),ki=chosen[i],kj=chosen[j];t[ki]=cl(ki,t[ki],di);t[kj]=cl(kj,t[kj],dj);if(met(t)){cur.S=t;b=sc(t);imp=true;break pair}}
    if(!imp)break}
   chosen=chosen.filter(k=>Math.abs(cur.S[k]-base[k])>1e-6)}
  const M0=ev(base),M1=ev(cur.S);return{base,S:cur.S,keys:chosen,M0,M1,c0:checks(M0),c1:checks(M1)}}
@@ -280,7 +307,7 @@ function conflicts(c){const tr=c.filter(x=>x.trait&&!x.ok).map(x=>x.lab.replace(
  if(has('rs'))o.push('Roll steer comes from the lower arm angle (and the upper/wishbone on some setups). Front bolt lower than the rear gives roll understeer.');
  if(tr.length)o.push(`Couldn't get this trait along with everything else: ${tr.join(', ')}. Unlock more bolts, raise how far a bolt can move, or drop a trait.`);
  return o}
-if(typeof module!=='undefined')module.exports={get S(){return S},set S(v){S=v},get CFG(){return CFG},set CFG(v){CFG=v},D,FACT0,EX,startKit,calc,evalCar,checks,bestMoves,autoFix,withS,cp,len3,setV,getV,score,conflicts,T};
+if(typeof module!=='undefined')module.exports={get S(){return S},set S(v){S=v},get CFG(){return CFG},set CFG(v){CFG=v},D,FACT0,EX,startKit,calc,evalCar,checks,bestMoves,autoFix,withS,cp,len3,setV,getV,score,conflicts,T,atHeight,toHeight,heightForAngle,upAng,boltRange,set ORG(v){ORG=v}};
 // ===== UI =====
 const MEM={};let DIRTY=false;
 const ls={get(k){return k in MEM?JSON.parse(MEM[k]):null},set(k,v){MEM[k]=JSON.stringify(v);if(k!=='sar.ui')DIRTY=true}};
@@ -295,7 +322,7 @@ let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;
 // ----- load + migrate -----
 function fixCfg(c){c.mods=Object.assign({},c.mods||{},{bal:false});c.tgt=migTgt(c.tgt||{});if(!(c.tgtv>=2)){delete c.tgt.drift;c.tgtv=2}return c}
 (function load(){
- const c=ls.get('sar.cfg');if(c){fixCfg(c);CFG=Object.assign(cp(CFG0),c);CFG.mods=Object.assign({},CFG0.mods,c.mods||{});CFG.tgt=c.tgt||{};CFG.traits=c.traits||{};CFG.lock=c.lock||cp(CFG0.lock)}
+ const c=ls.get('sar.cfg');if(c){fixCfg(c);CFG=Object.assign(cp(CFG0),c);CFG.mods=Object.assign({},CFG0.mods,c.mods||{});CFG.tgt=c.tgt||{};CFG.traits=c.traits||{};CFG.lock=c.lock||cp(CFG0.lock);CFG.lim=c.lim||{}}
  let car=ls.get('sar.car');
  if(!car){const old=ls.get('fl5.cur');if(old&&typeof old==='object'){car={};for(const k in D)if(k in old)car[k]=old[k];car.name='My car'}
   const os=ls.get('fl5.saves');if(Array.isArray(os)&&!ls.get('sar.saves'))ls.set('sar.saves',os.filter(s=>s&&s.name&&s.S).map(s=>({name:s.name,S:Object.assign({},D,s.S)})))}
@@ -306,7 +333,9 @@ const op=id=>`data-d="${id}" ${UI.open[id]?'open':''}`;
 // 3D view (assets/rear-3d.js, hand-written, not from build.py): on unless the visitor picked the side view or WebGL is missing
 const v3d=()=>UI.v3d!=='2d'&&window.HIA3D!==false;
 let moves=null,auto=null,hist=[],busy=false,sym=null,DL=null,BASE=Object.assign(cp(S),ls.get('sar.base')||{});
-const saveBase=()=>{ls.set('sar.base',BASE);stamp()},setBase=o=>{BASE=cp(o||S);saveBase()};
+const saveBase=()=>{ls.set('sar.base',BASE);stamp()},setBase=o=>{BASE=cp(o||S);if(BASE.dh){if(BASE.rh)S.rh=BASE.rh+=BASE.dh;S.dh=BASE.dh=0}saveBase()};
+// the measured car, sitting at this setup's ride height: what bolt moves are counted from
+const refBase=()=>{const B=Object.assign(cp(D),BASE,{dh:0});return atHeight(B,S.dh||0)||B};ORG=refBase;
 const saveCar=()=>{ls.set('sar.car',S);stamp()},saveCfg=now=>{ls.set('sar.cfg',CFG);stamp(now)},saveUI=()=>ls.set('sar.ui',{v3d:UI.v3d,tab:UI.tab,step:UI.step,mview:UI.mview,zoom:UI.zoom,open:UI.open,cmpCar:UI.cmpCar,cmpA:UI.cmpA,cmpB:UI.cmpB});
 // Usage counts for the owner portal (Analytics). Anonymous: no names, IPs, cookies or measurements.
 const SB_URL="https://fwikgcxmdibizkconcok.supabase.co",SB_KEY="sb_publishable_6SQxrwoYjR0RLzQ6x_KpRw_8TScfGpU";
@@ -336,7 +365,7 @@ function NM(){const L=S.loc,w=L==='wa'||L==='wc';return{up:LOCS[L].up,upl:LOCS[L
 // ----- measuring steps (one bolt per screen) -----
 const PLUMB='<b>Inches ahead of axle</b>: hang a plumb bob from the center of the axle tube and one from the bolt center, then measure between the strings along the floor. Behind the axle is a minus number.';
 function STEPS(){const n=NM(),L=S.loc,st=[
- {id:'car',t:'Car at ride height',d:{v:'side',hl:'ax'},how:'Level ground, car at ride height, tires at pressure, driver weight in if you can. Bounce it and let it settle before measuring. Every height is floor to the center of the bolt or tube.',f:[['R','Axle center height','in',.125,'Floor to the center of the axle tube (about the loaded tire radius).'],['wb','Wheelbase','in',.1],['hcg','Center of gravity height','in',.25,'Best guess. A lowered SN95 is about 19–20″. It only scales anti-squat %, it doesn\'t move the arms.'],['dsL','Driveshaft length','in',.25,'U-joint center to U-joint center. 46″ is an estimate. Only used for the U-joint angle on the pinion card.']]},
+ {id:'car',t:'Car at ride height',d:{v:'side',hl:'ax'},how:'Level ground, car at ride height, tires at pressure, driver weight in if you can. Bounce it and let it settle before measuring. Every height is floor to the center of the bolt or tube.',f:[['rh','Base ride height, rear fender lip','in',.125,'Optional. Floor to the fender lip, straight up through the axle center. Tune can raise or lower the car from here.'],['R','Axle center height','in',.125,'Floor to the center of the axle tube (about the loaded tire radius).'],['wb','Wheelbase','in',.1],['hcg','Center of gravity height','in',.25,'Best guess. A lowered SN95 is about 19–20″. It only scales anti-squat %, it doesn\'t move the arms.'],['dsL','Driveshaft length','in',.25,'U-joint center to U-joint center. 46″ is an estimate. Only used for the U-joint angle on the pinion card.']]},
  {id:'la',t:'Lower arm · axle bolt',d:{v:'side',hl:'la'},how:'<b>Height</b>: floor to the bolt center. '+PLUMB,f:[['laz','Height','in',.125],['lax','Inches ahead of axle','in',.125]]},
  {id:'lsp',t:'Lower arms · how far apart',d:{v:'top',hl:'l'},how:'Across the car, center of one bolt to center of the other. Measure at the axle end, then at the body end. If they angle inward, the app uses that for roll steer and the true side-view length.',f:[['lsp','Apart at the axle','in',.25],['lspc','Apart at the body','in',.25]]},
  {id:'lc',t:'Lower arm · body bolt',d:{v:'side',hl:'lc'},how:'<b>Height</b>: floor to the bolt center. <b>Length</b>: straight line, bolt center to bolt center. The app works out how far ahead it sits. If you\'d rather plumb-bob it, enter "inches ahead" and the length updates.',f:[['lcz','Height','in',.125],['Llen','Length, bolt to bolt','in',.125],['lcx','Inches ahead of axle','in',.125]]},
@@ -456,7 +485,7 @@ function chartSVG(rows,key,o={}){const W=340,H=170,L=38,Rr=10,Tp=10,B=26,r=CFG.r
 // ----- saved setups belong to a car -----
 function curCar(){const c=(ls.get('sar.saves')||[])[0];if(c){c.setups=c.setups||[];c.name=S.name}return c||null}
 const GK=['R','wb','hcg','dsL','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','ups','wsp','phCz','phAz','phLen','phY','phSide','loc'];
-function diffs(a,b){const o=[];for(const k of GK){if(a[k]===b[k]||(typeof a[k]==='number'&&Math.abs(a[k]-b[k])<1e-6))continue;if(k==='loc')o.push('Layout: '+LOCS[a.loc].n+' → '+LOCS[b.loc].n);else if(k==='phSide')o.push('Panhard side changed');else o.push(withS(b,()=>vname(k))+': '+frac(a[k])+' → '+frac(b[k]))}return o}
+function diffs(a,b){const o=[],da=a.dh||0,db=b.dh||0;if(da!==db){o.push('Ride height: '+dhText(db-da));if(a.loc===b.loc)a=atHeight(Object.assign(cp(D),a),db-da)||a}for(const k of GK){if(a[k]===b[k]||(typeof a[k]==='number'&&Math.abs(a[k]-b[k])<1e-6))continue;if(k==='loc')o.push('Layout: '+LOCS[a.loc].n+' → '+LOCS[b.loc].n);else if(k==='phSide')o.push('Panhard side changed');else o.push(withS(b,()=>vname(k))+': '+frac(a[k])+' → '+frac(b[k]))}return o}
 function saveSetupSheet(){const c=curCar(),n=(c?c.setups.length:0)+1,d=new Date(),def=`Setup ${n} · ${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
  $('#shBox').innerHTML=`<div class="hd"><h2 id="shT">Add this setup</h2><button type="button" class="x" data-close aria-label="Close">×</button></div><p class="note" style="font-size:16px">Adds the current geometry to the setups for <b>${esc(S.name||'My car')}</b> so you can compare it. Setups stay until you leave the page, and every one goes in your exported .txt file.</p><div class="fld" style="margin-top:12px"><label for="setname">Setup name</label><input id="setname" class="txt" maxlength="60" value="${esc(def)}" autocomplete="off"></div>${hist.length&&c?'':''}<div class="row" style="margin-top:16px"><button type="button" class="btn grow" data-close>Cancel</button><button type="button" class="btn pri grow" data-act="dosavesetup">Add setup</button></div>`;
  $('#shBox').style.height='auto';$('#sheet').hidden=false;$('#sheet').dataset.id='save';setTimeout(()=>{const i=$('#setname');i&&i.select()},50)}
@@ -545,7 +574,7 @@ function pSetup(){const t=T(),sv=ls.get('sar.saves')||[];
  <table class="tbl"><tbody><tr><td>Anti-squat at ride height</td><td>${t.asLo}–${t.asHi}%</td></tr><tr><td>Anti-squat within ±${Math.min(CFG.band||2,CFG.range)}″</td><td>${t.bandLo}–${t.bandHi}%</td></tr><tr><td>Pinion change, max</td><td>±${f(t.pin,1)}°</td></tr><tr><td>Arm lines meet</td><td>${t.icLo}–${t.icHi}″ ahead, ${t.ichLo}–${t.ichHi}″ high</td></tr><tr><td>Roll center</td><td>${t.rcLo<=0&&t.rcHi>=30?'No target':f(t.rcLo,1)+'–'+f(t.rcHi,1)+'″'}</td></tr><tr><td>Roll steer</td><td>${f(t.rsLo,2)} to ${f(t.rsHi,2)}</td></tr><tr><td>Lower arms</td><td>${f(t.llLo,1)}–${f(t.llHi,1)}″ uphill toward axle</td></tr></tbody></table><p class="note" style="font-size:13px">Starting windows from the Solid-Axle Rear Geometry Study. Build in adjustment around them, then test.</p></section>
  <button type="button" class="btn pri wide" data-go="measure">Next: measure →</button>`}
 
-function fieldHTML([k,l,u,st,help]){const v=getV(k);return`<div class="fld"><label for="f-${k}">${l}${u?` <i>${u}</i>`:''}</label><div class="stp"><button type="button" data-k="${k}" data-st="${-st}" aria-label="Less ${l}">−</button><input id="f-${k}" data-k="${k}" inputmode="text" autocomplete="off" value="${isFinite(v)?+(+v).toFixed(3):''}"><button type="button" data-k="${k}" data-st="${st}" aria-label="More ${l}">+</button></div>${help?`<div class="calc">${help}</div>`:''}${/len$/.test(k)?`<div class="calc" id="calc-${k}">${lenNote(k)}</div>`:''}${SPK[k]?`<div class="calc" id="calc-${k}">${lenNote(k)}</div>`:''}</div>`}
+function fieldHTML([k,l,u,st,help]){let v=getV(k);if(k==='rh'&&!v)v=NaN;return`<div class="fld"><label for="f-${k}">${l}${u?` <i>${u}</i>`:''}</label><div class="stp"><button type="button" data-k="${k}" data-st="${-st}" aria-label="Less ${l}">−</button><input id="f-${k}" data-k="${k}" inputmode="text" autocomplete="off" value="${isFinite(v)?+(+v).toFixed(3):''}"><button type="button" data-k="${k}" data-st="${st}" aria-label="More ${l}">+</button></div>${help?`<div class="calc">${help}</div>`:''}${/len$/.test(k)?`<div class="calc" id="calc-${k}">${lenNote(k)}</div>`:''}${SPK[k]?`<div class="calc" id="calc-${k}">${lenNote(k)}</div>`:''}</div>`}
 const SPK={lsp:'l',lspc:'l',uya:'u',uyc:'u',ups:'u',wsp:'u'};
 function lenNote(k){if(SPK[k]){const p=SPK[k];return`${p==='l'?'Lower arm':NM().w?'Wishbone leg':'Upper arm'} length now ${frac(len3(p))} bolt to bolt (side view stays ${frac(arm(p).len)})`}const p=k[0].toLowerCase(),a=arm(p),dy=dyA(p);return`Side view ${f(a.len,2)}″ at ${fs(a.ang,1)}° ${Math.abs(dy)>.05?`· ${f(Math.abs(dy),2)}″ sideways`:''}`}
 function measDiag(st){if(!st.d)return'';const W=360,H=st.d.v==='top'?260:230;
@@ -553,7 +582,8 @@ function measDiag(st){if(!st.d)return'';const W=360,H=st.d.v==='top'?260:230;
 const TAPE=.5,TAPEMIN=15;
 function tapeErr(k){const at=d=>withS(Object.assign(cp(S),{[k]:S[k]+d}),()=>{const c=calc(0);return c.k.ok?c.as:NaN}),v=[at(-TAPE),at(TAPE)];if(!v.every(isFinite))return null;const lo=Math.min(...v),hi=Math.max(...v),now=calc(0).as;return{lo,hi,now,sw:Math.max(hi-now,now-lo)}}
 function twiceHTML(id){const k={ua:'uaz',uc:'ucz'}[id],e=k&&tapeErr(k);return e&&e.sw>=TAPEMIN?`<div class="twice"><b>Measure this height twice.</b> Being ½″ off here moves anti-squat about ${f(e.sw,0)} points: anywhere from ${f(e.lo,0)}% to ${f(e.hi,0)}% instead of ${f(e.now,0)}%.</div>`:''}
-function pMeasure(){const st=STEPS();UI.step=Math.min(UI.step,st.length);
+function pMeasure(){if(S.dh)return`<div class="ph"><div><h2>Measure</h2></div></div><section class="card"><h3>${dhText(S.dh)} right now</h3><p>Measurements go in at the height you measured the car. Put it back to that height to check or edit them. Your bolt moves stay.</p><button type="button" class="btn pri wide" style="margin-top:10px" data-act="dhzero">Back to measured height</button></section>`;
+ const st=STEPS();UI.step=Math.min(UI.step,st.length);
  const head=`<div class="ph"><div><h2>Measure</h2><p class="lead">One spot at a time. The yellow ring is what to measure.</p></div></div><div class="seg" role="group" aria-label="View"><button type="button" data-mview="steps" aria-pressed="${UI.mview==='steps'}">Step by step</button><button type="button" data-mview="list" aria-pressed="${UI.mview==='list'}">All numbers</button></div>`;
  if(UI.mview==='list')return head+st.map(s=>`<section class="card"><h3>${s.t}</h3>${twiceHTML(s.id)}${s.side?sideSel():''}<div class="fields">${s.f.map(fieldHTML).join('')}</div></section>`).join('')+`<button type="button" class="btn pri wide" data-go="tune">Next: tune →</button>`;
  if(UI.step>=st.length)return head+`<section class="card"><h3>All measured</h3><p>Check the report. Anything that looks off usually comes from a height or a fore-aft number with the wrong sign.</p><div class="steplist">${st.map((s,i)=>`<button type="button" data-step="${i}">${s.t}<span>Edit</span></button>`).join('')}</div></section><button type="button" class="btn pri wide" data-go="tune">Next: tune →</button>`;
@@ -582,18 +612,18 @@ function kpis(M,ch){const t=T(),g=id=>ch.find(c=>c.id===id),pl=c=>c.na?'':c.ok?'
  return h+'</div>'}
 // what to change on the car: measured baseline → current setup
 const XN={R:'Axle center height',wb:'Wheelbase',hcg:'CG height',dsL:'Driveshaft length',phLen:'Panhard bar length',phY:'Panhard body bolt from center'};
-function buildHTML(){const B=Object.assign(cp(D),BASE),rows=[];
+function buildHTML(){const B=refBase(),rows=[];
  for(const k of GK){if(k==='loc'||k==='phSide')continue;const a=+B[k],b=+S[k];if(!isFinite(a)||!isFinite(b)||Math.abs(a-b)<1e-6)continue;rows.push({k,lab:XN[k]||vname(k),a,b})}
  const arms=[['l','Lower arm, bolt to bolt'],['u',S.loc==='ta'?'Torque arm, axle center to mount':NM().w?'Wishbone leg, joint to joint':LOCS[S.loc].up.replace(/s$/,'')+', bolt to bolt']].map(([p,l])=>({l,a:withS(B,()=>len3(p)),b:len3(p)})).filter(x=>frac(x.a)!==frac(x.b));
  if(+B.phLen!==+S.phLen&&(S.loc==='ph'||S.loc==='p3'||S.loc==='ta'))arms.push({l:'Panhard bar, bolt to bolt',a:+B.phLen,b:+S.phLen});
  const lay=B.loc!==S.loc?`<div class="warnbox" style="margin-top:8px">Layout changed: measured as <b>${LOCS[B.loc].n}</b>, this setup is <b>${LOCS[S.loc].n}</b>.</div>`:'';
- if(!rows.length&&!lay)return`<section class="card"><h3>What to change on the car</h3><p>Nothing yet. This is the car as measured. Tune finds the bolt moves that get you to your targets, and they'll show up here as a build list.</p><button type="button" class="btn pri wide" style="margin-top:10px" data-go="tune">Go to Tune →</button></section>`;
- return`<section class="card"><h3>What to change on the car</h3><p>From the car as measured to this setup. ${rows.length} change${rows.length===1?'':'s'}.</p>${lay}
- <table class="tbl"><thead><tr><th>Mount</th><th>Measured</th><th>Set to</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.lab}<br><small style="color:#ff9a5c;font-weight:600">${moveText(r.k,r.b-r.a)}</small></td><td>${frac(r.a)}</td><td><b>${frac(r.b)}</b></td></tr>`).join('')}</tbody></table>
+ if(!rows.length&&!lay&&!S.dh)return`<section class="card"><h3>What to change on the car</h3><p>Nothing yet. This is the car as measured. Tune finds the bolt moves that get you to your targets, and they'll show up here as a build list.</p><button type="button" class="btn pri wide" style="margin-top:10px" data-go="tune">Go to Tune →</button></section>`;
+ return`<section class="card"><h3>What to change on the car</h3><p>From the car as measured to this setup. ${rows.length+(S.dh?1:0)} change${rows.length+(S.dh?1:0)===1?'':'s'}.</p>${lay}${S.dh?`<div class="okbox" style="margin-top:8px"><b>Ride height: ${dhText(S.dh).toLowerCase()}.</b> ${S.rh?`${frac(S.rh)} → ${frac(S.rh+S.dh)} at the rear fender lip. `:''}Set this first. Every height below is at the new ride height, and "Measured" shows where that bolt ends up if you only change the height.</div>`:''}
+ ${rows.length?`<table class="tbl"><thead><tr><th>Mount</th><th>Measured</th><th>Set to</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.lab}<br><small style="color:#ff9a5c;font-weight:600">${moveText(r.k,r.b-r.a)}</small></td><td>${frac(r.a)}</td><td><b>${frac(r.b)}</b></td></tr>`).join('')}</tbody></table>`:'<p class="note">No bolts moved.</p>'}
  ${arms.length?`<div class="sec"><h4>Arms to build</h4></div><table class="tbl"><thead><tr><th>Arm</th><th>Measured</th><th>New</th></tr></thead><tbody>${arms.map(x=>`<tr><td>${x.l}</td><td>${frac(x.a)}</td><td><b>${frac(x.b)}</b></td></tr>`).join('')}</tbody></table>`:''}
  <p class="note" style="font-size:13px">Heights are floor to bolt center at ride height. Fore-aft is from the axle center, ahead is plus. After moving bolts, reset pinion angle and check clearance at full bump, droop and roll.</p>
  <div class="row" style="margin-top:10px"><button type="button" class="btn sm pri grow" data-act="savesetup">Add this setup</button><button type="button" class="btn sm ghost grow" data-act="tobase">Back to measured</button></div></section>${posHTML()}`}
-function posHTML(){const B=Object.assign(cp(D),BASE),keys=[...VARS().map(v=>v[0]),...(S.loc==='ph'||S.loc==='p3'||S.loc==='ta'?['phLen','phY']:[]),'R','wb','hcg'];
+function posHTML(){const B=refBase(),keys=[...VARS().map(v=>v[0]),...(S.loc==='ph'||S.loc==='p3'||S.loc==='ta'?['phLen','phY']:[]),'R','wb','hcg'];
  return`<details class="card" ${op('pos')}><summary>Where every mount sits now</summary><p class="note">The full setup. Orange = changed from the measured car.</p><table class="tbl"><tbody>${keys.map(k=>{const ch=Math.abs((+B[k])-(+S[k]))>1e-6;return`<tr><td>${XN[k]||vname(k)}</td><td class="${ch?'ok':''}">${frac(S[k])}</td></tr>`}).join('')}<tr><td>Lower arm, bolt to bolt</td><td>${frac(len3('l'))}</td></tr><tr><td>${S.loc==='ta'?'Torque arm, axle center to mount':NM().w?'Wishbone leg, joint to joint':LOCS[S.loc].up.replace(/s$/,'')+', bolt to bolt'}</td><td>${frac(len3('u'))}</td></tr></tbody></table></details>`}
 function pReport(){const M=evalCar(),ch=checks(M),soft=ch.filter(c=>!c.info&&!c.na&&(!c.req||c.id==='pin')),met=soft.filter(c=>c.ok).length,safe=ch.filter(c=>c.id==='pos'||c.id==='bind').every(c=>c.ok),rat=ch.find(c=>c.id==='ratio');
  return`<button type="button" class="sumbar ${safe?met===soft.length?'ok':'':'bad'}" data-act="toscore"><span class="n"><b>${met}</b> of ${soft.length} targets met</span><span class="seg7" aria-hidden="true">${soft.map(c=>`<i class="${c.ok?'on':''}"></i>`).join('')}</span><span class="s">${safe?'Safety OK':'Safety fails'}</span></button>
@@ -608,7 +638,7 @@ function pReport(){const M=evalCar(),ch=checks(M),soft=ch.filter(c=>!c.info&&!c.
  ${rat&&!rat.na?`<p class="note" style="text-align:center">${NM().up} ${/s$/.test(NM().up)?'are':'is'} ${f(rat.v,0)}% of the lower arm length${rat.ok?'.':'. Aim for 60% or more if it fits: longer means anti-squat and pinion change less through travel.'}</p>`:''}
  ${met<soft.length||!safe?`<button type="button" class="btn pri wide" data-go="tune">Find the fix in Tune →</button>`:''}`}
 // the car as measured, when any arm bolt has moved from it (drawn as dashed arms in Side view)
-function ghostCar(){const B=Object.assign(cp(D),BASE);return B.loc===S.loc&&['lax','laz','lcx','lcz','uax','uaz','ucx','ucz'].some(k=>Math.abs(B[k]-S[k])>1e-6)?B:null}
+function ghostCar(){const B=refBase();return B.loc===S.loc&&['lax','laz','lcx','lcz','uax','uaz','ucx','ucz'].some(k=>Math.abs(B[k]-S[k])>1e-6)?B:null}
 function drawStage(){const fig=$('#fig');if(!fig)return;const W=fig.clientWidth||360,H=fig.clientHeight||240,sv=$('#sv');sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
  const{svg,c}=sideSVG(W,H,UI.travel,{zoom:UI.zoom,top:58,ghost:ghostCar()});sv.innerHTML=svg;const tv=UI.travel;
  $('#ro').innerHTML=`<b>${f(c.as,0)}<small>% anti-squat</small></b><span>${tv>0?'Compressed '+frac(tv):tv<0?'Extended '+frac(-tv):'At ride height'} · pinion ${fs(c.pin-calc(0).pin,1)}°${isFinite(c.p.rc)?` · roll center ${f(c.p.rc,1)}″`:''}</span>${c.k.ok?'':'<br><span class="warn">The links bind here.</span>'}`;
@@ -685,22 +715,50 @@ function effChips(M0,M1){const o=[],add=(lab,a,b,d,u,better)=>{if(Math.abs(a-b)<
  if(isFinite(M0.rc))add('Roll center',M0.rc,M1.rc,1,'″',dist(M1.rc,t.rcLo,t.rcHi)<dist(M0.rc,t.rcLo,t.rcHi)?true:dist(M1.rc,t.rcLo,t.rcHi)>dist(M0.rc,t.rcLo,t.rcHi)?false:null);
  add('Roll steer',M0.rs,M1.rs,3,'',dist(M1.rs,t.rsLo,t.rsHi)<dist(M0.rs,t.rsLo,t.rsHi)?true:dist(M1.rs,t.rsLo,t.rsHi)>dist(M0.rs,t.rsLo,t.rsHi)?false:null);
  return o.join('')}
+const dhText=h=>h?(h>0?'Raised ':'Lowered ')+frac(Math.abs(h)):'At measured height';
+// '2 holes' when the bolt only goes in pre-drilled holes
+const holes=(k,d)=>{const st=((CFG.lim||{})[k]||{}).st;if(!st)return'';const n=Math.round(Math.abs(d)/st*100)/100;return` · ${n} hole${n===1?'':'s'}`};
 function moveText(k,d){const z=/z$/.test(k),x=/x$/.test(k)||/^(lsp|lspc|uya|uyc|ups|wsp)$/.test(k);const dir=/^(lsp|lspc|uya|uyc|ups|wsp)$/.test(k)?(d>0?'Wider by ':'Narrower by '):z?(d>0?'Raise ':'Lower '):(d>0?'Forward ':'Back ');return dir+frac(Math.abs(d))}
 function traitHTML(){const on=CFG.traits;
  return`<section class="card" id="traits"><h3>Traits you want</h3><p>Optional. Tap any you'd like and Auto fix aims for them on top of your targets. A trait can cost you one of the softer targets, never a required safety check. Tap again to clear.</p>${TRAITS.filter(([n])=>n!=='Rear roll center'||!noRCt(T())).map(([n,g])=>`<div class="sec"><h4>${n}</h4><div class="locks">${Object.entries(g).map(([k,v])=>`<button type="button" class="lock" data-trait="${k}" aria-pressed="${!!on[k]}">${v[0]}</button>`).join('')}</div>${Object.entries(g).filter(([k])=>on[k]).map(([,v])=>`<p class="note" style="font-size:14px">${v[1]}</p>`).join('')}</div>`).join('')}</section>`}
+// ----- Tune: ride height -----
+const rhNow=()=>S.rh?`Now <b>${frac(S.rh+S.dh)}</b> at the rear fender lip (base ${frac(S.rh)})`:S.dh?`<b>${dhText(S.dh)}</b> from where you measured it`:'At the height you measured it';
+const angText=a=>Math.abs(a)<.05?'level':`${f(Math.abs(a),1)}° ${a>0?'uphill':'downhill'} toward the axle`;
+function rideHTML(){const t=T(),L=Math.abs(S.lcx-S.lax)||1,dg=v=>f(Math.atan2(v,L)*R2D,1);
+ return`<section class="card" id="ride"><h3>Ride height</h3><p>Raise or lower the whole car and every number follows. Body mounts move with it. Your bolt moves stay.</p>
+ <div class="fields">${fieldHTML(['rh','Base ride height, rear fender lip','in',.125,'Optional. Floor to fender lip with the car as you measured it.'])}
+ <div class="fld"><label for="dh">Raise (+) or lower (−) from base <i>in</i></label><div class="stp"><button type="button" data-dh="-.25" aria-label="Lower ¼ inch">−</button><input id="dh" inputmode="text" autocomplete="off" value="${+(S.dh||0).toFixed(3)}"><button type="button" data-dh=".25" aria-label="Raise ¼ inch">+</button></div><div class="calc" id="rhnow">${rhNow()}</div></div>
+ <div class="fld"><label for="wang">Lower arm angle you want <i>° uphill</i></label><div class="angrow"><input id="wang" class="txt" inputmode="text" autocomplete="off" placeholder="e.g. 1.5"><button type="button" class="btn sm pri" data-act="angfind">Set height</button></div><div class="calc">Now ${angText(upAng(S))}. Your target is ${dg(t.llLo)}° to ${dg(t.llHi)}°. Use a minus for downhill.</div></div></div>
+ ${S.dh?`<p class="note">${S.dh<0?`Lowering takes ${frac(-S.dh)} away from bump travel.`:`Raising takes ${frac(S.dh)} away from droop travel.`} Front and rear move together here, and CG height moves with them.</p><button type="button" class="btn sm" style="margin-top:8px" data-act="dhzero">Back to measured height</button>`:''}</section>`}
+let dhKey='';
+function setDh(h,say){h=Math.round(Math.max(-DHMAX,Math.min(DHMAX,h))*16)/16;if(h===(S.dh||0)){if(say)toast(say);return render()}
+ const n=toHeight(S,Object.assign(cp(D),BASE,{dh:0}),h);if(!n){toast('The arms can\'t reach that height.');return render()}
+ if(!hist.length||JSON.stringify(S)!==dhKey)hist.push(cp(S));S=n;dhKey=JSON.stringify(S);changed();toast(say||(S.dh?dhText(S.dh)+' from base':'Back to measured height'));render()}
+// ----- Tune: limits for each bolt -----
+function limHTML(free){const on=free.filter(v=>!CFG.lock[v[0]]);if(!on.length)return'';
+ return`<div class="sec"><h4>Limits and pre-drilled holes</h4><p class="note">How far each bolt can go from where you measured it. Blank uses the ${CFG.mv}″ move limit. If a bracket has holes drilled already, put in their spacing and Tune only uses real holes. Two holes below and none above, 1″ apart: 2, 0 and 1.</p><div class="lims">${on.map(([k,l])=>{const L=(CFG.lim||{})[k]||{},z=/z$/.test(k),w=/^(lsp|lspc|uya|uyc|ups|wsp)$/.test(k),nm=z?['Down','Up']:w?['Narrower','Wider']:['Back','Forward'];
+  return`<div class="lim"><b>${l}</b>${[['lo',nm[0],CFG.mv+'″'],['hi',nm[1],CFG.mv+'″'],['st','Hole spacing','Any spot']].map(([q,t,ph])=>`<label>${t}<input class="txt" data-lim="${k}" data-q="${q}" inputmode="text" autocomplete="off" placeholder="${ph}" value="${L[q]===undefined?'':L[q]}"></label>`).join('')}</div>`}).join('')}</div>${Object.keys(CFG.lim||{}).length?'<button type="button" class="btn sm" style="margin-top:10px" data-act="limclear">Clear all limits</button>':''}</div>`}
+function setLim(inp){const k=inp.dataset.lim,q=inp.dataset.q,t=inp.value.trim(),v=t===''?null:parseNum(t),L=Object.assign({},(CFG.lim||{})[k]);
+ if(v!==null&&!(v>=0&&v<=12&&(q!=='st'||v===0||v>=.125))){toast(q==='st'?'Hole spacing should be ⅛″ to 12″.':'Use 0 to 12 inches.');inp.value=L[q]===undefined?'':L[q];return}
+ if(v===null||(q==='st'&&v===0)){delete L[q];inp.value=''}else L[q]=v;
+ if(!CFG.lim)CFG.lim={};if(Object.keys(L).length)CFG.lim[k]=L;else delete CFG.lim[k];saveCfg();moves=null;auto=null;refreshMoves()}
+// redraw only the results, so tapping from one box to the next keeps the keyboard up
+function refreshMoves(){if(busy)return;const M=evalCar(),ch=checks(M);moves=bestMoves();const m=$('#moves'),a=$('#autobox');if(m)m.innerHTML=movesHTML(M,ch);if(a)a.innerHTML=autoHTML()}
+function movesHTML(M,ch){return busy?'<p class="note">Auto fix is running. Single moves come back when it\'s done.</p>':moves.length?moves.slice(0,6).map((m,i)=>{const M1=withS(m.S,()=>evalCar()),c1=checks(M1),fx=ch.filter((c,j)=>!c.ok&&c1[j].ok).map(c=>c.lab),br=ch.filter((c,j)=>c.ok&&!c1[j].ok).map(c=>c.lab);return`<div class="move"><div><b>${vname(m.k)}</b><div class="note" style="margin:2px 0 0">${moveText(m.k,m.d)}${holes(m.k,m.d)} (${frac(S[m.k])} → ${frac(m.S[m.k])})</div>${fx.length?`<div style="font-size:14px;color:#a8d4ff;margin-top:4px">✓ Fixes: ${fx.join(', ')}</div>`:''}${br.length?`<div style="font-size:14px;color:#ffb3b5;margin-top:2px">✕ New problem: ${br.join(', ')}</div>`:''}${!fx.length&&!br.length?'<div style="font-size:14px;color:#afb9c0;margin-top:4px">Gets closer, doesn\'t fully fix anything yet</div>':''}</div><button type="button" class="btn sm pri" data-apply="${i}">Apply</button><div class="eff">${effChips(M,M1)}</div></div>`}).join(''):noMoveHTML(ch.filter(c=>!c.ok&&!c.info).length)}
 function pTune(){const M=evalCar(),ch=checks(M),bad=ch.filter(c=>!c.ok&&!c.info),free=VARS();
  if(!moves&&!busy)moves=bestMoves();
  const groups=[['Lower arms',free.filter(v=>v[0][0]==='l')],[NM().up,free.filter(v=>v[0][0]==='u'||v[0]==='wsp')],['Panhard bar',free.filter(v=>v[0].startsWith('ph'))]].filter(g=>g[1].length);
  return`<div class="ph"><div><h2>Tune</h2><p class="lead">Auto fix finds the fewest bolt moves that hit your targets. Or pick single moves yourself below it. Upper-link moves are preferred: getting anti-squat from the lowers costs roll oversteer.</p></div></div>
  <section class="card"><h3>${bad.length?`${bad.length} off target`:'Everything is on target'}</h3>${bad.length?`<div class="checks">${bad.map(c=>`<div class="chk"><span class="ic no">✕</span><span>${c.lab}<small>${Array.isArray(c.v)?f(c.v[0],c.d)+'–'+f(c.v[1],c.d):f(c.v,c.d)}${c.u} · target ${c.lo<-1e8?'up to '+f(c.hi,c.d):c.hi>1e8?'at least '+f(c.lo,c.d):f(c.lo,c.d)+'–'+f(c.hi,c.d)}${c.u}${c.req?' · required':''}</small></span></div>`).join('')}</div>`:'<p>Nothing to fix. Moves below are only shown if they get closer to the middle of the targets.</p>'}
- <div class="fields">${rangeSeg()}<div class="fld"><label>How far a bolt can move</label><div class="seg">${[1,2,3,4].map(v=>`<button type="button" data-mv="${v}" aria-pressed="${CFG.mv===v}">${v}″</button>`).join('')}</div></div></div></section>
- ${(()=>{const B=Object.assign(cp(D),BASE),n=GK.filter(k=>k!=='loc'&&k!=='phSide'&&isFinite(+B[k])&&Math.abs(+B[k]-(+S[k]))>1e-6).length;return n?`<div class="row" style="justify-content:space-between"><span class="note" style="margin:0"><b>${n}</b> mount${n>1?'s':''} changed from the measured car.</span><button type="button" class="btn sm" data-go="report">See build list →</button></div>`:''})()}
+ <div class="fields">${rangeSeg()}<div class="fld"><label>How far a bolt can move from where you measured it</label><div class="seg">${[1,2,3,4].map(v=>`<button type="button" data-mv="${v}" aria-pressed="${CFG.mv===v}">${v}″</button>`).join('')}</div></div></div></section>
+ ${(()=>{const B=refBase(),n=GK.filter(k=>k!=='loc'&&k!=='phSide'&&isFinite(+B[k])&&Math.abs(+B[k]-(+S[k]))>1e-6).length;return n?`<div class="row" style="justify-content:space-between"><span class="note" style="margin:0"><b>${n}</b> mount${n>1?'s':''} changed from the measured car.</span><button type="button" class="btn sm" data-go="report">See build list →</button></div>`:''})()}
  ${hist.length?`<div class="okbox"><b>${hist.length} change${hist.length>1?'s':''} made.</b> Save it as a setup on ${esc(S.name||'this car')} so you can come back to it.<button type="button" class="btn pri wide" style="margin-top:10px" data-act="savesetup">Save this setup</button></div>`:''}
- <details class="card" ${op('locks')}><summary>What can you move?</summary><p class="note">Orange = free to move. Tap to lock anything you can't change.</p>${groups.map(([n,vs])=>`<div class="sec"><h4>${n}</h4><div class="locks">${vs.map(([k,l])=>`<button type="button" class="lock" data-lock="${k}" aria-pressed="${!CFG.lock[k]}">${l.replace(/^(Lower arm|Lower arms|Upper arms|Third link|Wishbone|Panhard) /,'').replace(/^./,c=>c.toUpperCase())}</button>`).join('')}</div></div>`).join('')}</details>
+ ${rideHTML()}
+ <details class="card" ${op('locks')}><summary>What can you move?</summary><p class="note">Orange = free to move. Tap to lock anything you can't change.</p>${groups.map(([n,vs])=>`<div class="sec"><h4>${n}</h4><div class="locks">${vs.map(([k,l])=>`<button type="button" class="lock" data-lock="${k}" aria-pressed="${!CFG.lock[k]}">${l.replace(/^(Lower arm|Lower arms|Upper arms|Third link|Wishbone|Panhard) /,'').replace(/^./,c=>c.toUpperCase())}</button>`).join('')}</div></div>`).join('')}${limHTML(free)}</details>
  ${traitHTML()}
  <section class="card"><h3>Auto fix</h3><p>Searches for the fewest bolt moves that meet every target${Object.keys(CFG.traits).length?' and the traits you picked':''}, within the move limit.</p><div id="autobox">${autoHTML()}</div></section>
  <section class="card"><h3>Best single moves</h3><p>Ranked by how much closer they get you. Apply one, and the list updates.</p>
- <div class="fields" id="moves">${busy?'<p class="note">Auto fix is running. Single moves come back when it\'s done.</p>':moves.length?moves.slice(0,6).map((m,i)=>{const M1=withS(m.S,()=>evalCar()),c1=checks(M1),fx=ch.filter((c,j)=>!c.ok&&c1[j].ok).map(c=>c.lab),br=ch.filter((c,j)=>c.ok&&!c1[j].ok).map(c=>c.lab);return`<div class="move"><div><b>${vname(m.k)}</b><div class="note" style="margin:2px 0 0">${moveText(m.k,m.d)} (${frac(S[m.k])} → ${frac(m.S[m.k])})</div>${fx.length?`<div style="font-size:14px;color:#a8d4ff;margin-top:4px">✓ Fixes: ${fx.join(', ')}</div>`:''}${br.length?`<div style="font-size:14px;color:#ffb3b5;margin-top:2px">✕ New problem: ${br.join(', ')}</div>`:''}${!fx.length&&!br.length?'<div style="font-size:14px;color:#afb9c0;margin-top:4px">Gets closer, doesn\'t fully fix anything yet</div>':''}</div><button type="button" class="btn sm pri" data-apply="${i}">Apply</button><div class="eff">${effChips(M,M1)}</div></div>`}).join(''):noMoveHTML(bad.length)}</div>
+ <div class="fields" id="moves">${movesHTML(M,ch)}</div>
  ${hist.length?`<div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-act="undo">Undo last</button><button type="button" class="btn sm ghost" data-act="undoall">Undo all ${hist.length}</button></div>`:''}</section>
  ${CFG.mods.guide?guideHTML():''}
  <button type="button" class="btn pri wide" data-go="report">Next: see the report →</button>`}
@@ -709,7 +767,7 @@ function autoHTML(){if(busy)return`<div class="busy"><span class="spin"></span><
  const a=auto,ok=allOk(a.c1),rows=a.c0.map((c,i)=>{const d=a.c1[i];if(c.info)return'';fv=x=>x.na?'n/a':x.yn?(x.ok?'Yes':'No'):Array.isArray(x.v)?f(x.v[0],x.d)+'–'+f(x.v[1],x.d)+x.u:f(x.v,x.d)+x.u;return`<tr><td>${c.lab}</td><td class="${c.ok?'ok':'no'}">${fv(c)}</td><td class="${d.ok?'ok':'no'}">${fv(d)}</td></tr>`}).join('');
  const cf=ok?[]:conflicts(a.c1);
  return`<div class="${ok?'okbox':'warnbox'}" style="margin-top:10px">${!a.keys.length?(allOk(a.c0)?'Already on target. Nothing to change.':'No change helped. Unlock more, raise the move limit, or loosen the targets in Settings.'):ok?`Every target${a.c1.some(c=>c.trait)?' and trait':''} met with ${a.keys.length} change${a.keys.length>1?'s':''}.`:`Closest it can get with ${a.keys.length} change${a.keys.length>1?'s':''}.${a.c1.some(c=>c.req&&!c.ok)?' <b>A required check still fails. Don\'t build this.</b>':''}${a.dropped?' Chasing the traits you picked would have failed a required check, so these moves go for your targets only.':''}`}</div>
- ${a.keys.length?`<table class="tbl"><thead><tr><th>Move</th><th>Now</th><th>New</th></tr></thead><tbody>${a.keys.map(k=>`<tr><td>${vname(k)}<br><small style="color:#ff9a5c">${moveText(k,a.S[k]-a.base[k])}</small></td><td>${frac(a.base[k])}</td><td><b>${frac(a.S[k])}</b></td></tr>`).join('')}</tbody></table>`:''}
+ ${a.keys.length?`<table class="tbl"><thead><tr><th>Move</th><th>Now</th><th>New</th></tr></thead><tbody>${a.keys.map(k=>`<tr><td>${vname(k)}<br><small style="color:#ff9a5c">${moveText(k,a.S[k]-a.base[k])}${holes(k,a.S[k]-a.base[k])}</small></td><td>${frac(a.base[k])}</td><td><b>${frac(a.S[k])}</b></td></tr>`).join('')}</tbody></table>`:''}
  <table class="tbl"><thead><tr><th>Check</th><th>Now</th><th>After</th></tr></thead><tbody>${rows}</tbody></table>
  ${cf.length?`<div class="sec"><h4>Why it can't hit everything</h4><ul>${cf.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
  <div class="row" style="margin-top:12px">${a.keys.length?'<button type="button" class="btn pri grow" data-act="autoapply">Apply these moves</button>':''}<button type="button" class="btn grow" data-act="auto">Run again</button></div>
@@ -746,7 +804,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-clo
  if('close' in d&&!d.go){closeSheet();return}
  if(d.go){closeSheet();return setTab(d.go)}
  if(d.sheet)return openSheet(d.sheet);
- if(d.loc){const was=S.loc,kit=startKit(S,was,d.loc);startKit(BASE,was,d.loc);S.loc=d.loc;BASE.loc=d.loc;if(kit&&KITS[d.loc])toast('Started with '+KITS[d.loc]+' numbers. Measure yours.');saveBase();changed();render();return}
+ if(d.loc){const was=S.loc,dh=S.dh;if(dh)S=toHeight(S,BASE,0)||S;const kit=startKit(S,was,d.loc);startKit(BASE,was,d.loc);S.loc=d.loc;BASE.loc=d.loc;if(dh)S=toHeight(S,BASE,dh)||S;if(kit&&KITS[d.loc])toast('Started with '+KITS[d.loc]+' numbers. Measure yours.');saveBase();changed();render();return}
  if(d.use){S.use=d.use;changed();render();return}
  if(d.tuse){flushActive();UI.tuse=d.tuse;render();return}
  if(d.mview){UI.mview=d.mview;render();return}
@@ -759,10 +817,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-clo
  if(d.mv){CFG.mv=+d.mv;saveCfg();moves=null;auto=null;render();return}
  if(d.trait){if(busy)return toast("Auto fix is still searching");const g=TRAITS.find(x=>d.trait in x[1])[1],was=CFG.traits[d.trait];for(const k in g)delete CFG.traits[k];if(!was)CFG.traits[d.trait]=1;saveCfg();moves=null;auto=null;render();return}
  if(d.lock){if(CFG.lock[d.lock])delete CFG.lock[d.lock];else CFG.lock[d.lock]=1;saveCfg();moves=null;auto=null;render();return}
+ if(d.dh){return setDh((S.dh||0)+(+d.dh))}
  if(d.mod){CFG.mods[d.mod]=!CFG.mods[d.mod];saveCfg();render();return}
  if(d.sym!==undefined){sym=sym===+d.sym?null:+d.sym;render();return}
  if(d.apply!==undefined){const m=moves[+d.apply];hist.push(cp(S));S=Object.assign(S,{[m.k]:m.S[m.k]});changed();toast(`${vname(m.k)}: ${moveText(m.k,m.d)}`);render();return}
- if(d.st&&(d.k||d.tgt||d.fact)){const inp=b.parentElement.querySelector('input');const v=parseNum(inp.value)+(+d.st);if(isFinite(v)){inp.value=+v.toFixed(4);commit(inp)}return}
+ if(d.st&&(d.k||d.tgt||d.fact)){const inp=b.parentElement.querySelector('input');const v=d.k==='rh'&&!inp.value.trim()?26:parseNum(inp.value)+(+d.st);if(isFinite(v)){inp.value=+v.toFixed(4);commit(inp)}return}
  if(d.cmpload){const st=cmpState(),x=st&&st[d.cmpload];if(x){hist=[];S=Object.assign(cp(x.S),{name:st.car.name});BASE=Object.assign(cp(D),cp(st.car.S));saveBase();changed();toast('Loaded '+x.n);setTab('report')}return}
  if(d.loadsave!==undefined){const s=(ls.get('sar.saves')||[])[+d.loadsave];if(s){S=Object.assign(cp(D),s.S,{name:s.name});setBase();changed();toast('Loaded '+s.name);setTab('report')}return}
  if(d.delsave!==undefined){const i=+d.delsave,s=(ls.get('sar.saves')||[])[i];if(s)ask('Delete '+esc(s.name)+'?','This deletes the car and all '+((s.setups||[]).length)+' of its saved setups.','Delete',()=>{const sv=ls.get('sar.saves')||[];sv.splice(i,1);setSaves(sv);render()},1);return}
@@ -771,8 +830,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-clo
  switch(d.act){
   case'savecar':{const nm=(S.name||'My car').trim().slice(0,60),sv=ls.get('sar.saves')||[],i=sv.findIndex(s=>s.name===nm);if(i>=0)sv[i].S=cp(S);else sv.push({name:nm,S:cp(S),setups:[]});setBase();setSaves(sv);toast('Saved measurements for '+nm);render();break}
   case'loadsaved':{const i=$('#csaved').value;if(i==='')return toast('Pick a saved car first');const s=(ls.get('sar.saves')||[])[+i];S=Object.assign(cp(D),s.S,{name:s.name});setBase();changed();toast('Loaded '+s.name);render();break}
-  case'newcar':ask('Start a new car?','It starts from the factory SN95 numbers and clears this car\'s setups and locked bolts. Export first if you want to keep them.','Start new',()=>{ls.set('sar.saves',[]);CFG.lock=cp(CFG0.lock);saveCfg();S=Object.assign(cp(D),FACT(),{name:'New car'});setBase();changed();hist=[];UI.step=0;render()});break;
+  case'newcar':ask('Start a new car?','It starts from the factory SN95 numbers and clears this car\'s setups, locked bolts and bolt limits. Export first if you want to keep them.','Start new',()=>{ls.set('sar.saves',[]);CFG.lock=cp(CFG0.lock);CFG.lim={};saveCfg();S=Object.assign(cp(D),FACT(),{name:'New car'});setBase();changed();hist=[];UI.step=0;render()});break;
   case'askyes':{const fn=ASK;ASK=null;closeSheet();fn&&fn();break}
+  case'dhzero':setDh(0);break;
+  case'angfind':{const t=parseNum($('#wang').value);if(!isFinite(t))return toast('Type the angle you want first');const g=heightForAngle(S,Object.assign(cp(D),BASE,{dh:0}),t);
+   if(g.h===null)return toast(`Ride height alone can't get there. Within ${DHMAX}″ the arms go from ${f(g.lo,1)}° to ${f(g.hi,1)}°.`);setDh(g.h,`${dhText(g.h)}: lower arms ${angText(t)}`);break}
+  case'limclear':CFG.lim={};saveCfg();moves=null;auto=null;render();break;
   case'savesetup':saveSetupSheet();break;
   case'dosavesetup':doSaveSetup();break;
   case'tobase':ask('Back to the measured car?','Puts every mount back to the measured numbers. Add this setup first if you want to keep it.','Go back',()=>{hist.push(cp(S));const keep={name:S.name,use:S.use};S=Object.assign(cp(D),cp(BASE),keep);changed();render()});break;
@@ -795,17 +858,19 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
 // Under this a panhard bar swings so far that the roll center numbers mean nothing.
 const PHMIN=12;
-function commit(inp,typing){const d=inp.dataset,v=parseNum(inp.value);if(!isFinite(v))return;
+function commit(inp,typing){const d=inp.dataset,v=d.k==='rh'&&!inp.value.trim()?0:parseNum(inp.value);if(!isFinite(v))return;
+ if(d.k==='rh'&&v&&(v<10||v>60)){if(!typing){toast('Ride height should be between 10 and 60 inches.');inp.value=S.rh||''}return}
  if(d.k==='phLen'&&v<PHMIN){if(!typing){if(Math.abs(v-S.phLen)>1e-9)toast(`Panhard bar has to be at least ${PHMIN}″. Shorter than that, the roll center numbers aren\'t real.`);inp.value=+S.phLen.toFixed(3)}return}
  const u=UI.tuse||S.use,cur=d.k?getV(d.k):d.tgt?Object.assign({},TGT0[u],CFG.tgt[u]||{})[d.tgt]:d.fact?FACT()[d.fact]:NaN;if(Math.abs(v-cur)<1e-9)return;
- if(d.k){setV(d.k,v);if(UI.tab==='measure'){for(const k of(/^L(len|ang)$/.test(d.k)?['lcx','lcz']:/^U(len|ang)$/.test(d.k)?['ucx','ucz']:[d.k]))BASE[k]=S[k];saveBase()}changed();
+ if(d.k){setV(d.k,v);if(UI.tab==='measure'){for(const k of(/^L(len|ang)$/.test(d.k)?['lcx','lcz']:/^U(len|ang)$/.test(d.k)?['ucx','ucz']:[d.k]))BASE[k]=S[k];saveBase()}if(d.k==='rh'){BASE.rh=S.rh=v;saveBase();saveCar();const n=$('#rhnow');if(n)n.innerHTML=rhNow();return}changed();
   // update dependent fields on the same screen without re-rendering (keeps the keyboard up)
-  for(const el of $$('input[data-k]'))if(el!==inp){const nv=getV(el.dataset.k);if(isFinite(nv))el.value=+(+nv).toFixed(3)}
+  for(const el of $$('input[data-k]'))if(el!==inp){const nv=getV(el.dataset.k);if(isFinite(nv))el.value=el.dataset.k==='rh'&&!nv?'':+(+nv).toFixed(3)}
   for(const el of $$('[id^=calc-]'))el.textContent=lenNote(el.id.slice(5));
   const st=STEPS()[UI.step];if(UI.mview==='steps'&&st&&$('#mdiag'))$('#mdiag').innerHTML=measDiag(st)}
  else if(d.tgt){const u=UI.tuse||S.use;CFG.tgt[u]=Object.assign({},TGT0[u],CFG.tgt[u]||{},{[d.tgt]:v});saveCfg();moves=null;auto=null;const n=$('#tgtsaved');if(n)n.textContent=`Saved to the ${USES[u][0]} profile.`}
  else if(d.fact){CFG.fact[d.fact]=v;saveCfg()}}
-document.addEventListener('change',e=>{const t=e.target;if(t.matches('input[data-k],input[data-tgt],input[data-fact]')){commit(t)}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.lim)return setLim(t);if(t.id==='dh'){const v=parseNum(t.value);return isFinite(v)?setDh(v):render()}
+ if(t.matches('input[data-k],input[data-tgt],input[data-fact]')){commit(t)}
  if(t.id==='cmpcar'){UI.cmpCar=t.value;UI.cmpA=UI.cmpB=null;render();return}
  if(t.id==='cmpA'||t.id==='cmpB'){UI[t.id]=t.value;render();return}
  if(t.id==='cname'){S.name=t.value.trim().slice(0,60)||'My car';{const sv=ls.get('sar.saves')||[];if(sv[0]){sv[0].name=S.name;setSaves(sv)}}saveCar();$('#sub').textContent=`${S.name} · ${LOCS[S.loc].n} · ${USES[S.use][0]}`}
@@ -818,7 +883,7 @@ document.addEventListener('pointerdown',e=>{const fig=e.target.closest('#fig');i
 document.addEventListener('pointermove',e=>{if(!drag)return;const per=UI.zoom==='car'?drag.h/16:drag.h/12;let v=drag.t+(e.clientY-drag.y)/per;v=Math.max(-CFG.range,Math.min(CFG.range,Math.round(v*8)/8));if(v!==UI.travel){UI.travel=v;const tv=$('#tv');if(tv)tv.value=v;drawStage()}});
 document.addEventListener('pointerup',()=>{drag=null});document.addEventListener('pointercancel',()=>{drag=null});
 // What a search depends on. If any of it changes while Auto fix runs, its answer is for the old car, so it stops.
-const autoKey=()=>JSON.stringify([Object.assign({},S,{name:''}),CFG.lock,CFG.mv,CFG.range,CFG.band,CFG.tgt]);
+const autoKey=()=>JSON.stringify([Object.assign({},S,{name:''}),CFG.lock,CFG.lim,CFG.mv,CFG.range,CFG.band,CFG.tgt]);
 async function runAuto(){if(busy)return;busy=true;const box=$('#autobox');if(box)box.innerHTML=autoHTML();const key=autoKey(),same=()=>{if(autoKey()!==key)throw new Error('carchanged')};
  try{const r=await autoFix(m=>{same();const p=$('#prog');if(p)p.textContent=m+'…'});same();auto=r;track('autotune')}catch(e){if(e.message!=='carchanged')throw e;toast('Numbers changed, so Auto fix stopped. Run it again.')}
  finally{busy=false;if(UI.tab==='tune')render()}
@@ -858,11 +923,13 @@ function repData(){const keepT=UI.travel;UI.travel=0;try{
  // measurements
  const keys=[...VARS().map(v=>v[0]),...(S.loc==='ph'||S.loc==='p3'||S.loc==='ta'?['phLen','phY']:[]),'R','wb','hcg'];
  const meas=keys.map(k=>[XN[k]||vname(k),frac(S[k]),+(+S[k]).toFixed(3)]);
+ if(S.rh)meas.unshift(['Ride height, rear fender lip',frac(S.rh+S.dh),+(S.rh+S.dh).toFixed(3)]);
  meas.push(['Lower arm, bolt to bolt',frac(len3('l')),+len3('l').toFixed(3)]);
  meas.push([S.loc==='ta'?'Torque arm, axle center to mount':NM().w?'Wishbone leg, joint to joint':LOCS[S.loc].up.replace(/s$/,'')+', bolt to bolt',frac(len3('u')),+len3('u').toFixed(3)]);
  if(S.loc==='ph'||S.loc==='p3'||S.loc==='ta')meas.push(['Panhard body bolt side',S.phSide==='drv'?'Driver side':'Passenger side','']);
  // build list: measured car → this setup
- const B=Object.assign(cp(D),BASE),build=[];
+ const B=refBase(),build=[];
+ if(S.dh)build.push(['Ride height',S.rh?frac(S.rh):'Measured',S.rh?frac(S.rh+S.dh):dhText(S.dh),dhText(S.dh)]);
  for(const k of GK){if(k==='loc'||k==='phSide')continue;const a=+B[k],b=+S[k];if(!isFinite(a)||!isFinite(b)||Math.abs(a-b)<1e-6)continue;build.push([XN[k]||vname(k),frac(a),frac(b),moveText(k,b-a)])}
  const layoutChanged=B.loc!==S.loc?`Layout changed: measured as ${LOCS[B.loc].n}, this setup is ${LOCS[S.loc].n}.`:'';
  // charts
@@ -894,7 +961,7 @@ function txtExport(){const R=repData(),L=[],pad=(s,n)=>{s=asc(s);return s.length
  L.push('',`SAVED SETUPS (${R.setups.length})`);if(R.setups.length)for(const[a,b,c]of R.setups)L.push('  - '+asc(a)+' ('+b+'): '+asc(c));else L.push('  None.');
  L.push('',`TARGETS (${R.use} profile)`);for(const[a,b]of R.tg)L.push('  '+pad(a,38)+asc(b));
  L.push('','Estimates only. Check clearance at full bump, droop and roll, and test before you race.','Free tool from Hit It Autosport - hititautosport.com','',DATA_MARK,DATA_TAG);
- const data={app:'hia-rear-calc',v:1,at:Date.now(),car:S,base:BASE,cfg:{range:CFG.range,band:CFG.band,mv:CFG.mv,mods:{guide:!!CFG.mods.guide},traits:CFG.traits||{},tgt:CFG.tgt||{},fact:CFG.fact||{},lock:CFG.lock||{},tgtv:CFG.tgtv||2},saves:ls.get('sar.saves')||[]};
+ const data={app:'hia-rear-calc',v:1,at:Date.now(),car:S,base:BASE,cfg:{range:CFG.range,band:CFG.band,mv:CFG.mv,mods:{guide:!!CFG.mods.guide},traits:CFG.traits||{},tgt:CFG.tgt||{},fact:CFG.fact||{},lock:CFG.lock||{},lim:CFG.lim||{},tgtv:CFG.tgtv||2},saves:ls.get('sar.saves')||[]};
  L.push(JSON.stringify(data));return L.join('\r\n')+'\r\n'}
 
 // ----- import: read the DATA block, keep only numbers and names we know -----
@@ -904,13 +971,14 @@ function cleanCar(o){const r=cp(D);if(!o||typeof o!=='object')return r;
  return r}
 function parseTxt(text){const i=String(text).indexOf(DATA_MARK);if(i<0)throw new Error('nomark');const rest=text.slice(i+DATA_MARK.length),j=rest.indexOf('{');if(j<0)throw new Error('nodata');
  const o=JSON.parse(rest.slice(j).trim());if(!o||o.app!=='hia-rear-calc')throw new Error('notours');return o}
-function applyImport(o){const car=cleanCar(o.car),base=Object.assign(cleanCar(o.base||o.car),{name:car.name});
+function applyImport(o){const car=cleanCar(o.car),base=Object.assign(cleanCar(o.base||o.car),{name:car.name,dh:0});car.dh=Math.max(-DHMAX,Math.min(DHMAX,car.dh));
  const c=o.cfg||{},cfg=cp(CFG0);if([2,3,4,5].includes(c.range))cfg.range=c.range;if([1,1.5,2,2.5,3].includes(c.band))cfg.band=c.band;if([1,2,3,4].includes(c.mv))cfg.mv=c.mv;
  cfg.mods={bal:false,guide:c.mods?c.mods.guide!==false:true};cfg.tgtv=2;
  cfg.tgt={};for(const u of Object.keys(USES)){const x=(c.tgt||{})[u];if(!x||typeof x!=='object')continue;const y={};for(const[k]of TF)if(numOK(x[k]))y[k]=x[k];if(Object.keys(y).length)cfg.tgt[u]=y}
  cfg.traits={};for(const[,g]of TRAITS){const k=Object.keys(g).find(k=>(c.traits||{})[k]);if(k)cfg.traits[k]=1}
  cfg.fact={};for(const[k]of FF)if(numOK((c.fact||{})[k]))cfg.fact[k]=c.fact[k];
  if(c.lock&&typeof c.lock==='object'){cfg.lock={};for(const v of VARS().map(x=>x[0]).concat(Object.keys(CFG0.lock)))if(c.lock[v])cfg.lock[v]=1}
+ cfg.lim={};for(const k of Object.keys(D)){const x=(c.lim||{})[k];if(!x||typeof x!=='object'||!/^(l|u|ph|ws)/.test(k))continue;const y={};for(const q of['lo','hi','st'])if(numOK(x[q])&&x[q]>=(q==='st'?.125:0)&&x[q]<=12)y[q]=x[q];if(Object.keys(y).length)cfg.lim[k]=y}
  const sv=(Array.isArray(o.saves)?o.saves:[]).slice(0,20).filter(s=>s&&typeof s.name==='string').map(s=>({name:s.name.slice(0,60),at:numOK(s.at/1e9)?s.at:Date.now(),S:cleanCar(Object.assign({},s.S,{name:s.name})),setups:(Array.isArray(s.setups)?s.setups:[]).slice(0,100).filter(x=>x&&typeof x.name==='string').map(x=>({name:x.name.slice(0,60),at:numOK(x.at/1e9)?x.at:Date.now(),S:cleanCar(x.S)}))}));
  CFG=fixCfg(cfg);S=car;BASE=base;hist=[];moves=null;auto=null;ls.set('sar.saves',sv);ls.set('sar.cfg',CFG);ls.set('sar.base',BASE);ls.set('sar.car',S);UI.step=0;UI.travel=0;DIRTY=false}
 function importTxt(text){let o;try{o=parseTxt(text)}catch(e){toast(e.message==='nomark'||e.message==='notours'?'That isn\'t a calculator .txt export':'That file could not be read');return}
