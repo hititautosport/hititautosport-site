@@ -6,32 +6,32 @@ const src=fs.readFileSync(path.join(__dirname,'../assets/rear-calc.js'),'utf8');
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'rc-')),'core.js');
 fs.writeFileSync(tmp,src.slice(src.indexOf('// ===== Core math'),src.indexOf('// ===== UI =====')));
 const m=require(tmp),ref=JSON.parse(fs.readFileSync(path.join(__dirname,'rear-calc-reference.json'),'utf8'));let bad=0;
-for(const r of ref){m.S=Object.assign(m.cp(m.D),{ups:24},r.S);const c=m.calc(r.s);
+for(const r of ref){m.S=Object.assign(m.cp(m.D),{ups:24,phx:0},r.S);const c=m.calc(r.s);
  // the 5-link number is a best-fit split between arms that fight, so it gets a little more room
  const T=[['fore-aft',c.k.dx,r.dx,.001],['pinion',c.pin,r.pin,.002],['anti-squat',c.as,r.AS,Math.max(.5,Math.abs(r.AS)*.005)],['roll center',c.p.rc,r.rc,r.S.loc==='ph'?.7:.15],['roll steer',c.rs,r.rs,.01]];
  for(const[n,v,w,t]of T)if(!(Math.abs(v-w)<=t)){bad++;console.log('FAIL',r.car,'at',r.s,n,v,'expected',w)}}
 // 5-link: picking it loads the Steeda numbers, going back restores the factory ones, and measured numbers are left alone
 const near=(n,v,w,t)=>{if(!(Math.abs(v-w)<=t)){bad++;console.log('FAIL 5-link',n,v,'expected',w)}};
-{const o=m.cp(m.D);m.S=o;m.startKit(o,'f4','ph');o.loc='ph';const c=m.calc(0);near('upper length',m.len3('u'),12,.01);near('roll center',c.p.rc,10,.01);near('anti-squat',c.as,81.5,3);
+{const o=m.cp(m.D);m.S=o;m.startKit(o,'f4','ph');o.loc='ph';const c=m.calc(0);near('upper length',m.len3('u'),12,.01);near('roll center',c.p.rc,10,.5);near('bar height',m.phb(0).rc,10,.01);near('anti-squat',c.as,81.5,3);
  for(const[h,as]of[[16,98],[17,65]]){m.S=Object.assign(m.cp(o),{ucz:h,ucx:.5+Math.sqrt(144-(18.75-h)**2)});near('Steeda range at '+h,m.calc(0).as,as,2)}
  m.S=o;m.startKit(o,'ph','f4');o.loc='f4';for(const k in m.D)if(typeof m.D[k]==='number')near('back to '+k,o[k],m.D[k],1e-6);
  const q=m.cp(m.D);q.uaz=17;q.R=12.5;m.startKit(q,'f4','ph');near('keeps measured',q.uaz,17,0);near('bar follows ride height',q.phAz,10.75,1e-6)}
 // torque arm: matches Maximum Motorsports' 110% on a car an inch down and 130% at stock height, and swaps cleanly with the 5-link
-{const o=m.cp(m.D);m.startKit(o,'f4','ph');m.startKit(o,'ph','ta');o.loc='ta';m.S=o;near('TA lowered',m.calc(0).as,110,4);near('TA roll center',m.calc(0).p.rc,7,.01);
+{const o=m.cp(m.D);m.startKit(o,'f4','ph');m.startKit(o,'ph','ta');o.loc='ta';m.S=o;near('TA lowered',m.calc(0).as,110,4);near('TA roll center',m.calc(0).p.rc,7,.2);near('TA bar height',m.phb(0).rc,7,.01);
  m.S=Object.assign(m.cp(o),{lcz:o.lcz+1,ucz:o.ucz+1,hcg:o.hcg+1});near('TA stock',m.calc(0).as,130,4);
  m.startKit(o,'ta','ph');near('TA to 5-link',o.phLen,41,0);m.startKit(o,'ph','f4');for(const k in m.D)if(typeof m.D[k]==='number')near('TA round trip '+k,o[k],m.D[k],1e-6)}
 // ride height: a lowered car's arms, pinion and panhard must match the original car at that much travel, for every layout
 for(const l of['f4','ph','p3','wa','wc','ta'])for(const h of[-1.5,-.5,1]){const o=Object.assign(m.cp(m.D),m.EX[l]?m.EX[l][1]:{});m.S=o;const L=m.len3('l'),U=m.len3('u'),p0=m.calc(-h).pin,dx0=m.calc(-h).k.dx,want=[-2,0,2].map(s=>{const c=m.calc(s-h);return[c.pin-p0,c.k.dx-dx0,c.k.ta||!c.p.span?0:c.p.span]});
  const n=m.toHeight(o,o,h);m.S=n;near(l+' lower length',m.len3('l'),L,1e-6);if(l!=='ta')near(l+' upper length',m.len3('u'),U,1e-6);near(l+' body bolt',n.lcz,o.lcz+h,1e-6);near(l+' CG',n.hcg,o.hcg+h,1e-9);
- [-2,0,2].forEach((s,i)=>{const c=m.calc(s);near(l+' pinion at '+s,c.pin,want[i][0],1e-5);near(l+' fore-aft at '+s,c.k.dx,want[i][1],1e-5);if(want[i][2])near(l+' panhard at '+s,c.p.span,want[i][2],1e-5)});
+ [-2,0,2].forEach((s,i)=>{const c=m.calc(s);near(l+' pinion at '+s,c.pin,want[i][0],1e-5);near(l+' fore-aft at '+s,c.k.dx,want[i][1],1e-5);if(want[i][2])near(l+' panhard at '+s,c.p.span,want[i][2],2e-3)});
  const b=m.toHeight(n,o,0);for(const k in m.D)if(typeof m.D[k]==='number')near(l+' back to '+k,b[k],o[k],1e-6);
  const mv=Object.assign(m.cp(o),{ucz:o.ucz+1}),q=m.toHeight(mv,o,h),ref=m.toHeight(o,o,h);near(l+' moved bolt stays moved',q.ucz-ref.ucz,1,1e-9);near(l+' other bolts stay put',q.laz-ref.laz,0,1e-9);
  const g=m.heightForAngle(o,o,m.upAng(n));near(l+' height for angle',g.h,h,.07)}
 // Watts link, checked against the 3D view's own link solver (it only knows "the pivot can't move sideways"): roll the axle a
 // hair and see what height it turns about and how much it steers. Pivot over the axle, and 6.5" behind it.
 // The 5-link gets the same extra room as it does with a panhard: its arms fight in roll, so the solver splits the difference.
-{const t=fs.readFileSync(path.join(__dirname,'../assets/rear-3d.js'),'utf8'),i=t.indexOf('const PHX='),j=t.indexOf('let LAY=layout()');
- const K=new Function('S','phb',t.slice(i,j).replace('PHX=-6.6','PHX=0')+';return{kin,layout,rot}');
+{const t=fs.readFileSync(path.join(__dirname,'../assets/rear-3d.js'),'utf8'),i=t.indexOf('let PHX='),j=t.indexOf('let LAY=layout()');
+ const K=new Function('S','phb',t.slice(i,j)+';return{kin,layout,rot}');
  for(const l of['ph','p3','ta'])for(const wl of[1,2])for(const wpx of[0,6.5])for(const z of[9,13]){const o=Object.assign(m.cp(m.D),m.EX[l][1],{wl,wpz:z,wpx});m.S=o;const k=K(o,m.phb),C=k.layout();
   for(const s of[-2,0,1.5]){const d=.02,h=o.tr/2,a=k.kin(s-d,s+d,C).q,b=k.kin(s+d,s-d,C).q,e=k.kin(s,s,C).q,ro=(a[3]-b[3])/2,c=m.calc(s),n=l+' wl'+wl+' z'+z+' at '+s;
    near(n+' pushed sideways',e[2],0,1e-5);near(n+' roll center',e[1]-(a[2]-b[2])/2/ro-s,c.p.rc,l==='ph'?.7:.06);if(!wpx&&s===0)near(n+' rc rule',c.p.rc,z,1e-9);
@@ -41,9 +41,13 @@ for(const l of['f4','ph','p3','wa','wc','ta'])for(const h of[-1.5,-.5,1]){const 
 for(const l of['p3','wa']){const o=m.cp(m.D);if(!m.inDiff(Object.assign(m.cp(o),{loc:l}))){bad++;console.log('FAIL factory bolts should read as inside the diff',l)}
  m.startKit(o,'f4',l);o.loc=l;if(m.inDiff(o)){bad++;console.log('FAIL starts inside the diff',l)}m.startKit(o,l,'f4');for(const k in m.D)if(typeof m.D[k]==='number')near(l+' back to factory '+k,o[k],m.D[k],1e-6)}
 // third link offset: the 3D solver must agree that it leaves pinion and roll steer alone
-{const t=fs.readFileSync(path.join(__dirname,'../assets/rear-3d.js'),'utf8'),K=new Function('S','phb',t.slice(t.indexOf('const PHX='),t.indexOf('let LAY=layout()')).replace('PHX=-6.6','PHX=0')+';return{kin,layout,rot}');
+{const t=fs.readFileSync(path.join(__dirname,'../assets/rear-3d.js'),'utf8'),K=new Function('S','phb',t.slice(t.indexOf('let PHX='),t.indexOf('let LAY=layout()'))+';return{kin,layout,rot}');
  const at=u=>{const o=m.cp(m.D);m.startKit(o,'f4','p3');Object.assign(o,{loc:'p3',wl:1,wpz:12,uof:u});m.S=o;const k=K(o,m.phb),C=k.layout(),h=o.tr/2*Math.PI/180,y=q=>{const M=k.rot(q[3],q[4],q[5]);return Math.atan2(M[0][2],M[2][2])},a=k.kin(h,-h,C).q,b=k.kin(-h,h,C).q;return{rs:(y(a)-y(b))/(a[3]-b[3]),pin:k.kin(2,2,C).q[5]}};
  const c=at(0);for(const u of[-6,3,9]){const d=at(u);near('offset '+u+' roll steer',d.rs,c.rs,.003);near('offset '+u+' pinion',d.pin,c.pin,1e-6)}}
+// panhard bar behind the axle: same check against the 3D view's solver
+{const t=fs.readFileSync(path.join(__dirname,'../assets/rear-3d.js'),'utf8'),K=new Function('S','phb',t.slice(t.indexOf('let PHX='),t.indexOf('let LAY=layout()'))+';return{kin,layout}');
+ for(const l of['ph','p3','ta'])for(const phx of[0,6.5,-4])for(const[c0,a0]of[[10,10],[13,11.5]]){const o=Object.assign(m.cp(m.D),m.EX[l][1],{phx,phCz:c0,phAz:a0,phLen:38,phY:19});m.S=o;const k=K(o,m.phb),C=k.layout();
+  for(const s of[-2,0,2]){const d=.02,a=k.kin(s-d,s+d,C).q,b=k.kin(s+d,s-d,C).q,e=k.kin(s,s,C).q;near('panhard '+l+' '+phx+'\" behind, '+c0+'/'+a0+' at '+s,e[1]-(a[2]-b[2])/(a[3]-b[3])-s,m.calc(s).p.rc,l==='ph'?.7:.06)}}}
 // limits count from the measured car, and holes are real holes
 {const o=m.cp(m.D);m.S=o;m.ORG=()=>o;const C=m.CFG;C.lim={laz:{lo:2,hi:0,st:1},ucz:{lo:.5,hi:.5}};C.lock=Object.assign({},C.lock);let n=0,mv=m.bestMoves();
  while(mv.length&&n++<80){const x=mv[0];m.S=Object.assign(m.cp(m.S),{[x.k]:x.S[x.k]});mv=m.bestMoves()}

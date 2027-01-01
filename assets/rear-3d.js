@@ -21,8 +21,8 @@ const keep=()=>{try{localStorage.setItem('sar.3d',JSON.stringify({look:st.look,v
 // Body frame: x forward, y up, z toward the passenger side. Axle-local points are measured
 // from the axle center at ride height. Inputs are each wheel's travel; out comes the axle's
 // full position and rotation, plus how far any link would have to stretch (bind).
-const PHX=-6.6,TAZ=4.5,WC=2.75,WL=19;// Watts link: bell crank half height, link end to center. Drawing sizes, not measured
-function layout(){const R=S.R,L=S.loc,sg=S.phSide==='pass'?1:-1,out=[];
+let PHX=-6.5;const TAZ=4.5,WC=2.75,WL=19;// Watts link: bell crank half height, link end to center. Drawing sizes, not measured
+function layout(){PHX=-S.phx;const R=S.R,L=S.loc,sg=S.phSide==='pass'?1:-1,out=[];
  const add=(id,kind,a,b,o)=>out.push(Object.assign({id,kind,a,b},o));
  for(const s of[-1,1])add('l'+s,'len',[S.lax,S.laz-R,s*S.lsp/2],[S.lcx,S.lcz,s*S.lspc/2],{part:'lca',side:s});
  if(L==='f4')for(const s of[-1,1])add('u'+s,'len',[S.uax,S.uaz-R,s*S.uya/2],[S.ucx,S.ucz,s*S.uyc/2],{part:'uca',side:s});
@@ -282,7 +282,7 @@ function kitPanhard(c){const[,ya,za]=c.a,[,yb,zb]=c.b,sa=Math.sign(za),sb=Math.s
   for(const[y,q]of[[4.9,3.1],[0,4.95],[-4.9,3.1]])axle.add(at(mk(hex(.36,.4,'x'),'hw','zinc',{edge:false}),-4.85,y,m(q)[0]));
   axle.add(bar(V(-5.1,-.55,m(6.3)[0]),V(PHX+1.6,Math.max(bot+1,Math.min(top-1,-1.6)),za-sa*1.2),1.1,'pha','pink'))}}
 // Only draw the kit where it would physically go; odd measurements fall back to the plain brackets
-const kitFits=()=>S.loc==='ph'&&!S.wl&&S.ups/2>=11.5&&S.ups/2<=19&&S.uaz-S.R>=3.5&&S.uaz-S.R<=11&&Math.abs(S.uax)<=4&&LAY.filter(c=>c.id==='ph').every(c=>Math.abs(Math.abs(c.a[2])-ZR)<=3&&Math.abs(Math.abs(c.b[2])-ZR)<=3&&c.a[2]*c.b[2]<0&&c.b[1]>5&&c.b[1]<17&&c.a[1]+S.R>5&&c.a[1]+S.R<17);
+const kitFits=()=>S.loc==='ph'&&!S.wl&&Math.abs(S.phx-6.5)<=1.5&&S.ups/2>=11.5&&S.ups/2<=19&&S.uaz-S.R>=3.5&&S.uaz-S.R<=11&&Math.abs(S.uax)<=4&&LAY.filter(c=>c.id==='ph').every(c=>Math.abs(Math.abs(c.a[2])-ZR)<=3&&Math.abs(Math.abs(c.b[2])-ZR)<=3&&c.a[2]*c.b[2]<0&&c.b[1]>5&&c.b[1]<17&&c.a[1]+S.R>5&&c.a[1]+S.R<17);
 
 // Watts link: bell crank on one side, two bars out to the other side. Bolts run fore-aft.
 function wattsBuild(c){const R=S.R,y=S.wpz,on1=S.wl===1,car=on1?axle:body,out=on1?body:axle,y0=on1?y-R:y,yo=on1?y:y-R,x=-S.wpx;
@@ -401,7 +401,7 @@ function update(){const prev=K,r=kin(st.sL,st.sR,LAY,lastQ);
  ov.clear();const c=cur,k=c.k,flat=Math.abs(rollDeg)<.15,v=(x,y)=>V(x,y,0);
  if(flat&&c.ic){ov.add(seg(v(k.la.x,k.la.z),v(c.ic.x,c.ic.z),OVM.arm),seg(v(k.ua.x,k.ua.z),v(c.ic.x,c.ic.z),OVM.arm),dot(v(c.ic.x,c.ic.z),OVM.ic))}
  if(flat&&isFinite(c.tan)){const xe=S.wb;ov.add(seg(v(k.dx,0),v(xe,c.tan*(xe-k.dx)),OVM.as,.13),seg(v(xe,0),v(xe,c.h),OVM.ref,.1),dot(v(xe,c.h),OVM.ref,.55),dot(v(k.dx,0),OVM.as,.5))}
- const rcP=isFinite(c.p.rc)&&flat?v(k.dx+(LAY.some(l=>l.id==='ph')?PHX:0),c.p.rc):null;if(rcP)ov.add(dot(rcP,OVM.rc,.75));
+ const rcP=isFinite(c.p.rc)&&flat?v(k.dx,c.p.rc):null;if(rcP)ov.add(dot(rcP,OVM.rc,.75));
  dyn.tagPts={ic:flat&&c.ic?v(c.ic.x,c.ic.z):null,rc:rcP,as:flat&&isFinite(c.tan)?v(S.wb,c.tan*(S.wb-k.dx)):null};
  ov.visible=st.lines;pose();readouts();return true}
 
@@ -540,7 +540,7 @@ for(const b of wrap.querySelectorAll('[data-tg]'))b.onclick=()=>{const k=b.datas
 
 // ---------- talk to the calculator ----------
 let attached=null,sig='',where='',syncing=false;
-const GEOK=['loc','R','tr','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','ups','uof','wsp','phSide','phY','phLen','phCz','phAz','wl','wpz','wpx','wb','hcg','use'];
+const GEOK=['loc','R','tr','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','ups','uof','wsp','phSide','phY','phLen','phCz','phAz','phx','wl','wpz','wpx','wb','hcg','use'];
 const sigOf=o=>GEOK.map(k=>o[k]).join('|');
 function toCalc(){if(syncing||!attached||attached.dataset.where!=='report')return;syncing=true;try{H.setTravel((st.sL+st.sR)/2)}finally{syncing=false}}
 function sync(){const host=document.querySelector('.r3d-host');
