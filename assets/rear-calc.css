@@ -219,3 +219,11 @@ body{padding-bottom:0;display:flex;flex-direction:column;height:100vh;height:100
 .twice{margin-top:10px;padding:10px 12px;border:1px solid #6b5418;border-left:4px solid #ffd166;background:linear-gradient(180deg,#33290f,#221c0c);font-size:15px;color:#f3e6c4}.twice b{color:#ffd166}
 .legend i.gh{height:0;border-top:2px dashed #ffd166;border-radius:0}.legend i.mvd{width:10px;height:10px;border-radius:50%;background:#f36615;border:2px solid #fff}
 @media (max-width:639px){.fig{height:290px}}
+/* ride height and bolt limits on Tune */
+.angrow{display:grid;grid-template-columns:1fr auto;gap:8px}.angrow .btn{min-height:46px}
+.lims{display:grid;gap:12px;margin-top:10px}
+.lim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px;padding-top:10px;border-top:1px solid #303c45}
+.lim b{grid-column:1/-1;font-size:15px}
+.lim label{font-size:13px;color:var(--mute)}
+.lim input.txt{min-height:44px;margin-top:3px;padding:0 10px}
+.lim input.txt::placeholder,.angrow input.txt::placeholder{color:#82909a}

@@ -20,5 +20,18 @@ const near=(n,v,w,t)=>{if(!(Math.abs(v-w)<=t)){bad++;console.log('FAIL 5-link',n
 {const o=m.cp(m.D);m.startKit(o,'f4','ph');m.startKit(o,'ph','ta');o.loc='ta';m.S=o;near('TA lowered',m.calc(0).as,110,4);near('TA roll center',m.calc(0).p.rc,7,.01);
  m.S=Object.assign(m.cp(o),{lcz:o.lcz+1,ucz:o.ucz+1,hcg:o.hcg+1});near('TA stock',m.calc(0).as,130,4);
  m.startKit(o,'ta','ph');near('TA to 5-link',o.phLen,41,0);m.startKit(o,'ph','f4');for(const k in m.D)if(typeof m.D[k]==='number')near('TA round trip '+k,o[k],m.D[k],1e-6)}
-(async()=>{m.S=m.cp(m.D);const r=await m.autoFix(),f=r.c1.filter(x=>!x.info&&!x.ok).map(x=>x.id);if(f.length){bad++;console.log('FAIL auto fix on the factory car misses',f.join())}
+// ride height: a lowered car's arms, pinion and panhard must match the original car at that much travel, for every layout
+for(const l of['f4','ph','p3','wa','wc','ta'])for(const h of[-1.5,-.5,1]){const o=Object.assign(m.cp(m.D),m.EX[l]?m.EX[l][1]:{});m.S=o;const L=m.len3('l'),U=m.len3('u'),p0=m.calc(-h).pin,dx0=m.calc(-h).k.dx,want=[-2,0,2].map(s=>{const c=m.calc(s-h);return[c.pin-p0,c.k.dx-dx0,c.k.ta||!c.p.span?0:c.p.span]});
+ const n=m.toHeight(o,o,h);m.S=n;near(l+' lower length',m.len3('l'),L,1e-6);if(l!=='ta')near(l+' upper length',m.len3('u'),U,1e-6);near(l+' body bolt',n.lcz,o.lcz+h,1e-6);near(l+' CG',n.hcg,o.hcg+h,1e-9);
+ [-2,0,2].forEach((s,i)=>{const c=m.calc(s);near(l+' pinion at '+s,c.pin,want[i][0],1e-5);near(l+' fore-aft at '+s,c.k.dx,want[i][1],1e-5);if(want[i][2])near(l+' panhard at '+s,c.p.span,want[i][2],1e-5)});
+ const b=m.toHeight(n,o,0);for(const k in m.D)if(typeof m.D[k]==='number')near(l+' back to '+k,b[k],o[k],1e-6);
+ const mv=Object.assign(m.cp(o),{ucz:o.ucz+1}),q=m.toHeight(mv,o,h),ref=m.toHeight(o,o,h);near(l+' moved bolt stays moved',q.ucz-ref.ucz,1,1e-9);near(l+' other bolts stay put',q.laz-ref.laz,0,1e-9);
+ const g=m.heightForAngle(o,o,m.upAng(n));near(l+' height for angle',g.h,h,.07)}
+// limits count from the measured car, and holes are real holes
+{const o=m.cp(m.D);m.S=o;m.ORG=()=>o;const C=m.CFG;C.lim={laz:{lo:2,hi:0,st:1},ucz:{lo:.5,hi:.5}};C.lock=Object.assign({},C.lock);let n=0,mv=m.bestMoves();
+ while(mv.length&&n++<80){const x=mv[0];m.S=Object.assign(m.cp(m.S),{[x.k]:x.S[x.k]});mv=m.bestMoves()}
+ const legal=(t,S)=>{for(const k of['laz','lcz','lcx','uaz','ucz','ucx']){const d=S[k]-o[k],L=C.lim[k]||{};if(d<-(L.lo??C.mv)-1e-6||d>(L.hi??C.mv)+1e-6||(L.st&&Math.abs(d/L.st-Math.round(d/L.st))>1e-6)){bad++;console.log('FAIL limits',t,k,d)}}};
+ legal('single moves',m.S);global.legal=legal;global.LO=o}
+(async()=>{{m.S=m.cp(LO);const r=await m.autoFix();legal('auto fix',r.S);m.CFG.lim={};m.S=m.cp(LO);m.ORG=()=>m.S;}
+ m.S=m.cp(m.D);const r=await m.autoFix(),f=r.c1.filter(x=>!x.info&&!x.ok).map(x=>x.id);if(f.length){bad++;console.log('FAIL auto fix on the factory car misses',f.join())}
  console.log(bad?bad+' failed':ref.length+' positions and Auto fix pass');process.exit(bad?1:0)})();
