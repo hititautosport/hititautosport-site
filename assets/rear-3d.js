@@ -27,7 +27,7 @@ function layout(){const R=S.R,L=S.loc,sg=S.phSide==='pass'?1:-1,out=[];
  for(const s of[-1,1])add('l'+s,'len',[S.lax,S.laz-R,s*S.lsp/2],[S.lcx,S.lcz,s*S.lspc/2],{part:'lca',side:s});
  if(L==='f4')for(const s of[-1,1])add('u'+s,'len',[S.uax,S.uaz-R,s*S.uya/2],[S.ucx,S.ucz,s*S.uyc/2],{part:'uca',side:s});
  if(L==='ph')for(const s of[-1,1])add('u'+s,'len',[S.uax,S.uaz-R,s*S.ups/2],[S.ucx,S.ucz,s*S.ups/2],{part:'uca',side:s});
- if(L==='p3')add('u0','len',[S.uax,S.uaz-R,0],[S.ucx,S.ucz,0],{part:'uca'});
+ if(L==='p3')add('u0','len',[S.uax,S.uaz-R,S.uof||0],[S.ucx,S.ucz,S.uof||0],{part:'uca'});
  if(L==='wa')for(const s of[-1,1])add('w'+s,'len',[S.uax,S.uaz-R,0],[S.ucx,S.ucz,s*S.wsp/2],{part:'wish',side:s});
  if(L==='wc')for(const s of[-1,1])add('w'+s,'len',[S.uax,S.uaz-R,s*S.wsp/2],[S.ucx,S.ucz,0],{part:'wish',side:s});
  if(L==='ta')add('ta','y',[S.ucx,S.ucz-R,TAZ],[S.ucx,S.ucz,TAZ],{part:'ta'});
@@ -540,7 +540,7 @@ for(const b of wrap.querySelectorAll('[data-tg]'))b.onclick=()=>{const k=b.datas
 
 // ---------- talk to the calculator ----------
 let attached=null,sig='',where='',syncing=false;
-const GEOK=['loc','R','tr','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','ups','wsp','phSide','phY','phLen','phCz','phAz','wl','wpz','wb','hcg','use'];
+const GEOK=['loc','R','tr','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','ups','uof','wsp','phSide','phY','phLen','phCz','phAz','wl','wpz','wb','hcg','use'];
 const sigOf=o=>GEOK.map(k=>o[k]).join('|');
 function toCalc(){if(syncing||!attached||attached.dataset.where!=='report')return;syncing=true;try{H.setTravel((st.sL+st.sR)/2)}finally{syncing=false}}
 function sync(){const host=document.querySelector('.r3d-host');
