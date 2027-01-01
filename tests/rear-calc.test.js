@@ -48,6 +48,9 @@ for(const l of['p3','wa']){const o=m.cp(m.D);if(!m.inDiff(Object.assign(m.cp(o),
 {const t=fs.readFileSync(path.join(__dirname,'../assets/rear-3d.js'),'utf8'),K=new Function('S','phb',t.slice(t.indexOf('let PHX='),t.indexOf('let LAY=layout()'))+';return{kin,layout}');
  for(const l of['ph','p3','ta'])for(const phx of[0,6.5,-4])for(const[c0,a0]of[[10,10],[13,11.5]]){const o=Object.assign(m.cp(m.D),m.EX[l][1],{phx,phCz:c0,phAz:a0,phLen:38,phY:19});m.S=o;const k=K(o,m.phb),C=k.layout();
   for(const s of[-2,0,2]){const d=.02,a=k.kin(s-d,s+d,C).q,b=k.kin(s+d,s-d,C).q,e=k.kin(s,s,C).q;near('panhard '+l+' '+phx+'\" behind, '+c0+'/'+a0+' at '+s,e[1]-(a[2]-b[2])/(a[3]-b[3])-s,m.calc(s).p.rc,l==='ph'?.7:.06)}}}
+// targets: every default profile makes sense, and the ones that can't work are refused
+for(const u in m.TGT0){const t=m.TGT0[u];if(m.tgtBad(t)){bad++;console.log('FAIL default targets',u,m.tgtBad(t))}
+ for(const x of[{asLo:150,asHi:20},{pin:0},{pin:-5},{rcLo:20,rcHi:5},{icLo:80,icHi:80},{asLo:200,asHi:250},{asLo:NaN}])if(!m.tgtBad(Object.assign({},t,x))){bad++;console.log('FAIL impossible targets accepted',u,JSON.stringify(x))}}
 // limits count from the measured car, and holes are real holes
 {const o=m.cp(m.D);m.S=o;m.ORG=()=>o;const C=m.CFG;C.lim={laz:{lo:2,hi:0,st:1},ucz:{lo:.5,hi:.5}};C.lock=Object.assign({},C.lock);let n=0,mv=m.bestMoves();
  while(mv.length&&n++<80){const x=mv[0];m.S=Object.assign(m.cp(m.S),{[x.k]:x.S[x.k]});mv=m.bestMoves()}
