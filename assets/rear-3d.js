@@ -32,7 +32,7 @@ function layout(){const R=S.R,L=S.loc,sg=S.phSide==='pass'?1:-1,out=[];
  if(L==='wc')for(const s of[-1,1])add('w'+s,'len',[S.uax,S.uaz-R,s*S.wsp/2],[S.ucx,S.ucz,0],{part:'wish',side:s});
  if(L==='ta')add('ta','y',[S.ucx,S.ucz-R,TAZ],[S.ucx,S.ucz,TAZ],{part:'ta'});
  // Watts link: its pivot can't move sideways between body and axle. wl 1 = pivot on the axle, 2 = on the chassis
- if(S.wl&&(L==='ph'||L==='p3'||L==='ta'))add('wt',S.wl===1?'za':'zb',[PHX,S.wpz-R,0],[PHX,S.wpz,0],{part:'wt'});
+ if(S.wl&&(L==='ph'||L==='p3'||L==='ta'))add('wt',S.wl===1?'za':'zb',[-S.wpx,S.wpz-R,0],[-S.wpx,S.wpz,0],{part:'wt'});
  else if(L==='ph'||L==='p3'||L==='ta'){const yA=sg*(S.phY-phb(0).span);add('ph','len',[PHX,S.phAz-R,yA],[PHX,S.phCz,sg*S.phY],{part:'ph'})}
  for(const c of out)c.L=Math.hypot(c.b[0]-c.a[0],c.b[1]-c.a[1]-R,c.b[2]-c.a[2]);
  return out}
@@ -126,7 +126,7 @@ const PARTS={
  ta:['Torque arm','Bolted to the housing, front slides in its mount',0xe8b23a],
  ph:['Panhard bar','Chromoly tube, rod ends',0xc0504d],
  wt:['Watts link bars','One to each side, rod ends',0xc0504d],
- wtc:['Bell crank','Turns on the center pivot. That pivot is the roll center',0xffd166],
+ wtc:['Bell crank','The car leans about its center pivot',0xffd166],
  phb:['Body-side panhard mount','Slotted, with a brace across to the other rail',0x4f7d8a],
  pha:['Axle-side panhard mount','Ties into the diff cover bolts and the lower arm bracket',0x8e6bbf],
  chassis:['Frame rails and crossmembers','Body steel, painted',0x9aa5ad],
@@ -285,7 +285,7 @@ function kitPanhard(c){const[,ya,za]=c.a,[,yb,zb]=c.b,sa=Math.sign(za),sb=Math.s
 const kitFits=()=>S.loc==='ph'&&!S.wl&&S.ups/2>=11.5&&S.ups/2<=19&&S.uaz-S.R>=3.5&&S.uaz-S.R<=11&&Math.abs(S.uax)<=4&&LAY.filter(c=>c.id==='ph').every(c=>Math.abs(Math.abs(c.a[2])-ZR)<=3&&Math.abs(Math.abs(c.b[2])-ZR)<=3&&c.a[2]*c.b[2]<0&&c.b[1]>5&&c.b[1]<17&&c.a[1]+S.R>5&&c.a[1]+S.R<17);
 
 // Watts link: bell crank on one side, two bars out to the other side. Bolts run fore-aft.
-function wattsBuild(c){const R=S.R,y=S.wpz,on1=S.wl===1,car=on1?axle:body,out=on1?body:axle,y0=on1?y-R:y,yo=on1?y:y-R,x=PHX-1;
+function wattsBuild(c){const R=S.R,y=S.wpz,on1=S.wl===1,car=on1?axle:body,out=on1?body:axle,y0=on1?y-R:y,yo=on1?y:y-R,x=-S.wpx;
  const ends=[[yo+WC,-WL],[yo-WC,WL]];
  for(const[h,z]of ends){if(on1)clevisX(body,x,h,bodyBase(x,h,z),z,'cbr');else{const b=h>0?Math.max(0,h-2.8):Math.min(0,h+2.8);clevisX(axle,x,h,b,z,'abr');axle.add(at(mk(box(-x+1.2,1.6,3),'abr','powder'),x/2-.6,b,z))}}
  if(on1)axle.add(at(mk(box(3.2,Math.max(3,Math.abs(y0)+2.4),3),'abr','powder'),x+2.3,y0/2,0));
@@ -401,7 +401,7 @@ function update(){const prev=K,r=kin(st.sL,st.sR,LAY,lastQ);
  ov.clear();const c=cur,k=c.k,flat=Math.abs(rollDeg)<.15,v=(x,y)=>V(x,y,0);
  if(flat&&c.ic){ov.add(seg(v(k.la.x,k.la.z),v(c.ic.x,c.ic.z),OVM.arm),seg(v(k.ua.x,k.ua.z),v(c.ic.x,c.ic.z),OVM.arm),dot(v(c.ic.x,c.ic.z),OVM.ic))}
  if(flat&&isFinite(c.tan)){const xe=S.wb;ov.add(seg(v(k.dx,0),v(xe,c.tan*(xe-k.dx)),OVM.as,.13),seg(v(xe,0),v(xe,c.h),OVM.ref,.1),dot(v(xe,c.h),OVM.ref,.55),dot(v(k.dx,0),OVM.as,.5))}
- const rcP=isFinite(c.p.rc)&&flat?v(k.dx+(LAY.some(l=>l.id==='ph'||l.id==='wt')?PHX:0),c.p.rc):null;if(rcP)ov.add(dot(rcP,OVM.rc,.75));
+ const rcP=isFinite(c.p.rc)&&flat?v(k.dx+(LAY.some(l=>l.id==='ph')?PHX:0),c.p.rc):null;if(rcP)ov.add(dot(rcP,OVM.rc,.75));
  dyn.tagPts={ic:flat&&c.ic?v(c.ic.x,c.ic.z):null,rc:rcP,as:flat&&isFinite(c.tan)?v(S.wb,c.tan*(S.wb-k.dx)):null};
  ov.visible=st.lines;pose();readouts();return true}
 
@@ -540,7 +540,7 @@ for(const b of wrap.querySelectorAll('[data-tg]'))b.onclick=()=>{const k=b.datas
 
 // ---------- talk to the calculator ----------
 let attached=null,sig='',where='',syncing=false;
-const GEOK=['loc','R','tr','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','ups','uof','wsp','phSide','phY','phLen','phCz','phAz','wl','wpz','wb','hcg','use'];
+const GEOK=['loc','R','tr','lax','laz','lcx','lcz','lsp','lspc','uax','uaz','ucx','ucz','uya','uyc','ups','uof','wsp','phSide','phY','phLen','phCz','phAz','wl','wpz','wpx','wb','hcg','use'];
 const sigOf=o=>GEOK.map(k=>o[k]).join('|');
 function toCalc(){if(syncing||!attached||attached.dataset.where!=='report')return;syncing=true;try{H.setTravel((st.sL+st.sR)/2)}finally{syncing=false}}
 function sync(){const host=document.querySelector('.r3d-host');
