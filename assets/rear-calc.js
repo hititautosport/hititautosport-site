@@ -228,7 +228,7 @@ let AUTO_STARTS=12,AUTO_SAMPLES=3000,REQW=30;
 async function autoFix(prog){const safe=r=>r.c1.every(c=>!c.req||c.ok),r=await autoSearch(prog);
  if(!Object.keys(CFG.traits||{}).length||safe(r))return r;
  REQW=600;let r2;try{r2=await autoSearch(prog)}finally{REQW=30}if(safe(r2))return r2;
- const tr=CFG.traits;let r3;CFG.traits={};try{r3=await autoSearch(prog)}finally{CFG.traits=tr}
+ const C=CFG,tr=C.traits;let r3;C.traits={};try{r3=await autoSearch(prog)}finally{C.traits=tr}
  r3.c0=checks(r3.M0);r3.c1=checks(r3.M1);if(!safe(r3))return r;r3.dropped=true;return r3}
 async function autoSearch(prog){prog=prog||(()=>{});const tick=()=>new Promise(r=>setTimeout(r,0));
  const base=cp(S),free=VARS().map(v=>v[0]).filter(k=>!CFG.lock[k]),ev=o=>withS(cp(o),()=>evalCar()),met=o=>allOk(checks(ev(o)));
@@ -700,10 +700,11 @@ function pTune(){const M=evalCar(),ch=checks(M),bad=ch.filter(c=>!c.ok&&!c.info)
  ${traitHTML()}
  <section class="card"><h3>Auto fix</h3><p>Searches for the fewest bolt moves that meet every target${Object.keys(CFG.traits).length?' and the traits you picked':''}, within the move limit.</p><div id="autobox">${autoHTML()}</div></section>
  <section class="card"><h3>Best single moves</h3><p>Ranked by how much closer they get you. Apply one, and the list updates.</p>
- <div class="fields" id="moves">${busy?'':moves.length?moves.slice(0,6).map((m,i)=>{const M1=withS(m.S,()=>evalCar()),c1=checks(M1),fx=ch.filter((c,j)=>!c.ok&&c1[j].ok).map(c=>c.lab),br=ch.filter((c,j)=>c.ok&&!c1[j].ok).map(c=>c.lab);return`<div class="move"><div><b>${vname(m.k)}</b><div class="note" style="margin:2px 0 0">${moveText(m.k,m.d)} (${frac(S[m.k])} → ${frac(m.S[m.k])})</div>${fx.length?`<div style="font-size:14px;color:#a8d4ff;margin-top:4px">✓ Fixes: ${fx.join(', ')}</div>`:''}${br.length?`<div style="font-size:14px;color:#ffb3b5;margin-top:2px">✕ New problem: ${br.join(', ')}</div>`:''}${!fx.length&&!br.length?'<div style="font-size:14px;color:#afb9c0;margin-top:4px">Gets closer, doesn\'t fully fix anything yet</div>':''}</div><button type="button" class="btn sm pri" data-apply="${i}">Apply</button><div class="eff">${effChips(M,M1)}</div></div>`}).join(''):'<p class="note">No single move helps with what\'s free to move. Unlock more, raise the move limit, or try Auto fix.</p>'}</div>
+ <div class="fields" id="moves">${busy?'<p class="note">Auto fix is running. Single moves come back when it\'s done.</p>':moves.length?moves.slice(0,6).map((m,i)=>{const M1=withS(m.S,()=>evalCar()),c1=checks(M1),fx=ch.filter((c,j)=>!c.ok&&c1[j].ok).map(c=>c.lab),br=ch.filter((c,j)=>c.ok&&!c1[j].ok).map(c=>c.lab);return`<div class="move"><div><b>${vname(m.k)}</b><div class="note" style="margin:2px 0 0">${moveText(m.k,m.d)} (${frac(S[m.k])} → ${frac(m.S[m.k])})</div>${fx.length?`<div style="font-size:14px;color:#a8d4ff;margin-top:4px">✓ Fixes: ${fx.join(', ')}</div>`:''}${br.length?`<div style="font-size:14px;color:#ffb3b5;margin-top:2px">✕ New problem: ${br.join(', ')}</div>`:''}${!fx.length&&!br.length?'<div style="font-size:14px;color:#afb9c0;margin-top:4px">Gets closer, doesn\'t fully fix anything yet</div>':''}</div><button type="button" class="btn sm pri" data-apply="${i}">Apply</button><div class="eff">${effChips(M,M1)}</div></div>`}).join(''):noMoveHTML(bad.length)}</div>
  ${hist.length?`<div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-act="undo">Undo last</button><button type="button" class="btn sm ghost" data-act="undoall">Undo all ${hist.length}</button></div>`:''}</section>
  ${CFG.mods.guide?guideHTML():''}
  <button type="button" class="btn pri wide" data-go="report">Next: see the report →</button>`}
+function noMoveHTML(off){const n=VARS().filter(v=>!CFG.lock[v[0]]).length;return`<p class="note">${!n?'Every bolt is locked. Open <b>What can you move?</b> above and tap the ones you can change.':!off?'You\'re on target, and no single move gets you closer to the middle.':`No single bolt gets you closer by itself from here. That\'s normal: the last targets often take two or more bolts moving together, and that\'s what Auto fix does. ${n<VARS().length?`You can also unlock more bolts (${VARS().length-n} locked now) or raise the move limit.`:'You can also raise the move limit.'}`}</p>`}
 function autoHTML(){if(busy)return`<div class="busy"><span class="spin"></span><span id="prog">Searching…</span></div>`;if(!auto)return`<button type="button" class="btn pri wide" data-act="auto" style="margin-top:10px">Run auto fix</button>`;
  const a=auto,ok=allOk(a.c1),rows=a.c0.map((c,i)=>{const d=a.c1[i];if(c.info)return'';fv=x=>x.na?'n/a':x.yn?(x.ok?'Yes':'No'):Array.isArray(x.v)?f(x.v[0],x.d)+'–'+f(x.v[1],x.d)+x.u:f(x.v,x.d)+x.u;return`<tr><td>${c.lab}</td><td class="${c.ok?'ok':'no'}">${fv(c)}</td><td class="${d.ok?'ok':'no'}">${fv(d)}</td></tr>`}).join('');
  const cf=ok?[]:conflicts(a.c1);
@@ -770,7 +771,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-clo
  switch(d.act){
   case'savecar':{const nm=(S.name||'My car').trim().slice(0,60),sv=ls.get('sar.saves')||[],i=sv.findIndex(s=>s.name===nm);if(i>=0)sv[i].S=cp(S);else sv.push({name:nm,S:cp(S),setups:[]});setBase();setSaves(sv);toast('Saved measurements for '+nm);render();break}
   case'loadsaved':{const i=$('#csaved').value;if(i==='')return toast('Pick a saved car first');const s=(ls.get('sar.saves')||[])[+i];S=Object.assign(cp(D),s.S,{name:s.name});setBase();changed();toast('Loaded '+s.name);render();break}
-  case'newcar':ask('Start a new car?','It starts from the factory SN95 numbers and clears this car\'s setups. Export first if you want to keep them.','Start new',()=>{ls.set('sar.saves',[]);S=Object.assign(cp(D),FACT(),{name:'New car'});setBase();changed();hist=[];UI.step=0;render()});break;
+  case'newcar':ask('Start a new car?','It starts from the factory SN95 numbers and clears this car\'s setups and locked bolts. Export first if you want to keep them.','Start new',()=>{ls.set('sar.saves',[]);CFG.lock=cp(CFG0.lock);saveCfg();S=Object.assign(cp(D),FACT(),{name:'New car'});setBase();changed();hist=[];UI.step=0;render()});break;
   case'askyes':{const fn=ASK;ASK=null;closeSheet();fn&&fn();break}
   case'savesetup':saveSetupSheet();break;
   case'dosavesetup':doSaveSetup();break;
@@ -792,7 +793,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-clo
 document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.dataset.d){UI.open[d.dataset.d]=d.open?1:0;saveUI()}},true);
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
-function commit(inp){const d=inp.dataset,v=parseNum(inp.value);if(!isFinite(v))return;const u=UI.tuse||S.use,cur=d.k?getV(d.k):d.tgt?Object.assign({},TGT0[u],CFG.tgt[u]||{})[d.tgt]:d.fact?FACT()[d.fact]:NaN;if(Math.abs(v-cur)<1e-9)return;
+// Under this a panhard bar swings so far that the roll center numbers mean nothing.
+const PHMIN=12;
+function commit(inp,typing){const d=inp.dataset,v=parseNum(inp.value);if(!isFinite(v))return;
+ if(d.k==='phLen'&&v<PHMIN){if(!typing){if(Math.abs(v-S.phLen)>1e-9)toast(`Panhard bar has to be at least ${PHMIN}″. Shorter than that, the roll center numbers aren\'t real.`);inp.value=+S.phLen.toFixed(3)}return}
+ const u=UI.tuse||S.use,cur=d.k?getV(d.k):d.tgt?Object.assign({},TGT0[u],CFG.tgt[u]||{})[d.tgt]:d.fact?FACT()[d.fact]:NaN;if(Math.abs(v-cur)<1e-9)return;
  if(d.k){setV(d.k,v);if(UI.tab==='measure'){for(const k of(/^L(len|ang)$/.test(d.k)?['lcx','lcz']:/^U(len|ang)$/.test(d.k)?['ucx','ucz']:[d.k]))BASE[k]=S[k];saveBase()}changed();
   // update dependent fields on the same screen without re-rendering (keeps the keyboard up)
   for(const el of $$('input[data-k]'))if(el!==inp){const nv=getV(el.dataset.k);if(isFinite(nv))el.value=+(+nv).toFixed(3)}
@@ -806,13 +811,18 @@ document.addEventListener('change',e=>{const t=e.target;if(t.matches('input[data
  if(t.id==='cname'){S.name=t.value.trim().slice(0,60)||'My car';{const sv=ls.get('sar.saves')||[];if(sv[0]){sv[0].name=S.name;setSaves(sv)}}saveCar();$('#sub').textContent=`${S.name} · ${LOCS[S.loc].n} · ${USES[S.use][0]}`}
  if(t.id==='imp'&&t.files[0]){const fl=t.files[0];if(fl.size>2e6){toast('That file is too big to be a calculator export');return}fl.text().then(importTxt).catch(()=>toast('That file could not be read'))}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='tv'){UI.travel=+t.value;drawStage()}
- if(t.matches('input[data-k],input[data-tgt],input[data-fact]')){const v=parseNum(t.value);if(isFinite(v)&&!/[\/\s-]$/.test(t.value))commit(t)}});
+ if(t.matches('input[data-k],input[data-tgt],input[data-fact]')){const v=parseNum(t.value);if(isFinite(v)&&!/[\/\s-]$/.test(t.value))commit(t,1)}});
 // thumb drag on the stage
 let drag=null;
 document.addEventListener('pointerdown',e=>{const fig=e.target.closest('#fig');if(!fig||e.target.closest('.zoom'))return;drag={y:e.clientY,t:UI.travel,h:fig.clientHeight};fig.setPointerCapture(e.pointerId)});
 document.addEventListener('pointermove',e=>{if(!drag)return;const per=UI.zoom==='car'?drag.h/16:drag.h/12;let v=drag.t+(e.clientY-drag.y)/per;v=Math.max(-CFG.range,Math.min(CFG.range,Math.round(v*8)/8));if(v!==UI.travel){UI.travel=v;const tv=$('#tv');if(tv)tv.value=v;drawStage()}});
 document.addEventListener('pointerup',()=>{drag=null});document.addEventListener('pointercancel',()=>{drag=null});
-async function runAuto(){if(busy)return;busy=true;const box=$('#autobox');if(box)box.innerHTML=autoHTML();try{auto=await autoFix(m=>{const p=$('#prog');if(p)p.textContent=m+'…'});track('autotune')}finally{busy=false}if(UI.tab==='tune'){const b=$('#autobox');if(b){b.innerHTML=autoHTML();b.scrollIntoView({behavior:'smooth',block:'start'})}}}
+// What a search depends on. If any of it changes while Auto fix runs, its answer is for the old car, so it stops.
+const autoKey=()=>JSON.stringify([Object.assign({},S,{name:''}),CFG.lock,CFG.mv,CFG.range,CFG.band,CFG.tgt]);
+async function runAuto(){if(busy)return;busy=true;const box=$('#autobox');if(box)box.innerHTML=autoHTML();const key=autoKey(),same=()=>{if(autoKey()!==key)throw new Error('carchanged')};
+ try{const r=await autoFix(m=>{same();const p=$('#prog');if(p)p.textContent=m+'…'});same();auto=r;track('autotune')}catch(e){if(e.message!=='carchanged')throw e;toast('Numbers changed, so Auto fix stopped. Run it again.')}
+ finally{busy=false;if(UI.tab==='tune')render()}
+ if(UI.tab==='tune'&&auto){const b=$('#autobox');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})}}
 window.addEventListener('resize',()=>{if(UI.tab==='report')drawStage()});
 // Bridge for assets/rear-3d.js: read the live setup, share the travel slider. Keep this block if the app is rebuilt.
 window.HIARear={get S(){return S},get range(){return CFG.range},get band(){return Math.min(CFG.band||2,CFG.range)},get travel(){return UI.travel},get tab(){return UI.tab},
@@ -904,7 +914,7 @@ function applyImport(o){const car=cleanCar(o.car),base=Object.assign(cleanCar(o.
  const sv=(Array.isArray(o.saves)?o.saves:[]).slice(0,20).filter(s=>s&&typeof s.name==='string').map(s=>({name:s.name.slice(0,60),at:numOK(s.at/1e9)?s.at:Date.now(),S:cleanCar(Object.assign({},s.S,{name:s.name})),setups:(Array.isArray(s.setups)?s.setups:[]).slice(0,100).filter(x=>x&&typeof x.name==='string').map(x=>({name:x.name.slice(0,60),at:numOK(x.at/1e9)?x.at:Date.now(),S:cleanCar(x.S)}))}));
  CFG=fixCfg(cfg);S=car;BASE=base;hist=[];moves=null;auto=null;ls.set('sar.saves',sv);ls.set('sar.cfg',CFG);ls.set('sar.base',BASE);ls.set('sar.car',S);UI.step=0;UI.travel=0;DIRTY=false}
 function importTxt(text){let o;try{o=parseTxt(text)}catch(e){toast(e.message==='nomark'||e.message==='notours'?'That isn\'t a calculator .txt export':'That file could not be read');return}
- const go=()=>{applyImport(o);track('import');toast('Opened '+(S.name||'car'));setTab('report')};
+ const go=()=>{applyImport(o);track('import');toast(/^(ph|p3|ta)$/.test(S.loc)&&S.phLen<PHMIN?`Opened ${S.name||'car'}. Its panhard bar is under ${PHMIN}″, so don't trust the roll center until you fix that length.`:'Opened '+(S.name||'car'));setTab('report')};
  if(DIRTY)ask('Open this file?','It replaces the car, setups and targets on screen. Export first if you want to keep them.','Open file',go);else go()}
 
 // ----- drawing for PDF and image -----
